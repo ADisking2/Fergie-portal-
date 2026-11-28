@@ -1,5 +1,9 @@
 import Link from "next/link";
 import { BusinessCard } from "@/components/BusinessCard";
+import { JsonLd } from "@/components/JsonLd";
+import { localNow } from "@/lib/hours";
+import { websiteJsonLd } from "@/lib/jsonld";
+import { baseUrl } from "@/lib/site";
 import { listCategories, searchBusinesses } from "@/lib/businesses";
 import { getTown } from "@/lib/town";
 
@@ -10,9 +14,13 @@ export default async function Home() {
   const tz = town?.timezone ?? "America/Toronto";
   const [{ results }, categories] = await Promise.all([searchBusinesses({ tz }), listCategories()]);
   const name = town?.name ?? "town";
+  const base = await baseUrl();
 
   return (
     <div className="flex flex-col gap-8">
+      {websiteJsonLd({ base, townName: town?.name ?? "Fergie", province: town?.province ?? "Ontario", today: localNow(new Date(), tz).date, summary: town?.summary }).map((d, i) => (
+        <JsonLd key={i} data={d} />
+      ))}
       <section className="flex flex-col gap-4">
         <h1 className="font-serif text-3xl font-semibold leading-tight sm:text-4xl">
           What&apos;s open in {name}, and who does what

@@ -22,7 +22,10 @@ import {
   type WeeklyHours,
 } from "@/lib/hours";
 import { directionsUrl } from "@/lib/links";
+import { JsonLd } from "@/components/JsonLd";
 import { getCurrentUser } from "@/lib/auth";
+import { breadcrumbJsonLd, businessJsonLd } from "@/lib/jsonld";
+import { baseUrl } from "@/lib/site";
 import { listingAccess } from "@/lib/moderation";
 import { getTown } from "@/lib/town";
 
@@ -137,8 +140,19 @@ export default async function BusinessPage({ params }: Props) {
   const closedForGood = b.status === "closed";
   const hood = ((town?.neighbourhoods as { id: string; name: string }[] | null) ?? []).find((n) => n.id === b.neighbourhood)?.name;
 
+  const base = await baseUrl();
+  const ld = businessJsonLd({ ...b, categoryName }, { base, townName, province: b.province ?? "ON", today });
+
   return (
     <article className="flex flex-col gap-6">
+      <JsonLd data={ld} />
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "Directory", url: `${base}/directory` },
+          { name: categoryName, url: `${base}/directory?category=${b.category}` },
+          { name: b.name, url: `${base}/business/${b.id}` },
+        ])}
+      />
       <nav aria-label="Breadcrumb" className="text-sm text-ink-soft">
         <Link href="/directory" className="underline underline-offset-4 hover:text-ink">Directory</Link>
         {" / "}

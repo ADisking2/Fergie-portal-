@@ -123,6 +123,7 @@ type ActivityInput = {
   businessId?: string | null;
   action?: string | null;
   device?: "mobile" | "desktop" | null;
+  referrer?: "ai_assistant" | "api" | null; // how the question arrived, never who asked
 };
 
 export async function logActivity(a: ActivityInput, tz: string) {
@@ -137,6 +138,7 @@ export async function logActivity(a: ActivityInput, tz: string) {
       businessId: a.businessId ?? null,
       action: a.action ?? null,
       device: a.device ?? null,
+      referrer: a.referrer ?? null,
       consent: "not_answered",
       origin: "live",
     });
