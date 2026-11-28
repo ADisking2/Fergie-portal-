@@ -6,7 +6,7 @@ import { NotAllowed, decideBoardPost, decideQueueItem, type Decision } from "@/l
 
 const KIND_WORDS: Record<string, string> = {
   claim: "claim", edit: "edit", correction_flag: "flag", removal_request: "closure report", event: "event",
-  creator_work: "creator's work", reported_reply: "reported reply",
+  creator_work: "creator's work", reported_reply: "reported reply", reported_post: "reported post",
 };
 
 function back(msg: string, tone: "ok" | "error" = "ok"): never {

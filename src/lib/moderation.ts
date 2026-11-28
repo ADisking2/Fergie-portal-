@@ -186,6 +186,7 @@ export type Decision = "approve" | "reject";
 // Status words per kind, matching the seed (reported replies are "removed" or "kept").
 const STATUS: Record<string, Record<Decision, string>> = {
   reported_reply: { approve: "removed", reject: "kept" },
+  reported_post: { approve: "removed", reject: "kept" },
 };
 const statusFor = (kind: string, d: Decision) => STATUS[kind]?.[d] ?? (d === "approve" ? "approved" : "rejected");
 
@@ -299,6 +300,14 @@ export async function decideQueueItem(user: SessionUser | null, id: string, deci
         .update(schema.replies)
         .set(decision === "approve" ? { status: "removed", removalReason: reasons[0]?.[0] ?? "moderator" } : { status: "visible" })
         .where(eq(schema.replies.id, item.replyId));
+    }
+
+    if (item.kind === "reported_post" && item.postId && decision === "approve") {
+      const reasons = Object.entries((item.reasons as Record<string, number> | null) ?? {}).sort((x, y) => y[1] - x[1]);
+      await tx
+        .update(schema.boardPosts)
+        .set({ status: "rejected", reviewedBy: user.id, rejectionReason: `Removed after reports (${(reasons[0]?.[0] ?? "reported").replace(/_/g, " ")})` })
+        .where(eq(schema.boardPosts.id, item.postId));
     }
 
     await tx

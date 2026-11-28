@@ -1,0 +1,2 @@
+CREATE UNIQUE INDEX "reactions_once_idx" ON "reactions" USING btree ("user_id","target_kind","target_id","kind");--> statement-breakpoint
+CREATE UNIQUE INDEX "reports_once_idx" ON "reports" USING btree ("reporter_user_id","target_kind","target_id");

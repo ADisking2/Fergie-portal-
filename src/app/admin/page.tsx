@@ -15,6 +15,7 @@ const KINDS: Record<string, { label: string; approve: string; reject: string }> 
   correction_flag: { label: "Flagged mistake", approve: "Mark fixed", reject: "Dismiss" },
   removal_request: { label: "Closed or remove", approve: "Mark closed for good", reject: "Keep listing as is" },
   reported_reply: { label: "Reported reply", approve: "Remove reply", reject: "Keep reply" },
+  reported_post: { label: "Reported post", approve: "Remove post", reject: "Keep post" },
   event: { label: "Event", approve: "Approve", reject: "Reject" },
   creator_work: { label: "Creator's work", approve: "Confirm ownership", reject: "Reject" },
 };
@@ -22,6 +23,8 @@ const KINDS: Record<string, { label: string; approve: string; reject: string }> 
 const HOLD: Record<string, string> = {
   random_check: "Random check",
   first_post: "First post from this account",
+  new_post: "New post",
+  mentions_money: "Mentions money or payment: check for a scam",
   event_needs_review: "Event details need checking",
   business_promotion: "Looks like a business promotion",
 };
@@ -141,9 +144,17 @@ export default async function Admin({ searchParams }: Props) {
                 </table>
               )}
 
-              {item.kind === "reported_reply" && (
+              {(item.kind === "reported_reply" || item.kind === "reported_post") && (
                 <div className="rounded-lg bg-stone-100 p-3 text-sm">
-                  <p className="font-medium">Reply as reported:</p>
+                  <p className="font-medium">
+                    {item.kind === "reported_post" ? "Post" : "Reply"} as reported
+                    {item.postId && (
+                      <>
+                        {" "}(<Link href={`/board/${item.postId}`} className="text-river underline underline-offset-4">open thread</Link>)
+                      </>
+                    )}
+                    :
+                  </p>
                   <p>&ldquo;{item.snapshot}&rdquo;</p>
                   <p className="text-ink-soft">
                     {item.reportCount ?? 1} report{(item.reportCount ?? 1) === 1 ? "" : "s"}:{" "}

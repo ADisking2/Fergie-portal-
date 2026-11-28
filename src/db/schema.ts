@@ -357,7 +357,11 @@ export const reactions = pgTable(
     kind: text("kind").notNull(), // thanks | helpful | me_too
     created: ts("created").notNull(),
   },
-  (t) => [index("reactions_target_idx").on(t.targetKind, t.targetId)],
+  (t) => [
+    index("reactions_target_idx").on(t.targetKind, t.targetId),
+    // One of each reaction per person per thing.
+    uniqueIndex("reactions_once_idx").on(t.userId, t.targetKind, t.targetId, t.kind),
+  ],
 );
 
 // ---------- Moderation ----------
@@ -407,15 +411,20 @@ export const adminActions = pgTable(
   (t) => [index("admin_actions_created_idx").on(t.createdAt)],
 );
 
-export const reports = pgTable("reports", {
-  id: text("id").primaryKey(),
-  queueId: text("queue_id").references(() => reviewQueue.id),
-  targetKind: text("target_kind").notNull(),
-  targetId: text("target_id").notNull(),
-  reporterUserId: text("reporter_user_id").references(() => users.id),
-  reason: text("reason").notNull(),
-  created: ts("created").notNull(),
-});
+export const reports = pgTable(
+  "reports",
+  {
+    id: text("id").primaryKey(),
+    queueId: text("queue_id").references(() => reviewQueue.id),
+    targetKind: text("target_kind").notNull(),
+    targetId: text("target_id").notNull(),
+    reporterUserId: text("reporter_user_id").references(() => users.id),
+    reason: text("reason").notNull(),
+    created: ts("created").notNull(),
+  },
+  // One report per person per post or reply.
+  (t) => [uniqueIndex("reports_once_idx").on(t.reporterUserId, t.targetKind, t.targetId)],
+);
 
 // ---------- News and creators ----------
 

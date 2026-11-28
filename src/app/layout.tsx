@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { getTown } from "@/lib/town";
@@ -10,8 +11,14 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata(): Promise<Metadata> {
   const town = await getTown();
   const name = town?.name ?? "Town";
+  // Absolute URLs for share previews: SITE_URL if set, else the request's own host.
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
+  const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
   return {
+    metadataBase: new URL(process.env.SITE_URL || `${proto}://${host}`),
     title: { default: `${name} Front Door`, template: `%s · ${name}` },
+    openGraph: { siteName: `${name} Front Door`, locale: "en_CA" },
     description: town?.summary ?? undefined,
   };
 }
