@@ -371,6 +371,8 @@ export const reviewQueue = pgTable(
     submitted: ts("submitted").notNull(),
     status: text("status").notNull().default("pending"),
     reviewedBy: text("reviewed_by"),
+    reviewedAt: tstz("reviewed_at"),
+    decisionNote: text("decision_note"),
     details: text("details"),
     businessId: text("business_id"),
     proposed: jsonb("proposed"),
@@ -386,6 +388,23 @@ export const reviewQueue = pgTable(
     appeal: jsonb("appeal"),
   },
   (t) => [index("review_queue_status_idx").on(t.status)],
+);
+
+// Every admin decision, with who and when, so admin power can be checked.
+export const adminActions = pgTable(
+  "admin_actions",
+  {
+    id: serial("id").primaryKey(),
+    adminUserId: text("admin_user_id")
+      .notNull()
+      .references(() => users.id),
+    action: text("action").notNull(), // e.g. claim.approve, edit.reject, post.approve, listing.edit
+    targetKind: text("target_kind").notNull(),
+    targetId: text("target_id").notNull(),
+    note: text("note"),
+    createdAt: tstz("created_at").notNull().defaultNow(),
+  },
+  (t) => [index("admin_actions_created_idx").on(t.createdAt)],
 );
 
 export const reports = pgTable("reports", {

@@ -1,39 +1,186 @@
 import type { Metadata } from "next";
-import { asc, eq } from "drizzle-orm";
-import { db, schema } from "@/db";
+import Link from "next/link";
+import { decideAction } from "@/app/actions/admin";
 import { requireRole } from "@/lib/auth";
+import { describeChange, type Proposal } from "@/lib/edits";
+import { formatDate } from "@/lib/facts";
+import { listQueue, recentDecisions } from "@/lib/moderation";
 
-export const metadata: Metadata = { title: "Review queue" };
+export const metadata: Metadata = { title: "Review queue", robots: { index: false } };
 
-export default async function Admin() {
+const KINDS: Record<string, { label: string; approve: string; reject: string }> = {
+  post: { label: "Board post", approve: "Approve and publish", reject: "Reject" },
+  claim: { label: "Business claim", approve: "Verify owner", reject: "Reject claim" },
+  edit: { label: "Suggested edit", approve: "Apply edit", reject: "Reject edit" },
+  correction_flag: { label: "Flagged mistake", approve: "Mark fixed", reject: "Dismiss" },
+  removal_request: { label: "Closed or remove", approve: "Mark closed for good", reject: "Keep listing as is" },
+  reported_reply: { label: "Reported reply", approve: "Remove reply", reject: "Keep reply" },
+  event: { label: "Event", approve: "Approve", reject: "Reject" },
+  creator_work: { label: "Creator's work", approve: "Confirm ownership", reject: "Reject" },
+};
+
+const HOLD: Record<string, string> = {
+  random_check: "Random check",
+  first_post: "First post from this account",
+  event_needs_review: "Event details need checking",
+  business_promotion: "Looks like a business promotion",
+};
+
+type Props = { searchParams: Promise<{ kind?: string; ok?: string; error?: string }> };
+
+function Decide({ target, id, kind }: { target: "queue" | "post"; id: string; kind: string }) {
+  const k = KINDS[kind] ?? { approve: "Approve", reject: "Reject" };
+  return (
+    <form action={decideAction} className="flex flex-col gap-2 border-t border-stone-200 pt-3">
+      <input type="hidden" name="target" value={target} />
+      <input type="hidden" name="id" value={id} />
+      <label className="flex flex-col gap-1 text-sm font-medium">
+        Note (optional, shown in the log)
+        <input name="note" maxLength={300} className="min-h-11 rounded-lg border border-stone-300 bg-white px-3 text-base font-normal" />
+      </label>
+      <div className="flex flex-wrap gap-2">
+        <button name="decision" value="approve" className="min-h-11 rounded-lg bg-river px-4 font-semibold text-white hover:bg-river-dark">
+          {k.approve}
+        </button>
+        <button name="decision" value="reject" className="min-h-11 rounded-lg border-2 border-brick px-4 font-semibold text-brick-dark hover:bg-brick/5">
+          {k.reject}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+export default async function Admin({ searchParams }: Props) {
   // Checked on the server: non-admins are redirected before any data is read.
   await requireRole("admin", "/admin");
-  const items = await db
-    .select({
-      id: schema.reviewQueue.id,
-      kind: schema.reviewQueue.kind,
-      submitted: schema.reviewQueue.submitted,
-      details: schema.reviewQueue.details,
-      businessId: schema.reviewQueue.businessId,
-    })
-    .from(schema.reviewQueue)
-    .where(eq(schema.reviewQueue.status, "pending"))
-    .orderBy(asc(schema.reviewQueue.submitted));
+  const { kind = "", ok, error } = await searchParams;
+  const [{ items, posts, currentById, repliesById }, log] = await Promise.all([listQueue(), recentDecisions()]);
+
+  const counts: Record<string, number> = { post: posts.length };
+  for (const i of items) counts[i.item.kind] = (counts[i.item.kind] ?? 0) + 1;
+  const total = items.length + posts.length;
+  const showPosts = !kind || kind === "post";
+  const shownItems = kind && kind !== "post" ? items.filter((i) => i.item.kind === kind) : kind === "post" ? [] : items;
 
   return (
-    <div className="flex flex-col gap-4">
-      <h1 className="font-serif text-3xl font-semibold">Review queue</h1>
-      <p className="text-ink-soft">{items.length} items waiting, oldest first.</p>
-      <ul className="flex flex-col gap-3">
-        {items.map((i) => (
-          <li key={i.id} className="rounded-xl border border-stone-200 bg-white p-4">
-            <p className="text-sm font-medium uppercase tracking-wide text-brick-dark">{i.kind.replace("_", " ")}</p>
-            {i.businessId && <p className="font-semibold">{i.businessId}</p>}
-            {i.details && <p className="text-ink-soft">{i.details}</p>}
-            <p className="pt-1 text-xs text-ink-soft">Submitted {i.submitted.slice(0, 10)}</p>
-          </li>
-        ))}
+    <div className="flex flex-col gap-6">
+      <div>
+        <h1 className="font-serif text-3xl font-semibold">Review queue</h1>
+        <p className="text-ink-soft">{total} waiting, oldest first. Nothing goes live until it&apos;s decided here, except a verified owner&apos;s edits to their own business.</p>
+      </div>
+
+      {ok && <p role="status" className="rounded-xl border-2 border-moss bg-moss/10 p-4 font-semibold">{ok}</p>}
+      {error && <p role="alert" className="rounded-xl border-2 border-brick bg-brick/10 p-4 font-semibold text-brick-dark">{error}</p>}
+
+      <ul aria-label="Filter by kind" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+        <li className="shrink-0">
+          <Link href="/admin" aria-current={!kind ? "page" : undefined} className="inline-flex min-h-11 items-center rounded-full border border-stone-300 bg-white px-4 aria-[current=page]:bg-river aria-[current=page]:text-white">
+            All ({total})
+          </Link>
+        </li>
+        {Object.entries(KINDS)
+          .filter(([k]) => counts[k])
+          .map(([k, v]) => (
+            <li key={k} className="shrink-0">
+              <Link href={`/admin?kind=${k}`} aria-current={kind === k ? "page" : undefined} className="inline-flex min-h-11 items-center rounded-full border border-stone-300 bg-white px-4 aria-[current=page]:bg-river aria-[current=page]:text-white">
+                {v.label} ({counts[k]})
+              </Link>
+            </li>
+          ))}
       </ul>
+
+      {total === 0 && <p className="rounded-xl border border-stone-200 bg-white p-4">All caught up. Nothing is waiting.</p>}
+
+      <ul className="flex flex-col gap-4">
+        {showPosts &&
+          posts.map(({ post, authorName }) => (
+            <li key={post.id} className="flex flex-col gap-2 rounded-xl border border-stone-200 bg-white p-4">
+              <p className="text-sm font-semibold uppercase tracking-wide text-brick-dark">{KINDS.post.label}</p>
+              <h2 className="text-lg font-semibold">{post.title}</h2>
+              <p className="max-w-prose">{post.body}</p>
+              <p className="text-sm text-ink-soft">
+                By {authorName} · {formatDate(post.created)}
+                {post.holdReason ? ` · Held: ${HOLD[post.holdReason] ?? post.holdReason}` : ""}
+              </p>
+              <Decide target="post" id={post.id} kind="post" />
+            </li>
+          ))}
+
+        {shownItems.map(({ item, businessName, submitterName }) => {
+          const k = KINDS[item.kind];
+          const cur = item.businessId ? currentById[item.businessId] : undefined;
+          const proposal = (item.proposed as Proposal | null) ?? null;
+          const reply = item.replyId ? repliesById[item.replyId] : undefined;
+          return (
+            <li key={item.id} className="flex flex-col gap-2 rounded-xl border border-stone-200 bg-white p-4">
+              <p className="text-sm font-semibold uppercase tracking-wide text-brick-dark">{k?.label ?? item.kind}</p>
+              {item.businessId && (
+                <h2 className="text-lg font-semibold">
+                  <Link href={`/business/${item.businessId}`} className="underline underline-offset-4 hover:text-river">{businessName ?? item.businessId}</Link>
+                </h2>
+              )}
+              {item.details && <p className="max-w-prose">&ldquo;{item.details}&rdquo;</p>}
+
+              {proposal && cur && (
+                <table className="w-full text-left text-sm">
+                  <thead>
+                    <tr className="text-ink-soft"><th className="py-1 pr-3 font-medium">Field</th><th className="py-1 pr-3 font-medium">Now</th><th className="py-1 font-medium">Proposed</th></tr>
+                  </thead>
+                  <tbody>
+                    {Object.entries(proposal).map(([key, v]) => {
+                      const c = describeChange(cur, key, v);
+                      return (
+                        <tr key={key} className="border-t border-stone-200 align-top">
+                          <td className="py-1 pr-3 font-medium">{c.label}</td>
+                          <td className="py-1 pr-3 text-ink-soft line-through decoration-brick/50">{c.before}</td>
+                          <td className="py-1 font-semibold">{c.after}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              )}
+
+              {item.kind === "reported_reply" && (
+                <div className="rounded-lg bg-stone-100 p-3 text-sm">
+                  <p className="font-medium">Reply as reported:</p>
+                  <p>&ldquo;{item.snapshot}&rdquo;</p>
+                  <p className="text-ink-soft">
+                    {item.reportCount ?? 1} report{(item.reportCount ?? 1) === 1 ? "" : "s"}:{" "}
+                    {Object.entries((item.reasons as Record<string, number> | null) ?? {}).map(([r, n]) => `${r.replace(/_/g, " ")} (${n})`).join(", ")}
+                    {reply ? ` · Currently ${reply.status.replace(/_/g, " ")}` : ""}
+                  </p>
+                </div>
+              )}
+
+              {item.kind === "correction_flag" && item.businessId && (
+                <Link href={`/business/${item.businessId}/edit`} className="self-start text-sm font-medium text-river underline underline-offset-4">
+                  Fix the listing, then mark this fixed
+                </Link>
+              )}
+
+              <p className="text-sm text-ink-soft">From {submitterName ?? "unknown"} · {formatDate(item.submitted)}</p>
+              <Decide target="queue" id={item.id} kind={item.kind} />
+            </li>
+          );
+        })}
+      </ul>
+
+      <section className="flex flex-col gap-2 border-t border-stone-200 pt-5">
+        <h2 className="text-lg font-semibold">Recent decisions</h2>
+        {log.length === 0 ? (
+          <p className="text-ink-soft">No decisions yet.</p>
+        ) : (
+          <ul className="flex flex-col gap-1 text-sm">
+            {log.map(({ a, adminName }) => (
+              <li key={a.id}>
+                <span className="font-medium">{adminName}</span> · {a.action.replace(/_/g, " ").replace(".", ": ")} · {a.targetId}
+                {a.note ? ` · “${a.note}”` : ""} · {new Date(a.createdAt).toLocaleString("en-CA", { timeZone: "America/Toronto", dateStyle: "medium", timeStyle: "short" })}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   );
 }

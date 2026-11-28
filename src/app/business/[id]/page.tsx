@@ -22,6 +22,8 @@ import {
   type WeeklyHours,
 } from "@/lib/hours";
 import { directionsUrl } from "@/lib/links";
+import { getCurrentUser } from "@/lib/auth";
+import { listingAccess } from "@/lib/moderation";
 import { getTown } from "@/lib/town";
 
 type Props = { params: Promise<{ id: string }> };
@@ -71,6 +73,9 @@ const LANGS: Record<string, string> = {
   vi: "Vietnamese", ko: "Korean", gd: "Scottish Gaelic", ur: "Urdu",
 };
 
+const actionPrimary = "inline-flex min-h-11 items-center rounded-lg bg-river px-4 font-semibold text-white hover:bg-river-dark";
+const actionQuiet = "inline-flex min-h-11 items-center rounded-lg border-2 border-stone-300 px-4 font-medium text-ink hover:border-river hover:text-river";
+
 const words = (v: string) => v.replace(/_/g, " ");
 
 function attrValue(v: unknown): string {
@@ -110,7 +115,8 @@ export default async function BusinessPage({ params }: Props) {
   const status = openStatus(b, tz, now);
   const today = localNow(now, tz).date;
   const todayKey = dayKeyOf(today);
-  const updates = await getBusinessUpdates(b.id);
+  const [updates, user] = await Promise.all([getBusinessUpdates(b.id), getCurrentUser()]);
+  const access = await listingAccess(user, b.id);
 
   const h = await headers();
   if (isRealVisit(h)) await logActivity({ event: "page_view", businessId: b.id, device: deviceFrom(h.get("user-agent")) }, tz);
@@ -312,6 +318,34 @@ export default async function BusinessPage({ params }: Props) {
           Missing details mean nobody has told us yet.
         </p>
       </Section>
+
+      <section className="flex flex-col gap-3 rounded-xl border-2 border-stone-200 bg-white p-4">
+        {access.isOwner ? (
+          <>
+            <h2 className="text-lg font-semibold">You&apos;re the verified owner</h2>
+            <p className="text-ink-soft">Your changes go live right away.</p>
+            <div className="flex flex-wrap gap-2">
+              <Link href={`/business/${b.id}/edit`} className={actionPrimary}>Edit listing</Link>
+              <Link href="/owner" className={actionQuiet}>Your dashboard</Link>
+            </div>
+          </>
+        ) : (
+          <>
+            <h2 className="text-lg font-semibold">Help keep this listing right</h2>
+            <div className="flex flex-wrap gap-2">
+              <Link href={`/business/${b.id}/edit`} prefetch={false} className={actionQuiet}>
+                {access.isAdmin ? "Edit listing" : "Suggest an edit"}
+              </Link>
+              <Link href={`/business/${b.id}/flag`} prefetch={false} className={actionQuiet}>Flag a mistake</Link>
+              {b.claimStatus !== "verified" && !access.pendingClaim && (
+                <Link href={`/business/${b.id}/claim`} prefetch={false} className={actionQuiet}>Is this your business? Claim it</Link>
+              )}
+            </div>
+            {access.pendingClaim && <p className="text-ink-soft">Your claim on this business is waiting for an admin.</p>}
+            {!user && <p className="text-sm text-ink-soft">You&apos;ll be asked to sign in first. Suggestions and flags are checked by an admin.</p>}
+          </>
+        )}
+      </section>
 
       <Section title="Where these facts come from">
         <ul className="flex flex-col gap-1">

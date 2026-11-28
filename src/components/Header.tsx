@@ -47,7 +47,7 @@ export async function Header({ townName }: { townName: string }) {
       </div>
 
       <nav aria-label="Main" className="mx-auto max-w-5xl px-2">
-        <ul className="flex gap-1 overflow-x-auto">
+        <ul className="flex gap-1 overflow-x-auto [scrollbar-width:none]">
           {NAV.map((n) => (
             <li key={n.href}>
               <Link
@@ -58,6 +58,16 @@ export async function Header({ townName }: { townName: string }) {
               </Link>
             </li>
           ))}
+          {user?.roles.includes("business_owner") && (
+            <li>
+              <Link
+                href="/owner"
+                className="inline-flex min-h-11 items-center rounded-t-md px-3 font-medium text-river hover:bg-stone-200"
+              >
+                Your businesses
+              </Link>
+            </li>
+          )}
           {hasRole(user, "admin") && (
             <li>
               <Link

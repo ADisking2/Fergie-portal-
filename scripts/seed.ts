@@ -575,7 +575,7 @@ const ORDER = [
 ];
 
 const TABLES = [
-  "activity", "creator_works", "creators", "news", "news_outlets", "reports", "review_queue",
+  "admin_actions", "activity", "creator_works", "creators", "news", "news_outlets", "reports", "review_queue",
   "reactions", "replies", "board_posts", "notices", "rsvps", "events", "follows", "memberships",
   "groups", "shoutouts", "business_updates", "business_roles", "businesses", "sessions", "users",
   "places", "town", "categories",
