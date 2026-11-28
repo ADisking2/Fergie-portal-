@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: fergie
+          POSTGRES_PASSWORD: fergie
+          POSTGRES_DB: fergie
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U fergie" --health-interval 2s --health-timeout 3s --health-retries 30
+    env:
+      DATABASE_URL: postgres://fergie:fergie@localhost:5432/fergie
+      AUTH_SECRET: ci-only-not-a-secret
+      COOKIE_SECURE: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: npm ci
+      - name: Seed data checks
+        run: python data/check_data.py
+      - name: Type check
+        run: npm run lint
+      - name: Unit tests
+        run: npm test
+      - name: Load the seed into a fresh database (twice, to prove it's safe to repeat)
+        run: npm run seed && npm run seed
+      - name: Build
+        run: npm run build
+      - name: Smoke test against the running app
+        run: |
+          cp -r .next/static .next/standalone/.next/static
+          PORT=3000 node .next/standalone/server.js &
+          for i in $(seq 1 60); do curl -sf localhost:3000/api/health && break; sleep 1; done
+          npm run smoke
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the image Render will build
+        run: docker build -t fergie-app .

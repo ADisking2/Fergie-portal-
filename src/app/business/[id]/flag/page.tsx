@@ -19,7 +19,7 @@ export default async function FlagPage({ params }: Props) {
 
   return (
     <div className="flex max-w-xl flex-col gap-5">
-      <Link href={`/business/${id}`} className="text-sm text-ink-soft underline underline-offset-4">Back to {b.name}</Link>
+      <Link href={`/business/${id}`} className="inline-flex min-h-11 items-center self-start text-sm text-ink-soft underline underline-offset-4">Back to {b.name}</Link>
       <h1 className="font-serif text-3xl font-semibold">Flag a mistake on {b.name}</h1>
       <p className="text-ink-soft">
         An admin checks every flag. If you know the right answer, you can{" "}

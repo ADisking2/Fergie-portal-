@@ -10,7 +10,9 @@ export const metadata: Metadata = { title: "What the town is missing", robots: {
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 const n = (x: number) => x.toLocaleString("en-CA");
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+// "ev charger" -> "EV charger": short words read as abbreviations.
+const cap = (s: string) =>
+  s.split(" ").map((w, i) => (w.length <= 2 ? w.toUpperCase() : i === 0 ? w.charAt(0).toUpperCase() + w.slice(1) : w)).join(" ");
 
 function trend(last: number, prev: number) {
   if (!prev && !last) return "No searches in the last 60 days";
@@ -34,7 +36,7 @@ export default async function Insights() {
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-1">
-        <Link href="/admin" className="text-sm text-ink-soft underline underline-offset-4">Review queue</Link>
+        <Link href="/admin" className="inline-flex min-h-11 items-center self-start text-sm text-ink-soft underline underline-offset-4">Review queue</Link>
         <h1 className="font-serif text-3xl font-semibold">What {name} is missing</h1>
         <p className="text-ink-soft">
           Searches that found nothing, from {formatDate(demand.window.from)} to {formatDate(demand.window.to)}. Group counts only: a need appears here
@@ -126,7 +128,7 @@ export default async function Insights() {
         )}
 
         <details className="rounded-xl border border-stone-200 bg-white p-4">
-          <summary className="cursor-pointer font-medium">Show as a table</summary>
+          <summary className="flex min-h-11 cursor-pointer items-center font-medium">Show as a table</summary>
           <div className="mt-3 overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead><tr className="text-ink-soft">

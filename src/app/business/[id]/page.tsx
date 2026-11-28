@@ -6,7 +6,7 @@ import { HoursFreshness } from "@/components/BusinessCard";
 import { ContactButtons } from "@/components/ContactButtons";
 import { StatusSign } from "@/components/StatusSign";
 import { deviceFrom, getBusiness, getBusinessUpdates, isRealVisit, logActivity } from "@/lib/businesses";
-import { describeSource, formatDate, sourceFor, type Source } from "@/lib/facts";
+import { describeSource, formatDate, sourceFor, sourceName, type Source } from "@/lib/facts";
 import {
   DAY_NAMES,
   WEEK_ORDER,
@@ -365,7 +365,7 @@ export default async function BusinessPage({ params }: Props) {
         <ul className="flex flex-col gap-1">
           {sources.map((s, i) => (
             <li key={i}>
-              <span className="font-medium">{s.source}</span>, {formatDate(s.as_of)}: {s.fields.map(words).join(", ")}
+              <span className="font-medium">{sourceName(s.source)}</span>, {formatDate(s.as_of)}: {s.fields.map(words).join(", ")}
             </li>
           ))}
         </ul>

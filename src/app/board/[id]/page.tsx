@@ -106,7 +106,7 @@ export default async function PostPage({ params, searchParams }: Props) {
 
   return (
     <article className="flex max-w-2xl flex-col gap-5">
-      <Link href="/board" className="text-sm text-ink-soft underline underline-offset-4">Back to the board</Link>
+      <Link href="/board" className="inline-flex min-h-11 items-center self-start text-sm text-ink-soft underline underline-offset-4">Back to the board</Link>
 
       {posted && post.status === "pending" && (
         <p role="status" className="rounded-xl border-2 border-moss bg-moss/10 p-4 font-semibold">

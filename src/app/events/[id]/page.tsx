@@ -62,7 +62,7 @@ export default async function EventPage({ params }: Props) {
     <article className="flex max-w-2xl flex-col gap-5">
       <JsonLd data={ld} />
       <JsonLd data={breadcrumbJsonLd([{ name: "Events", url: `${base}/events` }, { name: e.title, url: `${base}/events/${e.id}` }])} />
-      <Link href="/events" className="text-sm text-ink-soft underline underline-offset-4">All events</Link>
+      <Link href="/events" className="inline-flex min-h-11 items-center self-start text-sm text-ink-soft underline underline-offset-4">All events</Link>
 
       {e.eventStatus !== "scheduled" && (
         <p className="rounded-xl border-2 border-brick bg-brick/10 p-4 font-semibold text-brick-dark">{STATUS[e.eventStatus] ?? e.eventStatus}</p>

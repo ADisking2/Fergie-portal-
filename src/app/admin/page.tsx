@@ -168,7 +168,7 @@ export default async function Admin({ searchParams }: Props) {
               )}
 
               {item.kind === "correction_flag" && item.businessId && (
-                <Link href={`/business/${item.businessId}/edit`} className="self-start text-sm font-medium text-river underline underline-offset-4">
+                <Link href={`/business/${item.businessId}/edit`} className="inline-flex min-h-11 items-center self-start text-sm font-medium text-river underline underline-offset-4">
                   Fix the listing, then mark this fixed
                 </Link>
               )}

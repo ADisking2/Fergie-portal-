@@ -16,7 +16,7 @@ export default async function NewPost() {
 
   return (
     <div className="flex max-w-xl flex-col gap-5">
-      <Link href="/board" className="text-sm text-ink-soft underline underline-offset-4">Back to the board</Link>
+      <Link href="/board" className="inline-flex min-h-11 items-center self-start text-sm text-ink-soft underline underline-offset-4">Back to the board</Link>
       <h1 className="font-serif text-3xl font-semibold">Post to the board</h1>
 
       <section aria-labelledby="rules" className="rounded-xl border-2 border-stone-300 bg-white p-4">

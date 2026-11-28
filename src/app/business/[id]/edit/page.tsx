@@ -23,7 +23,7 @@ export default async function EditPage({ params }: Props) {
 
   return (
     <div className="flex max-w-2xl flex-col gap-5">
-      <Link href={`/business/${id}`} className="text-sm text-ink-soft underline underline-offset-4">Back to {b.name}</Link>
+      <Link href={`/business/${id}`} className="inline-flex min-h-11 items-center self-start text-sm text-ink-soft underline underline-offset-4">Back to {b.name}</Link>
       <h1 className="font-serif text-3xl font-semibold">{access.canEditLive ? `Edit ${b.name}` : `Suggest an edit to ${b.name}`}</h1>
       <p className={`rounded-xl p-4 ${access.canEditLive ? "border-2 border-moss bg-moss/10" : "border-2 border-stone-300 bg-white"}`}>
         {access.isOwner

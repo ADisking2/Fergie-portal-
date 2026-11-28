@@ -58,7 +58,13 @@ DATABASE_URL='...' npm run seed:reset -- --yes
    - `AUTH_SECRET`: a long random string (`openssl rand -hex 32`), or use Render's **Generate** button
    - `SITE_URL`: your Render URL, e.g. `https://fergie.onrender.com` (add after the first deploy shows the URL; used for share previews)
 5. **Create Web Service.** The first build takes a few minutes. The log ends with `start: listening on 0.0.0.0:10000` and `Ready`.
-6. Check `https://<your-app>.onrender.com/api/health` returns `{"ok":true}`.
+6. Check `https://<your-app>.onrender.com/api/health` returns `{"ok":true}`, then run the end-to-end check from your laptop:
+
+   ```bash
+   BASE_URL=https://<your-app>.onrender.com npm run smoke
+   ```
+
+   It signs in with each demo button and checks search, business and event pages, JSON-LD, the MCP server and the role checks. It identifies itself, so it doesn't count as visits.
 
 ### 4. UptimeRobot (keep it awake)
 

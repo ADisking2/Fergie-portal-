@@ -14,7 +14,7 @@ export async function Header({ townName }: { townName: string }) {
     <header className="border-b border-stone-200 bg-stone-100">
       <div className="mx-auto flex max-w-5xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:gap-6">
         <div className="flex items-center justify-between gap-4">
-          <Link href="/" className="font-serif text-2xl font-semibold tracking-tight text-river-dark">
+          <Link href="/" className="inline-flex min-h-11 items-center font-serif text-2xl font-semibold tracking-tight text-river-dark">
             {townName}
           </Link>
           <div className="flex items-center gap-2 text-sm sm:hidden">
@@ -52,7 +52,7 @@ export async function Header({ townName }: { townName: string }) {
             <li key={n.href}>
               <Link
                 href={n.href}
-                className="inline-flex min-h-11 items-center rounded-t-md px-3 font-medium text-ink-soft hover:bg-stone-200 hover:text-ink"
+                className="inline-flex min-h-11 items-center whitespace-nowrap rounded-t-md px-3 font-medium text-ink-soft hover:bg-stone-200 hover:text-ink"
               >
                 {n.label}
               </Link>
@@ -62,7 +62,7 @@ export async function Header({ townName }: { townName: string }) {
             <li>
               <Link
                 href="/owner"
-                className="inline-flex min-h-11 items-center rounded-t-md px-3 font-medium text-river hover:bg-stone-200"
+                className="inline-flex min-h-11 items-center whitespace-nowrap rounded-t-md px-3 font-medium text-river hover:bg-stone-200"
               >
                 Your businesses
               </Link>
@@ -72,7 +72,7 @@ export async function Header({ townName }: { townName: string }) {
             <li>
               <Link
                 href="/admin"
-                className="inline-flex min-h-11 items-center rounded-t-md px-3 font-medium text-brick hover:bg-stone-200"
+                className="inline-flex min-h-11 items-center whitespace-nowrap rounded-t-md px-3 font-medium text-brick hover:bg-stone-200"
               >
                 Review queue
               </Link>
@@ -82,7 +82,7 @@ export async function Header({ townName }: { townName: string }) {
             <li>
               <Link
                 href="/admin/insights"
-                className="inline-flex min-h-11 items-center rounded-t-md px-3 font-medium text-brick hover:bg-stone-200"
+                className="inline-flex min-h-11 items-center whitespace-nowrap rounded-t-md px-3 font-medium text-brick hover:bg-stone-200"
               >
                 Insights
               </Link>

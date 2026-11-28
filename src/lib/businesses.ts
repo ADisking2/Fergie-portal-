@@ -126,7 +126,22 @@ type ActivityInput = {
   referrer?: "ai_assistant" | "api" | null; // how the question arrived, never who asked
 };
 
+// Automated visitors aren't residents: crawlers, link-preview fetchers
+// (WhatsApp, Facebook, Slack) and our own smoke test would otherwise inflate
+// the counts the town and businesses rely on.
+const AUTOMATED = /bot|crawler|spider|slurp|preview|facebookexternalhit|whatsapp|embedly|lighthouse|headless|fergie-smoke-test/i;
+
+async function isAutomated() {
+  try {
+    const { headers } = await import("next/headers");
+    return AUTOMATED.test((await headers()).get("user-agent") ?? "");
+  } catch {
+    return false; // not inside a request (e.g. a script): count it
+  }
+}
+
 export async function logActivity(a: ActivityInput, tz: string) {
+  if (await isAutomated()) return;
   // Personal-looking search text is dropped, but the event still counts.
   const query = a.query && !looksPersonal(a.query) ? a.query.trim().toLowerCase().slice(0, 120) : null;
   try {

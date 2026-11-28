@@ -23,6 +23,15 @@ import * as s from "../src/db/schema";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Row = Record<string, any>;
 
+// Use .env when DATABASE_URL isn't set in the shell (e.g. `npm run seed` after copying .env.example).
+if (!process.env.DATABASE_URL) {
+  try {
+    process.loadEnvFile();
+  } catch {
+    /* no .env file: rely on the environment */
+  }
+}
+
 const SEED_DIR = path.resolve(process.env.SEED_DIR ?? path.join(process.cwd(), "data", "seed"));
 const reset = process.argv.includes("--reset");
 const confirmed = process.argv.includes("--yes");

@@ -38,8 +38,8 @@ export default async function OwnerPage() {
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 className="font-serif text-2xl font-semibold">{b.name}</h2>
               <div className="flex gap-3 text-sm">
-                <Link href={`/business/${b.id}`} className="font-medium text-river underline underline-offset-4">See listing</Link>
-                <Link href={`/business/${b.id}/edit`} className="font-medium text-river underline underline-offset-4">Edit</Link>
+                <Link href={`/business/${b.id}`} className="inline-flex min-h-11 items-center font-medium text-river underline underline-offset-4">See listing</Link>
+                <Link href={`/business/${b.id}/edit`} className="inline-flex min-h-11 items-center font-medium text-river underline underline-offset-4">Edit</Link>
               </div>
             </div>
 

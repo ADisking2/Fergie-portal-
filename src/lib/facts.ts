@@ -23,5 +23,10 @@ export function formatDate(d: string) {
   });
 }
 
+// Plain-language names for the seed's source labels. The raw label stays in
+// the data, the API and JSON-LD; this is only how a page reads to a resident.
+const SOURCE_NAMES: Record<string, string> = { "seed import": "the town's original listings" };
+export const sourceName = (s: string) => SOURCE_NAMES[s] ?? s;
+
 /** "verified owner, Nov 2, 2026" */
-export const describeSource = (s: Source) => `${s.source}, ${formatDate(s.as_of)}`;
+export const describeSource = (s: Source) => `${sourceName(s.source)}, ${formatDate(s.as_of)}`;
