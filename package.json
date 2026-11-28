@@ -12,7 +12,8 @@
     "db:migrate": "tsx scripts/migrate.ts",
     "seed": "tsx scripts/seed.ts",
     "seed:if-empty": "tsx scripts/seed.ts --if-empty",
-    "build:scripts": "esbuild scripts/migrate.ts scripts/seed.ts --bundle --platform=node --format=esm --target=node22 --outdir=dist/scripts --banner:js=\"import { createRequire } from 'module'; const require = createRequire(import.meta.url);\""
+    "build:scripts": "esbuild scripts/migrate.ts scripts/seed.ts --bundle --platform=node --format=esm --target=node22 --outdir=dist/scripts --banner:js=\"import { createRequire } from 'module'; const require = createRequire(import.meta.url);\"",
+    "test": "vitest run"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4",
@@ -32,6 +33,7 @@
     "postcss": "^8.5.34",
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.15",
-    "typescript": "5.9"
+    "typescript": "5.9",
+    "vitest": "^5.1.2"
   }
 }

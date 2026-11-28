@@ -20,6 +20,7 @@ import {
   timestamp,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 
 const ts = (name: string) => timestamp(name, { mode: "string" });
 const tstz = (name: string) => timestamp(name, { mode: "string", withTimezone: true });
@@ -470,6 +471,8 @@ export const activity = pgTable(
     visitorRegion: text("visitor_region"),
     device: text("device"),
     referrer: text("referrer"),
+    // "seed" for rows from data/seed/activity.csv, "live" for rows this site records.
+    origin: text("origin").notNull().default("live"),
   },
-  (t) => [index("activity_event_idx").on(t.event)],
+  (t) => [index("activity_event_idx").on(t.event), index("activity_query_idx").on(sql`lower(${t.query})`)],
 );

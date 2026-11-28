@@ -8,6 +8,13 @@
       "when": 1795891602778,
       "tag": "0000_init",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795896059474,
+      "tag": "0001_activity_origin",
+      "breakpoints": true
     }
   ]
 }

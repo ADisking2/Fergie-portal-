@@ -542,6 +542,7 @@ const loaders: Record<string, () => Promise<void>> = {
         visitorRegion: blank(a.visitor_region),
         device: blank(a.device),
         referrer: blank(a.referrer),
+        origin: "seed",
       })),
       "activity",
     );
