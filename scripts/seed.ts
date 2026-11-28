@@ -1,26 +1,34 @@
 // Loads every file in data/seed/ into Postgres. Reads the files as they are and
 // never writes to data/.
 //
-//   npm run seed             wipe all tables and reload the seed (sign-ups are lost)
-//   npm run seed:if-empty    load only if the database has no town yet (used on boot)
+// Works against local Docker Postgres and Neon alike:
+//   DATABASE_URL="postgresql://...neon.tech/neondb?sslmode=require" npm run seed
+//
+//   npm run seed          apply migrations, then load the seed only if the database
+//                         is empty. Safe to run again: a seeded database is left
+//                         alone, so nothing is duplicated and nothing is wiped.
+//   npm run seed:reset    wipe every table and reload the seed. Live sign-ups, posts
+//                         and edits are lost. Against a hosted database it also
+//                         needs --yes:  npm run seed:reset -- --yes
 
 import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import { sql as dsql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
-import { sslFor } from "../src/db/index";
+import { connectionConfig } from "../src/db/connection";
+import { runMigrations } from "../src/db/migrate";
 import * as s from "../src/db/schema";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Row = Record<string, any>;
 
 const SEED_DIR = path.resolve(process.env.SEED_DIR ?? path.join(process.cwd(), "data", "seed"));
-const ifEmpty = process.argv.includes("--if-empty");
+const reset = process.argv.includes("--reset");
+const confirmed = process.argv.includes("--yes");
 
-const url = process.env.DATABASE_URL;
-if (!url) throw new Error("DATABASE_URL is not set");
-const pg = postgres(url, { max: 1, ssl: sslFor(url), onnotice: () => {} });
+const conn = connectionConfig(process.env.DATABASE_URL ?? "");
+const pg = postgres(conn.url, { max: 1, ssl: conn.ssl, prepare: conn.prepare, onnotice: () => {} });
 const db = drizzle(pg, { schema: s });
 
 const json = async (file: string): Promise<any> =>
@@ -588,20 +596,33 @@ async function main() {
   if (unhandled.length) throw new Error(`No loader for seed file(s): ${unhandled.join(", ")}`);
   if (missing.length) throw new Error(`Seed file(s) missing from ${SEED_DIR}: ${missing.join(", ")}`);
 
-  if (ifEmpty) {
-    const [{ n }] = await pg`select count(*)::int as n from town`;
-    if (n > 0) {
-      console.log("seed: database already has data, skipping");
-      return;
-    }
+  if (reset && !conn.isLocal && !confirmed) {
+    throw new Error(
+      `seed: --reset would wipe ${conn.host}, including live sign-ups and posts. Re-run with --yes if you mean it.`,
+    );
   }
 
-  console.log(`seed: loading ${files.length} files from ${SEED_DIR}`);
+  await runMigrations(pg);
+  console.log(`seed: migrations up to date on ${conn.host}`);
+
+  let loaded = false;
   await db.transaction(async (t) => {
     tx = t;
+    // One seeder at a time, even if two are started together.
+    await t.execute(dsql`select pg_advisory_xact_lock(4202611)`);
+    if (!reset) {
+      const [{ n }] = (await t.execute(dsql`select count(*)::int as n from town`)) as unknown as [{ n: number }];
+      if (n > 0) return;
+    }
+    console.log(`seed: ${reset ? "wiping and reloading" : "loading"} ${files.length} files from ${SEED_DIR}`);
     await t.execute(dsql.raw(`truncate ${TABLES.join(", ")} restart identity cascade`));
     for (const file of ORDER) await loaders[file]();
+    loaded = true;
   });
+  if (!loaded) {
+    console.log("seed: database already has the seed, nothing to do (use seed:reset to start over)");
+    return;
+  }
   console.log("seed: done");
 }
 

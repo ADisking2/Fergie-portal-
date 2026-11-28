@@ -1,14 +1,13 @@
-// Applies the SQL migrations in ./drizzle to DATABASE_URL.
-import path from "node:path";
-import { drizzle } from "drizzle-orm/postgres-js";
-import { migrate } from "drizzle-orm/postgres-js/migrator";
+// Applies the SQL migrations in ./drizzle to DATABASE_URL (local or Neon).
 import postgres from "postgres";
-import { sslFor } from "../src/db/index";
+import { connectionConfig } from "../src/db/connection";
+import { runMigrations } from "../src/db/migrate";
 
-const url = process.env.DATABASE_URL;
-if (!url) throw new Error("DATABASE_URL is not set");
-
-const sql = postgres(url, { max: 1, ssl: sslFor(url), onnotice: () => {} });
-await migrate(drizzle(sql), { migrationsFolder: path.resolve(process.cwd(), "drizzle") });
-console.log("migrations applied");
-await sql.end();
+const c = connectionConfig(process.env.DATABASE_URL ?? "");
+const sql = postgres(c.url, { max: 1, ssl: c.ssl, prepare: c.prepare, onnotice: () => {} });
+try {
+  await runMigrations(sql);
+  console.log(`migrate: up to date (${c.host})`);
+} finally {
+  await sql.end();
+}

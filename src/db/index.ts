@@ -1,24 +1,23 @@
 import { drizzle, type PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
+import { connectionConfig } from "./connection";
 import * as schema from "./schema";
 
-// Heroku Postgres needs TLS; local Docker Postgres doesn't.
-// DATABASE_SSL=true|false overrides the guess.
-export function sslFor(url: string) {
-  if (process.env.DATABASE_SSL === "false") return false;
-  if (process.env.DATABASE_SSL === "true") return { rejectUnauthorized: false };
-  return /@(localhost|127\.0\.0\.1|db)[:/]/.test(url) ? false : { rejectUnauthorized: false };
+type Db = PostgresJsDatabase<typeof schema>;
+const g = globalThis as unknown as { fergieDb?: Db; fergieSql?: ReturnType<typeof postgres> };
+
+/** Raw postgres.js client, created on first use from DATABASE_URL. */
+export function sqlClient() {
+  if (!g.fergieSql) {
+    const c = connectionConfig(process.env.DATABASE_URL ?? "");
+    // Small pool: Render's free instance and Neon's free tier both have tight limits.
+    g.fergieSql = postgres(c.url, { max: 5, ssl: c.ssl, prepare: c.prepare, idle_timeout: 30, connect_timeout: 15 });
+  }
+  return g.fergieSql;
 }
 
-type Db = PostgresJsDatabase<typeof schema>;
-const g = globalThis as unknown as { fergieDb?: Db };
-
 function getDb(): Db {
-  if (!g.fergieDb) {
-    const url = process.env.DATABASE_URL;
-    if (!url) throw new Error("DATABASE_URL is not set");
-    g.fergieDb = drizzle(postgres(url, { max: 10, ssl: sslFor(url) }), { schema });
-  }
+  g.fergieDb ??= drizzle(sqlClient(), { schema });
   return g.fergieDb;
 }
 

@@ -15,13 +15,16 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN npm run build && npm run build:scripts
 
-# ---- 3. Small runtime image ----
+# ---- 3. Small runtime image: Next.js standalone server only ----
 FROM node:24-alpine AS runner
 WORKDIR /app
+# PORT is a default; Render sets its own. The heap cap keeps the app inside
+# Render's free 512 MB instance.
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     HOSTNAME=0.0.0.0 \
-    PORT=3000
+    PORT=3000 \
+    NODE_OPTIONS=--max-old-space-size=384
 
 RUN addgroup -S nodejs -g 1001 && adduser -S nextjs -u 1001 -G nodejs
 
@@ -31,8 +34,8 @@ COPY --from=build --chown=nextjs:nodejs /app/dist/scripts ./dist/scripts
 COPY --from=build --chown=nextjs:nodejs /app/drizzle ./drizzle
 # Seed files are copied read-only into the image; the seed script only reads them.
 COPY --from=build /app/data/seed ./data/seed
-COPY --chown=nextjs:nodejs docker/start.sh docker/release.sh ./
-RUN chmod +x start.sh release.sh
+COPY --chown=nextjs:nodejs docker/start.sh docker/prepare-db.sh ./
+RUN chmod +x start.sh prepare-db.sh
 
 USER nextjs
 EXPOSE 3000

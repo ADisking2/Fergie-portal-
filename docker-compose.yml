@@ -1,5 +1,6 @@
-# Local stack: `docker compose up` builds the app, starts Postgres,
+# Local stack: `docker compose up` builds the app, starts its own Postgres,
 # applies migrations, loads data/seed/ on first run, and serves on :3000.
+# No Render or Neon needed locally.
 name: fergie
 
 services:
@@ -34,6 +35,8 @@ services:
       DATABASE_SSL: "false"
       COOKIE_SECURE: "false"
       ALLOW_EPHEMERAL_SECRET: "1"
+      # Load data/seed/ on first start. (On Render the seed is run once from a laptop.)
+      SEED_ON_START: "true"
     ports:
       - "3000:3000"
     healthcheck:
