@@ -78,6 +78,16 @@ export async function Header({ townName }: { townName: string }) {
               </Link>
             </li>
           )}
+          {hasRole(user, "admin") && (
+            <li>
+              <Link
+                href="/admin/insights"
+                className="inline-flex min-h-11 items-center rounded-t-md px-3 font-medium text-brick hover:bg-stone-200"
+              >
+                Insights
+              </Link>
+            </li>
+          )}
         </ul>
       </nav>
     </header>

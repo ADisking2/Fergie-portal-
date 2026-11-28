@@ -202,3 +202,9 @@ export function looksPersonal(q: string) {
     /\b\d{1,5}\s+[a-z]+\s+(st|street|rd|road|ave|avenue|dr|drive|cres|crescent|lane|ln|line|concession)\b/i.test(q) // street address
   );
 }
+
+/** Groups missed searches by need: "Bike repairs?" and "bike repair" are one. */
+export function needKey(q: string) {
+  const terms = parseQuery(q).terms.map(stem);
+  return terms.length ? terms.join(" ") : normalize(q);
+}

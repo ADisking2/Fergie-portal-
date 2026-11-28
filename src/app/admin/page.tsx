@@ -69,6 +69,9 @@ export default async function Admin({ searchParams }: Props) {
     <div className="flex flex-col gap-6">
       <div>
         <h1 className="font-serif text-3xl font-semibold">Review queue</h1>
+        <p className="mb-1">
+          <Link href="/admin/insights" className="font-medium text-river underline underline-offset-4">See what the town is missing, and how fresh the listings are</Link>
+        </p>
         <p className="text-ink-soft">{total} waiting, oldest first. Nothing goes live until it&apos;s decided here, except a verified owner&apos;s edits to their own business.</p>
       </div>
 

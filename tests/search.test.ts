@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { closest, looksPersonal, parseQuery, scoreDocs, type SearchDoc } from "@/lib/search";
+import { closest, looksPersonal, needKey, parseQuery, scoreDocs, type SearchDoc } from "@/lib/search";
 
 // Read-only use of the real seed, so tests match what residents see.
 const seed = (f: string) => JSON.parse(readFileSync(path.join(__dirname, "..", "data", "seed", f), "utf8"));
@@ -55,5 +55,13 @@ describe("looksPersonal", () => {
     expect(looksPersonal("jane@example.com")).toBe(true);
     expect(looksPersonal("12 River Road")).toBe(true);
     expect(looksPersonal("bike repair")).toBe(false);
+  });
+});
+
+describe("needKey", () => {
+  it("groups the same need typed different ways", () => {
+    expect(needKey("Bike repairs?")).toBe(needKey("bike repair"));
+    expect(needKey("swimming lessons")).toBe(needKey("Swimming Lesson"));
+    expect(needKey("dog groomer")).not.toBe(needKey("dog walker"));
   });
 });
