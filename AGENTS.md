@@ -86,7 +86,7 @@ Solo build by Aryan Dayani for K-Dub Hacks 2026, Fergie track.
 
 Only the rows marked **Build** in the PRD's "Solo scope" section. Everything else in the PRD is future vision; don't build it unless asked.
 
-1. Setup: hello-world live on Heroku, seed data loaded into Postgres, three one-click demo logins
+1. Setup: hello-world live on Render, seed data loaded into Neon Postgres, three one-click demo logins
 2. First journey ("Is Riverside Pharmacy open?") end to end on the live URL
 3. Core features C1–C5, meeting every minimum bar in REQUIREMENTS.md
 4. Bounties: JSON-LD (Lighthouse Keeper), MCP server + guide page (Teach the Town to Fish), demand dashboard from `activity.csv` (Empty Storefront)
@@ -96,8 +96,10 @@ Core features must work on the live URL before any bounty work starts.
 
 ### Stack
 
-- Next.js + Tailwind, Postgres, simple email and password auth
-- One Docker container on Heroku (Basic dyno, not Eco); `docker compose up` must run everything locally
+- Next.js (TypeScript) + Tailwind, Postgres with Drizzle, simple email and password auth
+- One Docker container on Render (free web service); Postgres on Neon (free). Not Heroku.
+- `docker compose up` must run the app and a local Postgres; set `output: "standalone"` in `next.config` to fit Render's 512 MB instance
+- `/api/health` checks the database, and an UptimeRobot ping keeps Render awake
 - Every role and permission checked on the server, never only in the UI
 
 ### Hard rules

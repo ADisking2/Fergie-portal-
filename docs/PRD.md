@@ -56,7 +56,7 @@ This is a one-person build in roughly a day and a half, and the track sizes the 
 | Map, news briefing, alerts, Ask Fergie chat | **Cut** | Nice, not scored as core; MCP covers the AI angle |
 | Paid Plus tier | **Cut to a mock-up** | Show what it would include on the owner dashboard, no billing |
 
-**Stack for a solo build:** one Next.js app with Postgres (Prisma or Drizzle), simple email and password auth, Docker on Heroku. Twilio only at the very end for the WhatsApp line; no scheduler, so fewer things to break.
+**Stack for a solo build:** one Next.js app with Postgres (Prisma or Drizzle), simple email and password auth, Docker on Render, Postgres on Neon. Twilio only at the very end for the WhatsApp line; no scheduler, so fewer things to break.
 
 **Rule:** core features working and deployed before touching any bounty.
 
@@ -348,15 +348,15 @@ One container and one database serve every channel, so a fact fixed once is righ
 ```
 Visitors and residents (web, any phone) --> Web pages (Next.js) ------------\
 WhatsApp and SMS (via Twilio sandbox)  --> Agent router (Ask Fergie) -----\  \
-AI assistants (Claude, ChatGPT)        --> MCP server and JSON API ----------> Heroku Postgres (seed data, posts,
+AI assistants (Claude, ChatGPT)        --> MCP server and JSON API ----------> Neon Postgres (seed data, posts,
 Owners and admin (demo logins)         --> Review queue and dashboards ---/      claims, queue, sources, counts)
-                                           [all inside one Docker container on Heroku]
+                                           [all inside one Docker container on Render]
 ```
 
 | Layer | Choice | Why |
 | --- | --- | --- |
-| Frontend | Next.js + Tailwind in a Docker container on Heroku | Server-rendered pages AI crawlers can read; always-on container runs reminders and webhooks |
-| Data and auth | Postgres (Docker locally, Heroku Postgres in production) + Auth.js | Same database everywhere; simple demo-role logins |
+| Frontend | Next.js + Tailwind (TypeScript) in a Docker container on Render | Server-rendered pages AI crawlers can read; always-on container runs reminders and webhooks |
+| Data and auth | Postgres (Docker locally, Neon in production) with Drizzle + email and password auth | Same database everywhere; simple demo-role logins |
 | AI interface | MCP server (TypeScript SDK) + JSON API | Assistants query the town directly |
 | AI grouping | Claude API, keyword fallback | Turns missed searches into needs |
 | Design | Impeccable skill in Claude Code | Avoids the generic AI-built look; `/critique` and `/polish` before ship |
@@ -462,9 +462,9 @@ Every main journey ends with a clear confirmation, not just a changed button.
 | Before demo | `harden` | Edge cases: empty data, long names, failures |
 | Last | `polish` | Final quality pass before recording the video |
 
-## Deployment (Docker)
+## Deployment (Docker on Render, Postgres on Neon)
 
-Fergie ships as a Docker container on Heroku, paid for with GitHub Student Developer Pack credit ($13 a month for 24 months). It stays on, so reminders and WhatsApp replies run on time, and any town can run it with one command.
+Fergie ships as one Docker container on [Render](https://render.com) (free web service, built from our Dockerfile) with Postgres on [Neon](https://neon.tech) (free). The same container runs locally with `docker compose up`, so any town can run it with one command. Heroku was dropped because the student credit wasn't available.
 
 ### What runs where
 
@@ -474,7 +474,7 @@ Fergie ships as a Docker container on Heroku, paid for with GitHub Student Devel
 | MCP server and JSON API | `app` container | API routes at `/mcp` and `/api` |
 | WhatsApp, SMS and call webhooks | `app` container | Twilio calls `/api/whatsapp`, `/api/sms`, `/api/voice` |
 | Reminder scheduler | `app` container | `node-cron` checks every minute for due reminders |
-| Database | `db` container (Postgres) locally; Heroku Postgres in production | Seed data loaded on first start |
+| Database | `db` container (Postgres) locally; Neon Postgres in production | Seed data loaded on first start |
 
 ### Files in the repo
 
@@ -485,24 +485,26 @@ Fergie ships as a Docker container on Heroku, paid for with GitHub Student Devel
 
 ### Steps
 
-1. Day one: claim the Heroku student credit, create the app, set its stack to `container`, and deploy a hello-world to get the live URL
-2. Add `heroku.yml` (builds from the Dockerfile) and connect Heroku to the GitHub repo; every push to `main` rebuilds and redeploys
-3. Add Heroku Postgres (smallest plan) and run migrations and seed in the release phase
-4. Set secrets as Heroku config vars: database URL, Claude API key, Twilio keys, map and session secrets
-5. Point the Twilio WhatsApp sandbox and SMS number at the live webhook URLs
-6. Use the herokuapp.com URL, or attach a custom domain (the Student Pack includes a free domain)
+1. **Neon:** create a free project at neon.tech and copy the connection string (it ends in `sslmode=require`)
+2. **Render:** New → Web Service → connect `ADisking2/Fergie-portal-`; Render detects the Dockerfile; instance type Free
+3. Set environment variables in Render: `DATABASE_URL` (from Neon), `AUTH_SECRET`; later `ANTHROPIC_API_KEY` and Twilio keys only if used
+4. Every push to `main` rebuilds and redeploys automatically
+5. Run migrations and the seed once against Neon from a laptop: `DATABASE_URL="<neon string>" npm run seed`
+6. **UptimeRobot:** monitor `https://<app>.onrender.com/api/health` every 5 minutes so the free service doesn't sleep before judges open it
+7. Use the onrender.com URL, or attach a custom domain
 
 ### Rules
 
 - Secrets never go in the image, the repo or `docker-compose.yml`; the repo is public at the deadline
-- Keep the service always on (no sleeping) for the whole judging period
-- Health check at `/api/health` so problems show up fast; Heroku restarts crashed dynos automatically
+- Set `output: "standalone"` in `next.config` so the app fits Render's free 512 MB instance
+- `/api/health` checks the database too, so the uptime ping keeps both Render and Neon awake
+- Use Neon, not Render's free Postgres, which expires after a few weeks and could disappear during judging
 - Freeze big changes after recording the demo video, so the live site matches it
-- Cost: use a Basic dyno, not Eco (Eco dynos sleep when idle and would miss reminders), plus the smallest Postgres plan; check the total fits inside the $13 monthly student credit
+- If the free instance is too slow, switch to Render's Starter instance (about $7 a month, no sleeping); nothing else changes
 
 ## Testing
 
-Every risk we know about has a test, and the most important ones run automatically on every push through GitHub Actions before Heroku deploys.
+Every risk we know about has a test, and the most important ones run automatically on every push through GitHub Actions before Render deploys.
 
 | Risk | Test | Tool | When |
 | --- | --- | --- | --- |
@@ -515,7 +517,7 @@ Every risk we know about has a test, and the most important ones run automatical
 | WhatsApp or SMS fails | Send a text, voice note and poster photo to the sandbox number; check each reply | Manual | Daily, and before recording |
 | Phone layout breaks | Playwright at 375 px wide; real check in Safari on iPhone and Chrome on Android | Playwright + real phones | Every push; phones daily |
 | Accessibility gaps | Automated checks on key pages; Impeccable `audit` | axe + Impeccable | Before demo |
-| Docker build fails on Heroku | Build the same Docker image in CI; deploy small changes often | GitHub Actions | Every push |
+| Docker build fails on Render | Build the same Docker image in CI; deploy small changes often | GitHub Actions | Every push |
 | Live site goes down | Hit `/api/health` and the home page after every deploy; uptime monitor pings every 5 minutes | Uptime monitor | Continuous |
 | Secrets leak | Secret scan of the full git history before the repo goes public | gitleaks | Every push, and before going public |
 | Privacy promise broken | Check logs and network requests: no IPs or personal data stored, no third-party trackers | Manual review | Before demo |
@@ -565,7 +567,7 @@ Judging starts in `submission/SUBMISSION.md`, and judges look at the repo and li
 | Modules | The two modules only |
 | Data | Datasets table and the last line of `check_data.py` |
 | Principles | The principles table and the harm table from this PRD, plus the tracking decision and why |
-| Key decisions and tradeoffs | Docker on Heroku; WhatsApp sandbox; counts-only tracking; dropped sponsored events |
+| Key decisions and tradeoffs | Docker on Render with Neon Postgres (free); WhatsApp sandbox; counts-only tracking; dropped sponsored events |
 | What's not done | Honest list of gaps and mocked parts (e.g. email shown on screen, payments tracked not charged) |
 | How we used AI | Claude Code, Impeccable, Claude API; where we overruled it |
 | Work we didn't make | Libraries, Impeccable (Apache 2.0), OpenStreetMap (ODbL), Met works (CC0), fonts, with licenses |
@@ -588,7 +590,7 @@ Event dates aren't in the brief, so this runs by phase. Deploy early and keep th
 
 | Block | Hours | Done when |
 | --- | --- | --- |
-| 1. Setup | 0–3 | Repo copied, hello-world live on Heroku, seed loaded into Postgres, demo logins work |
+| 1. Setup | 0–3 | Repo copied, hello-world live on Render, seed loaded into Postgres, demo logins work |
 | 2. Directory | 3–8 | C2 search, categories, business page with hours, open now, sources and freshness; first journey works on the live URL |
 | 3. Claims and queue | 8–13 | C1 server-side roles, C3 claim and verify, owner edits go live, C5 review queue |
 | 4. Board | 13–17 | C4 posts, replies, review, share previews |
