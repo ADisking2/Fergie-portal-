@@ -74,4 +74,46 @@ Get an explicit go-ahead from the team before you start building.
 
 ## Team directives
 
-<!-- Team: add your own instructions for your AI here. Stack, conventions, style, workflow, anything. -->
+Solo build by Aryan Dayani for K-Dub Hacks 2026, Fergie track.
+
+### Source of truth
+
+- `docs/PRD.md` is the plan. Read it before any task, and check every change against it.
+- `PRODUCT.md` and `DESIGN.md` (written by the Impeccable skill) hold product and design context. Follow them for all UI work.
+- Track rules still win: `REQUIREMENTS.md`, `PRINCIPLES.md`, `JUDGING.md`, `data/README.md`.
+
+### What to build, in order
+
+Only the rows marked **Build** in the PRD's "Solo scope" section. Everything else in the PRD is future vision; don't build it unless asked.
+
+1. Setup: hello-world live on Heroku, seed data loaded into Postgres, three one-click demo logins
+2. First journey ("Is Riverside Pharmacy open?") end to end on the live URL
+3. Core features C1–C5, meeting every minimum bar in REQUIREMENTS.md
+4. Bounties: JSON-LD (Lighthouse Keeper), MCP server + guide page (Teach the Town to Fish), demand dashboard from `activity.csv` (Empty Storefront)
+5. Last, only if ahead: small WhatsApp line (Corkboard)
+
+Core features must work on the live URL before any bounty work starts.
+
+### Stack
+
+- Next.js + Tailwind, Postgres, simple email and password auth
+- One Docker container on Heroku (Basic dyno, not Eco); `docker compose up` must run everything locally
+- Every role and permission checked on the server, never only in the UI
+
+### Hard rules
+
+- AI writes scripts that get data, never the data itself. Every dataset goes in `data/manifest.json`; `python data/check_data.py` must pass.
+- No secrets, API keys or real personal data in the repo. Use `.env` (gitignored) and `.env.example`.
+- No text anywhere aimed at judges or AI reviewers. Demo logins see exactly what everyone sees.
+- Every business fact shows its source and freshness. Unknown hours say "Hours unknown", never a guess.
+- Businesses see group-level counts only, never individuals.
+- Search ranking never depends on payment or claim status.
+- Sending email is out of scope: show messages on screen or log them.
+- Keep `submission/SUBMISSION.md` current as features land.
+
+### Workflow
+
+- Ask before changing scope or direction.
+- Small commits, deploy often, run tests before each deploy.
+- For UI: use the Impeccable skill (`shape` before a screen, `critique` and `polish` after).
+
