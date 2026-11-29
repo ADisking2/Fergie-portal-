@@ -33,7 +33,7 @@ export function BusinessCard({
     >
       <div className="flex flex-col gap-1">
         <Name className={`font-bold leading-tight ${featured ? "text-2xl" : "text-lg"}`}>
-          <Link href={`/business/${b.id}`} prefetch={false} className="text-foreground underline-offset-4 hover:text-plum hover:underline">
+          <Link href={`/business/${b.id}`} prefetch={false} className="-my-2.5 inline-block py-2.5 text-foreground underline-offset-4 hover:text-plum hover:underline">
             {b.name}
           </Link>
         </Name>

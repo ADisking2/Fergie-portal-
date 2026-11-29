@@ -2,13 +2,14 @@
 
 import { useActionState } from "react";
 import { reportMissing } from "@/app/actions/search";
+import { btn } from "@/lib/ui";
 
 export function ReportMissing({ query, townName }: { query: string; townName: string }) {
   const [state, action, pending] = useActionState(reportMissing, undefined);
 
   if (state?.done)
     return (
-      <div role="status" className="rounded-card border-2 border-success/40 bg-success/10 p-4">
+      <div role="status" className="rounded-card border border-success/40 bg-success/10 p-4 text-left">
         <p className="font-semibold text-foreground">Thanks. We&apos;ve added “{query}” to {townName}&apos;s list of things people can&apos;t find.</p>
         <p className="text-muted-foreground">
           {state.others > 0
@@ -20,12 +21,12 @@ export function ReportMissing({ query, townName }: { query: string; townName: st
     );
 
   return (
-    <form action={action} className="flex flex-col gap-2">
+    <form action={action} className="flex flex-col items-center gap-2">
       <input type="hidden" name="query" value={query} />
       {state && !state.done && <p role="alert" className="text-danger-ink">{state.error}</p>}
       <button
         disabled={pending}
-        className="min-h-11 self-start rounded-button bg-lavender px-5 font-semibold text-foreground hover:bg-lavender-hover disabled:opacity-60"
+        className={btn.primary}
       >
         {pending ? "Sending…" : "Report missing"}
       </button>

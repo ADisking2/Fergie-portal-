@@ -7,6 +7,8 @@ import { deviceFrom, isRealVisit, listCategories, logActivity, searchBusinesses,
 import { answerSentence, DAY_NAMES, hoursOnDay } from "@/lib/hours";
 import type { ParsedQuery } from "@/lib/search";
 import { getTown } from "@/lib/town";
+import { btn, chip } from "@/lib/ui";
+import { ChevronDown, SearchX } from "lucide-react";
 
 type Props = { searchParams: Promise<{ q?: string; category?: string; open?: string }> };
 
@@ -15,8 +17,6 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   return { title: q ? `“${q}”` : "Directory", robots: q ? { index: false } : undefined };
 }
 
-const chip =
-  "inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-white px-4 hover:border-lavender aria-[current=page]:border-primary aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground";
 
 /** The one-line answer for the top match: "is it open?", "open Saturday?", or a single hit. */
 function answerFor(b: BusinessListItem, query: ParsedQuery, only: boolean): string | null {
@@ -67,7 +67,7 @@ export default async function Directory({ searchParams }: Props) {
   else heading = sentence ?? `${shown.length} ${shown.length === 1 ? "place" : "places"} for “${asked}”${where}`;
 
   const ranking = (
-    <Link href="/what-we-collect#ranking" className="underline underline-offset-4 hover:text-foreground">
+    <Link href="/what-we-collect#ranking" className="font-semibold underline decoration-border underline-offset-4 hover:text-foreground hover:decoration-foreground">
       How results are ordered
     </Link>
   );
@@ -97,7 +97,7 @@ export default async function Directory({ searchParams }: Props) {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-1">
-        <h1 className=" text-2xl font-bold leading-tight text-balance sm:text-3xl">{heading}</h1>
+        <h1 className="text-[1.75rem] font-bold leading-[1.12] tracking-[-0.02em] sm:text-4xl">{heading}</h1>
         <p className="text-sm text-muted-foreground sm:text-base">
           {searching && shown.length > 0 && (
             <>
@@ -120,14 +120,15 @@ export default async function Directory({ searchParams }: Props) {
 
       {searching ? (
         // While answering a question, keep the filters out of the way: Open now, plus one Category control.
-        <div className="flex flex-wrap items-start gap-2">
-          {openChip}
+        <div className="flex flex-wrap items-start gap-x-3 gap-y-2">
+          <div className="flex items-center gap-2">
+            <span className="text-sm font-semibold text-muted-foreground">Show:</span>
+            {openChip}
+          </div>
           <details className="group">
-            <summary className={`${chip} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
-              Category: {cat?.name ?? "All"}
-              <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4 text-muted-foreground transition-transform group-open:rotate-180">
-                <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
+            <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-pill border border-border bg-white px-3.5 text-sm font-semibold transition-colors hover:border-foreground/25 [&::-webkit-details-marker]:hidden">
+              <span className="text-muted-foreground">Category:</span> {cat?.name ?? "All"}
+              <ChevronDown aria-hidden="true" className="size-4 text-muted-foreground transition-transform group-open:rotate-180" />
             </summary>
             <ul aria-label="Categories" className="mt-2 flex flex-wrap gap-2">
               {categoryChips}
@@ -138,35 +139,39 @@ export default async function Directory({ searchParams }: Props) {
         // Browsing: the categories are the navigation, so show them all. One swipeable row on phones.
         <ul
           aria-label="Filters"
-          className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
+          className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
         >
           <li className="shrink-0">{openChip}</li>
+          <li aria-hidden="true" className="mx-1 h-6 w-px shrink-0 bg-border" />
           {categoryChips}
         </ul>
       )}
 
       {shown.length === 0 ? (
         <>
-          <section aria-label="Nothing found" className="flex flex-col gap-4 rounded-card border-2 border-border bg-white p-5">
+          <section aria-label="Nothing found" className="flex flex-col items-center gap-3 rounded-card border border-dashed border-border bg-white px-5 py-10 text-center">
+            <span aria-hidden="true" className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+              <SearchX className="size-6" />
+            </span>
             {searching ? (
               <>
-                <p className="text-lg">If it should be in {townName}&apos;s directory, let the town know.</p>
+                <p className="max-w-sm text-lg font-semibold">If it should be in {townName}&apos;s directory, let the town know.</p>
                 <ReportMissing query={asked} townName={townName} />
               </>
             ) : (
-              <p className="text-lg">
+              <p className="max-w-sm text-lg font-semibold">
                 {openNow ? `Nothing${where} is open right now.` : "No businesses match these filters."}
               </p>
             )}
             {openNow && (
-              <Link href={href({ q, category: cat?.id })} className="inline-flex min-h-11 items-center self-start font-medium text-plum underline underline-offset-4">
+              <Link href={href({ q, category: cat?.id })} className={btn.secondary}>
                 Show everything, open or not
               </Link>
             )}
           </section>
           {closest.length > 0 && (
             <section className="flex flex-col gap-3">
-              <h2 className="text-lg font-semibold">Not an exact match, but the closest we have</h2>
+              <h2 className="text-xl font-bold">Not an exact match, but the closest we have</h2>
               <div className="grid gap-3 sm:grid-cols-2">
                 {closest.map((b) => (
                   <BusinessCard key={b.id} b={b} day={query.day} />
@@ -179,13 +184,13 @@ export default async function Directory({ searchParams }: Props) {
         <>
           {answer && <BusinessCard b={answer} day={query.day} featured level={2} />}
           {onlyClosed && (
-            <Link href={href({ q, category: cat?.id })} className="inline-flex min-h-11 items-center self-start font-medium text-plum underline underline-offset-4">
+            <Link href={href({ q, category: cat?.id })} className={`${btn.secondary} self-start`}>
               Show everything, open or not
             </Link>
           )}
           {list.length > 0 && (
             <section className="flex flex-col gap-3">
-              {answer && <h2 className="text-lg font-semibold">{onlyClosed ? "Also matching, closed now" : "Also matching"}</h2>}
+              {answer && <h2 className="pt-2 text-xl font-bold">{onlyClosed ? "Also matching, closed now" : "Also matching"}</h2>}
               <div className="grid gap-3 sm:grid-cols-2">
                 {list.map((b) => (
                   <BusinessCard key={b.id} b={b} day={query.day} level={answer ? 3 : 2} />
