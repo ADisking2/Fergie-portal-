@@ -19,12 +19,30 @@ const iso = (d: Date) => d.toISOString();
 
 export const getCrypto = () => makeCrypto(process.env.WHATSAPP_ENCRYPTION_KEY);
 
-/** The line's number (digits only, for wa.me links) and the sandbox's join words, if set. */
+export type WhatsAppProvider = "twilio" | "vonage";
+
+/** Which service carries the line: Vonage's Messages API sandbox, or Twilio (the default). */
+export const whatsappProvider = (): WhatsAppProvider =>
+  (process.env.WHATSAPP_PROVIDER ?? "").trim().toLowerCase() === "vonage" ? "vonage" : "twilio";
+
+/**
+ * The line's number (digits only, for wa.me links), the exact message a phone
+ * sends to join the provider's test sandbox (empty if unknown), and who runs it.
+ */
 export function lineConfig() {
-  const raw = process.env.TWILIO_SANDBOX_NUMBER || process.env.TWILIO_WHATSAPP_FROM || "";
+  const provider = whatsappProvider();
+  let raw: string;
+  let joinMessage: string;
+  if (provider === "vonage") {
+    raw = process.env.WHATSAPP_NUMBER || "";
+    joinMessage = (process.env.WHATSAPP_SANDBOX_JOIN ?? "").trim();
+  } else {
+    raw = process.env.TWILIO_SANDBOX_NUMBER || process.env.TWILIO_WHATSAPP_FROM || "";
+    const words = (process.env.TWILIO_SANDBOX_JOIN ?? "").trim().replace(/^join\s+/i, "");
+    joinMessage = words ? `join ${words}` : "";
+  }
   const digits = normalizeNumber(raw).replace(/^\+/, "");
-  const join = (process.env.TWILIO_SANDBOX_JOIN ?? "").trim().replace(/^join\s+/i, "");
-  return { digits: digits.length >= 8 ? digits : "", join };
+  return { digits: digits.length >= 8 ? digits : "", joinMessage, provider, providerName: provider === "vonage" ? "Vonage" : "Twilio" };
 }
 
 /** Pairing can be offered only when both the key and the number are set. */

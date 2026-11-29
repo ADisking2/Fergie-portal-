@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { lineConfig } from "@/lib/whatsapp/server";
 
 export const metadata: Metadata = { title: "What we collect" };
 
 export default function WhatWeCollect() {
+  const { providerName } = lineConfig();
   return (
     <article className="flex max-w-prose flex-col gap-4">
       <h1 className="text-[1.75rem] font-bold leading-[1.12] sm:text-4xl">What we collect</h1>
@@ -26,7 +28,7 @@ export default function WhatWeCollect() {
 
       <h2 id="whatsapp" className="scroll-mt-4 pt-2 text-xl font-bold">If you use WhatsApp</h2>
       <ul className="list-disc pl-5">
-        <li>Questions you send are answered and not saved by Fergie. Twilio, which runs the line, and WhatsApp carry the messages to us.</li>
+        <li>Questions you send are answered and not saved by Fergie. {providerName}, which runs the line, and WhatsApp carry the messages to us.</li>
         <li>
           If you connect your account, we keep your number encrypted, a scrambled (hashed) copy that lets us recognise your messages, and
           when you connected. Admins can see that an account is connected, never the number. Your account page shows you its last four digits.

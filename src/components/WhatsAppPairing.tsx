@@ -10,7 +10,7 @@ const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2,
 const waLink = (digits: string, text: string) => `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
 
 /** Get a one-time code, then send it from WhatsApp. The code is only ever shown here, once. */
-export function WhatsAppPairing({ digits, join }: { digits: string; join: string }) {
+export function WhatsAppPairing({ digits, joinMessage, providerName }: { digits: string; joinMessage: string; providerName: string }) {
   const router = useRouter();
   const [state, run, pending] = useActionState(getPairingCodeAction, undefined);
   const [left, setLeft] = useState<number | null>(null);
@@ -60,12 +60,12 @@ export function WhatsAppPairing({ digits, join }: { digits: string; join: string
         <li className="flex flex-col gap-2">
           <p>
             <span className="font-semibold">1. Join the test line, the first time only.</span>{" "}
-            Fergie&apos;s WhatsApp line runs on Twilio&apos;s sandbox, which only answers numbers that have sent its join message.
-            {join ? "" : " The site's admin can tell you the join words."}
+            Fergie&apos;s WhatsApp line runs on {providerName}&apos;s sandbox, which only answers numbers that have sent its join message.
+            {joinMessage ? "" : " The site's admin can tell you what to send."}
           </p>
-          {join && (
-            <a href={waLink(digits, `join ${join}`)} rel="noopener" className={`${btn.secondary} w-full sm:w-auto sm:self-start`}>
-              Send &ldquo;join {join}&rdquo;
+          {joinMessage && (
+            <a href={waLink(digits, joinMessage)} rel="noopener" className={`${btn.secondary} w-full sm:w-auto sm:self-start`}>
+              Send &ldquo;{joinMessage}&rdquo;
             </a>
           )}
         </li>
