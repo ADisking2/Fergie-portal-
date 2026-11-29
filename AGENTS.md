@@ -18,7 +18,7 @@ Building before that happens leads to aimless work.
 
 ### 1. Read the track materials
 
-- `README.md`: the problem and how submissions work
+- `docs/TRACK.md`: the problem and how submissions work (the track brief)
 - `PRINCIPLES.md`: the values the work is judged against
 - `REQUIREMENTS.md`: must-haves and what's out of scope
 - `JUDGING.md`: how the work is scored, including bonus bounties
