@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default async function Ask() {
   const town = await getTown();
-  const { digits, join } = lineConfig();
+  const { digits, joinMessage, providerName } = lineConfig();
   const shown = digits ? `+${digits}` : "";
   const wa = (text: string) => `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
 
@@ -30,12 +30,12 @@ export default async function Ask() {
             <ol className="flex flex-col gap-4">
               <li className="flex flex-col gap-2">
                 <p>
-                  <span className="font-semibold">1. Join Fergie&apos;s line, the first time only.</span> It runs on Twilio&apos;s test sandbox,
-                  which only answers numbers that have sent its join message{join ? "" : ". The site's admin can tell you the join words"}.
+                  <span className="font-semibold">1. Join Fergie&apos;s line, the first time only.</span> It runs on {providerName}&apos;s test sandbox,
+                  which only answers numbers that have sent its join message{joinMessage ? "" : ". The site's admin can tell you what to send"}.
                 </p>
-                {join && (
-                  <a href={wa(`join ${join}`)} rel="noopener" className={`${btn.secondary} w-full sm:w-auto sm:self-start`}>
-                    Send &ldquo;join {join}&rdquo;
+                {joinMessage && (
+                  <a href={wa(joinMessage)} rel="noopener" className={`${btn.secondary} w-full sm:w-auto sm:self-start`}>
+                    Send &ldquo;{joinMessage}&rdquo;
                   </a>
                 )}
               </li>
