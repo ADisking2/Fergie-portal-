@@ -13,15 +13,23 @@ function back(msg: string, tone: "ok" | "error" = "ok"): never {
   redirect(`/admin?${tone}=${encodeURIComponent(msg)}`);
 }
 
+// One action per button. A form's submit button doesn't reliably send its own
+// name and value with a server action, so the decision is never read from the form.
+export async function approveAction(form: FormData) {
+  return decide(form, "approve");
+}
+export async function rejectAction(form: FormData) {
+  return decide(form, "reject");
+}
+
 // Admin only, checked here on the server for every decision.
-export async function decideAction(form: FormData) {
+async function decide(form: FormData, decision: Decision) {
   const user = await getCurrentUser();
   if (!user) redirect("/login?next=/admin");
   if (!hasRole(user, "admin")) redirect("/forbidden");
 
   const target = String(form.get("target") ?? "");
   const id = String(form.get("id") ?? "");
-  const decision = form.get("decision") === "approve" ? "approve" : ("reject" as Decision);
   const note = String(form.get("note") ?? "").trim().slice(0, 300);
 
   let msg: string;

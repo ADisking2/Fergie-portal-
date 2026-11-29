@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { btn, card, chip, inputCls, linkCls, pill } from "@/lib/ui";
-import { decideAction } from "@/app/actions/admin";
+import { approveAction, rejectAction } from "@/app/actions/admin";
 import { requireRole } from "@/lib/auth";
 import { describeChange, type Proposal } from "@/lib/edits";
 import { formatDate } from "@/lib/facts";
@@ -35,7 +35,7 @@ type Props = { searchParams: Promise<{ kind?: string; ok?: string; error?: strin
 function Decide({ target, id, kind }: { target: "queue" | "post"; id: string; kind: string }) {
   const k = KINDS[kind] ?? { approve: "Approve", reject: "Reject" };
   return (
-    <form action={decideAction} className="flex flex-col gap-2 rounded-[12px] bg-muted p-3">
+    <form action={approveAction} className="flex flex-col gap-2 rounded-[12px] bg-muted p-3">
       <input type="hidden" name="target" value={target} />
       <input type="hidden" name="id" value={id} />
       <label className="flex flex-col gap-1 text-sm font-medium">
@@ -43,10 +43,10 @@ function Decide({ target, id, kind }: { target: "queue" | "post"; id: string; ki
         <input name="note" maxLength={300} className={`${inputCls} text-base font-normal`} />
       </label>
       <div className="flex flex-wrap gap-2">
-        <button name="decision" value="approve" className={btn.dark}>
+        <button formAction={approveAction} className={btn.dark}>
           {k.approve}
         </button>
-        <button name="decision" value="reject" className={btn.danger}>
+        <button formAction={rejectAction} className={btn.danger}>
           {k.reject}
         </button>
       </div>
