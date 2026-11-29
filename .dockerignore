@@ -14,5 +14,6 @@ next-env.d.ts
 data/open
 submission
 docs
+design
 *.md
 !data/seed/README.md
