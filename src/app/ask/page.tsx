@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import { MessageCircle } from "lucide-react";
 import Link from "next/link";
 import { getTown } from "@/lib/town";
-import { linkCls } from "@/lib/ui";
+import { btn, linkCls } from "@/lib/ui";
 import { CODE_TTL_MS, MAX_CODES_PER_HOUR, MAX_WRONG_CODES } from "@/lib/whatsapp/pairing";
 import { lineConfig } from "@/lib/whatsapp/server";
 
@@ -14,6 +15,7 @@ export default async function Ask() {
   const town = await getTown();
   const { digits, join } = lineConfig();
   const shown = digits ? `+${digits}` : "";
+  const wa = (text: string) => `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
 
   return (
     <article className="flex max-w-prose flex-col gap-4">
@@ -23,14 +25,38 @@ export default async function Ask() {
       <section id="whatsapp" aria-labelledby="whatsapp-title" className="flex scroll-mt-4 flex-col gap-3">
         <h2 id="whatsapp-title" className="pt-2 text-xl font-bold">On WhatsApp</h2>
         {digits ? (
-          <p>
-            Message{" "}
-            <a href={`https://wa.me/${digits}`} rel="noopener" className={linkCls}>
-              {shown}
-            </a>{" "}
-            on WhatsApp. It runs on Twilio&apos;s test sandbox, so the first time, send{" "}
-            {join ? <>&ldquo;join {join}&rdquo;</> : "the sandbox's join message"} to that number before anything else.
-          </p>
+          <>
+            <p>Anyone can use it. You don&apos;t need an account to ask.</p>
+            <ol className="flex flex-col gap-4">
+              <li className="flex flex-col gap-2">
+                <p>
+                  <span className="font-semibold">1. Join Fergie&apos;s line, the first time only.</span> It runs on Twilio&apos;s test sandbox,
+                  which only answers numbers that have sent its join message{join ? "" : ". The site's admin can tell you the join words"}.
+                </p>
+                {join && (
+                  <a href={wa(`join ${join}`)} rel="noopener" className={`${btn.secondary} w-full sm:w-auto sm:self-start`}>
+                    Send &ldquo;join {join}&rdquo;
+                  </a>
+                )}
+              </li>
+              <li className="flex flex-col gap-2">
+                <p>
+                  <span className="font-semibold">2. Ask anything.</span> Like &ldquo;is the pharmacy open?&rdquo; or &ldquo;plumber&rdquo;.
+                </p>
+                <a href={wa("help")} rel="noopener" className={`${btn.primary} w-full sm:w-auto sm:self-start`}>
+                  <MessageCircle aria-hidden="true" className="size-4" />
+                  Open WhatsApp
+                </a>
+              </li>
+            </ol>
+            <p className="text-sm text-muted-foreground">
+              Or message{" "}
+              <a href={`https://wa.me/${digits}`} rel="noopener" className={linkCls}>
+                {shown}
+              </a>{" "}
+              yourself.
+            </p>
+          </>
         ) : (
           <p className="text-muted-foreground">The WhatsApp line isn&apos;t switched on yet.</p>
         )}

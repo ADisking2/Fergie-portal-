@@ -3,7 +3,8 @@ import { Suspense } from "react";
 import { signOut } from "@/app/actions/auth";
 import { getCurrentUser, hasRole } from "@/lib/auth";
 import { btn, pill } from "@/lib/ui";
-import { LogOut, UserRound } from "lucide-react";
+import { lineConfig, isWhatsAppConnected } from "@/lib/whatsapp/server";
+import { CircleCheck, LogOut, MessageCircle, UserRound } from "lucide-react";
 import { FergieLogo } from "./FergieLogo";
 import { HeaderSearch, SearchForm } from "./HeaderSearch";
 import { NavLink } from "./NavLink";
@@ -16,14 +17,17 @@ const NAV = [
 
 export async function Header({ townName }: { townName: string }) {
   const user = await getCurrentUser();
+  // The WhatsApp button shows only once the line has a number, so it never leads nowhere.
+  const whatsapp = lineConfig().digits ? { connected: user ? (await isWhatsAppConnected([user.id])).has(user.id) : false } : null;
   return (
     <header className="relative z-10 border-b border-border bg-white">
       <div className="mx-auto flex max-w-5xl flex-col gap-3 px-4 pt-3 sm:flex-row sm:items-center sm:gap-6">
         <div className="flex items-center justify-between gap-3">
           <Link href="/" className="inline-flex min-h-11 items-center rounded-button" aria-label={`${townName} Front Door, home`}>
-            <FergieLogo townName={townName} />
+            <FergieLogo townName={townName} compact={!!user && !!whatsapp} />
           </Link>
           <div className="flex items-center gap-1 text-sm sm:hidden">
+            {whatsapp && <WhatsAppLink signedIn={!!user} connected={whatsapp.connected} />}
             <AccountLinks user={user} />
           </div>
         </div>
@@ -33,6 +37,7 @@ export async function Header({ townName }: { townName: string }) {
         </Suspense>
 
         <div className="hidden items-center gap-2 text-sm sm:ml-auto sm:flex">
+          {whatsapp && <WhatsAppLink signedIn={!!user} connected={whatsapp.connected} />}
           <AccountLinks user={user} />
         </div>
       </div>
@@ -63,6 +68,26 @@ export async function Header({ townName }: { townName: string }) {
         </ul>
       </nav>
     </header>
+  );
+}
+
+/**
+ * Top right on every page. Visitors go straight to the WhatsApp line (asking needs
+ * no account); signed-in residents go to their pairing code.
+ */
+function WhatsAppLink({ signedIn, connected }: { signedIn: boolean; connected: boolean }) {
+  const label = connected ? "WhatsApp connected" : "Connect to WhatsApp";
+  const Icon = connected ? CircleCheck : MessageCircle;
+  return (
+    <Link
+      href={signedIn ? "/account#whatsapp" : "/ask#whatsapp"}
+      aria-label={label}
+      title={label}
+      className={`${btn.secondary} min-h-11 min-w-11 gap-1.5 text-sm max-lg:px-0 lg:px-3`}
+    >
+      <Icon aria-hidden="true" className="size-[18px] text-success-ink" />
+      <span className="max-lg:hidden">{label}</span>
+    </Link>
   );
 }
 
