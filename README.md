@@ -4,6 +4,7 @@
 
 **Sponsor:** James Strang
 **Event:** K-Dub Hacks 2026
+**Live site:** https://fergie-portal-wz7w.onrender.com
 
 Dates, deadlines and event logistics live with the event organizers, not in this repo, so they're never out of date here.
 
