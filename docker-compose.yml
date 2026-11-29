@@ -1,0 +1,50 @@
+# Local stack: `docker compose up` builds the app, starts its own Postgres,
+# applies migrations, loads data/seed/ on first run, and serves on :3000.
+# No Render or Neon needed locally.
+name: fergie
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      # Local-only throwaway credentials for the dev database.
+      POSTGRES_USER: fergie
+      POSTGRES_PASSWORD: fergie
+      POSTGRES_DB: fergie
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fergie -d fergie"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgres://fergie:fergie@db:5432/fergie
+      DATABASE_SSL: "false"
+      COOKIE_SECURE: "false"
+      ALLOW_EPHEMERAL_SECRET: "1"
+      # Load data/seed/ on first start. (On Render the seed is run once from a laptop.)
+      SEED_ON_START: "true"
+    ports:
+      - "3000:3000"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/api/health || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 30s
+
+volumes:
+  pgdata:
