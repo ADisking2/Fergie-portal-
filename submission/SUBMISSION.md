@@ -86,10 +86,10 @@ Deploying (Render + Neon): [docs/DEPLOY.md](../docs/DEPLOY.md).
 | Core feature | Done? | Where to see it | Video timestamp |
 |---|---|---|---|
 | C1. Logins, with roles enforced on the server | Yes | `/signup`, `/login`. Every page and action checks the session and role on the server ([src/lib/auth.ts](../src/lib/auth.ts)); admin pages redirect non-admins to `/forbidden`, admin APIs return 401/403. Passwords hashed with scrypt; sessions stored as keyed hashes. | |
-| C2. Business directory, useful without logging in | Yes | `/directory`: search by name or need (typos and plain questions like "is the pharmacy open?" work), 12 categories, Open now filter. Business pages (`/business/riverside-pharmacy`): what it does, where, open or closed now, today's and weekly hours, holiday hours, Call / Directions / Website / Book. | |
+| C2. Business directory, useful without logging in | Yes | `/directory`: search by name or need (typos and plain questions like "is the pharmacy open?" work), 12 categories, Open now / Closed / All tabs with counts (businesses with unknown hours appear only under All, never as closed). On phones the list is condensed: a category picker instead of chips, and each row keeps status, Call and Directions, with the rest on the business page. Business pages (`/business/riverside-pharmacy`): what it does, where, open or closed now, today's and weekly hours, holiday hours, Call / Directions / Website / Book. | |
 | C3. Claimable business pages that verified owners can edit | Yes | "Claim it" on any unclaimed business; admin verifies in the queue; the verified owner's edits go live at once. Every section of a business page names its source and date, and "Where these facts come from" lists them all. Hours older than 90 days say "may be out of date"; unknown hours say "Hours unknown". | |
 | C4. Community board, with shareable posts | Yes | `/board`: residents post; posts wait for review; approved posts are public with threaded replies and reactions from the seed. Each post has a share button (phone share sheet, WhatsApp, Facebook, text, email, copy link), Open Graph tags and its own preview image. | |
-| C5. Admin review queue | Yes | `/admin`: held board posts, claims, edits from anyone who isn't the verified owner, flags, closure reports, reported posts and replies, events and creator works. Approve or reject does what each kind needs; every decision is logged with who, when and a note. | |
+| C5. Admin review queue | Yes | `/admin`: held board posts, claims, edits from anyone who isn't the verified owner, flags, closure reports, reported posts and replies, events and creator works, and new businesses and events sent in by residents ("Add business" on `/directory`, "Add event" on `/events`). Approve or reject does what each kind needs: approving a new business or event creates it, with the sender named as its source and unknown hours left as "Hours unknown"; every decision is logged with who, when and a note. | |
 
 ---
 
@@ -98,6 +98,7 @@ Deploying (Render + Neon): [docs/DEPLOY.md](../docs/DEPLOY.md).
 | Module | What it does | Where to see it |
 |---|---|---|
 | Fergie for AI | Makes the town readable and askable by AI assistants: schema.org JSON-LD on every business and event page (hours, holiday hours, seasons, geo, offers, recurring event schedules), `/llms.txt`, a sitemap, a read-only JSON API, and a public MCP server with six tools (`search_businesses`, `is_open_now`, `get_business`, `list_categories`, `find_events`, `report_missing`) built on the same search as the website. A guide page teaches residents and owners to connect Claude and what to ask. | `/mcp`, `/use-with-ai`, `/llms.txt`, `/api/businesses?q=pharmacy`, view source on `/business/bannock-bakehouse` |
+| WhatsApp line | Anyone can message the town's WhatsApp number and ask about a business; the reply is the directory's answer, with where the hours came from and a link. Signed-in residents can connect their account with a one-time pairing code from their account page (single use, 10 minutes, stored hashed, 5 an hour, and a number is locked for an hour after 5 wrong codes), then send "post:" to post on the board under their own name, through the normal review queue and marked "via WhatsApp". Numbers are stored encrypted (AES-GCM) with a keyed hash for lookups; "disconnect" or the account page deletes both. Admins see that an account is connected, never the number. Webhook requests must carry a valid Twilio signature. | `/ask#whatsapp`, `/account#whatsapp`, `/what-we-collect#whatsapp`, webhook `/api/whatsapp` |
 | The Empty Storefront demand map | Turns searches that found nothing (from the website, the API and AI assistants) plus "Report missing" taps into ranked needs, with weekly trend, share from people in town, a live check of whether a business now fills the gap, and a privacy threshold. Also shows customers sent by sector and how fresh the listings are. | `/admin/insights` (demo admin), CSV at `/admin/insights/demand.csv` |
 
 ---
@@ -116,7 +117,7 @@ We added no datasets. The other manifest entries (`census-2021-weights`, `met-op
 
 ## Principles
 
-**1. Useful without an account.** Search, every business page, open-now answers, events with Add to calendar, the board, sharing, the JSON API and the MCP server all work signed out. An account is needed only to post, reply, react, claim or flag, so there is someone the review queue can hold accountable.
+**1. Useful without an account.** Search, every business page, open-now answers, events with Add to calendar, the board, sharing, the JSON API and the MCP server all work signed out. An account is needed only to post, reply, react, claim, flag or add a business or event, so there is someone the review queue can hold accountable.
 
 **2. Don't stand in the way.** Every business page leads with Call, Directions, Website and Book, which go straight to the business. Event pages link to the organizer and to tickets elsewhere. The MCP server tells assistants to give the business's page and contact details rather than answer in place. Board posts link to the businesses they mention. We don't host menus, checkouts or messaging between people and shops.
 
@@ -159,8 +160,9 @@ We added no datasets. The other manifest entries (`census-2021-weights`, `met-op
 
 ## What's not done
 
-- Text-a-question and the WhatsApp line (Corkboard), event reminders, the town map and the news feed: not built.
-- Owners and groups can't add events yet; approving an "event" queue item only marks it decided.
+- Text-a-question by SMS, event reminders, the town map and the news feed: not built. The WhatsApp line is basic: it runs on Twilio's sandbox, answers with the directory search rather than an AI model, and replies only once the Twilio settings in `.env.example` are filled in.
+- Groups can't list an event under the group's name yet; only a verified owner can name their business as the organiser. The seed's older "event" queue items are text notes, so approving one only marks it decided.
+- New businesses get the plain schema.org type `LocalBusiness` and no map pin until someone adds them.
 - The paid "Plus" tier: not built, not even as a mock-up.
 - Grouping missed searches by meaning (e.g. with an LLM): not built; keyword grouping only.
 - Email is never sent (out of scope), and there is no password reset.
@@ -174,7 +176,7 @@ We added no datasets. The other manifest entries (`census-2021-weights`, `met-op
   A second critique, run midway through the restyle, scored 28 out of 40; its priority issues were fixed too. None of it has been tested by residents.
 - The site has no dark mode.
 - Six businesses use two schema.org types (for example `VeterinaryCare` with `LocalBusiness`, as given in the seed). One offline validator we used doesn't support that; all other business and event pages pass it with no warnings.
-- With another week: reminders by text, owners posting events, grouping missed searches by meaning, and testing with real residents.
+- With another week: reminders by text, grouping missed searches by meaning, and testing with real residents.
 
 ---
 

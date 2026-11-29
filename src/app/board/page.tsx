@@ -4,7 +4,7 @@ import { listPosts } from "@/lib/board";
 import { MessageCircle, Plus } from "lucide-react";
 import { REACTION_ICONS } from "@/components/Reactions";
 import { POST_KINDS, REACTIONS } from "@/lib/boardRules";
-import { btn, cardHover, chip, pill } from "@/lib/ui";
+import { btn, chip, chipRow, listGroup, listRowLink, pill } from "@/lib/ui";
 import { shortDate } from "@/lib/dates";
 import { getTown } from "@/lib/town";
 
@@ -31,18 +31,19 @@ export default async function Board({ searchParams }: Props) {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
+      {/* On phones the title and a short Post button share one line. */}
+      <div className="flex items-start justify-between gap-2 sm:items-end sm:gap-3">
+        <div className="flex flex-col gap-1">
           <h1 className="text-[1.75rem] font-bold leading-[1.12] sm:text-4xl">Community board</h1>
-          <p className="text-muted-foreground">Newest first. Every post is checked by a person before it appears.</p>
+          <p className="text-sm text-muted-foreground sm:text-base">Newest first. Every post is checked by a person before it appears.</p>
         </div>
-        <Link href="/board/new" className={`${btn.dark} min-h-12`}>
+        <Link href="/board/new" className={`${btn.dark} shrink-0 max-sm:gap-1.5 max-sm:px-3.5 sm:min-h-12`}>
           <Plus aria-hidden="true" className="size-4" />
-          Post to the board
+          Post<span className="max-sm:sr-only"> to the board</span>
         </Link>
       </div>
 
-      <ul aria-label="Filter posts" className="flex flex-wrap gap-2">
+      <ul aria-label="Filter posts" className={chipRow}>
         <li className="shrink-0"><Link href="/board" aria-current={!kind ? "page" : undefined} className={chip}>All</Link></li>
         {Object.entries(POST_KINDS).map(([k, v]) => (
           <li key={k} className="shrink-0">
@@ -54,37 +55,39 @@ export default async function Board({ searchParams }: Props) {
       {posts.length === 0 ? (
         <p className="rounded-card border border-border bg-white p-4">No posts here yet.</p>
       ) : (
-        <ul className="flex flex-col gap-3">
+        <ul className={listGroup}>
           {posts.map((p) => {
             const reacts = Object.entries(p.reactions).filter(([, n]) => n > 0);
             return (
               <li key={p.id}>
-                <article className={`relative flex flex-col gap-3 ${cardHover}`}>
-                  <div className="flex flex-col gap-1.5">
-                    <h2 className="text-lg font-bold leading-tight">
+                {/* Phones: title, one line of the post, who and when, then the tag and counts. */}
+                <article className={`relative flex flex-col gap-2 sm:gap-3 ${listRowLink}`}>
+                  <div className="flex flex-col gap-0.5 sm:gap-1.5">
+                    <h2 className="line-clamp-2 text-lg font-bold leading-tight">
                       <Link href={`/board/${p.id}`} className="after:absolute after:inset-0 after:content-['']">{p.title}</Link>
                     </h2>
-                    <p className="line-clamp-2 text-muted-foreground">{p.body}</p>
+                    <p className="line-clamp-1 text-muted-foreground sm:line-clamp-2">{p.body}</p>
                   </div>
-                  <div className="flex flex-wrap items-center gap-2 text-sm">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-sm">
                     {reacts.map(([k, n]) => {
                       const Icon = REACTION_ICONS[k];
                       return (
                         <span key={k} className={`${pill.base} bg-vote/10 text-vote-ink`}>
                           {Icon && <Icon aria-hidden="true" className="size-3.5" />}
-                          {REACTIONS[k] ?? k} <span className="tabular-nums">{n}</span>
+                          <span className="max-sm:sr-only">{REACTIONS[k] ?? k}</span> <span className="tabular-nums">{n}</span>
                         </span>
                       );
                     })}
-                    {reacts.length > 0 && <span aria-hidden="true" className="mx-0.5 h-4 w-px bg-border" />}
-                    <span className={`${pill.base} ${pill.tag}`}>{POST_KINDS[p.kind]?.label ?? p.kind}</span>
-                    <span className="text-muted-foreground">
+                    {reacts.length > 0 && <span aria-hidden="true" className="mx-0.5 h-4 w-px bg-border max-sm:hidden" />}
+                    <span className={`${pill.base} ${pill.tag} max-sm:-order-1`}>{POST_KINDS[p.kind]?.label ?? p.kind}</span>
+                    <span className="text-muted-foreground max-sm:order-first max-sm:basis-full max-sm:truncate">
                       {p.neighbourhood && hoods[p.neighbourhood] ? `${hoods[p.neighbourhood]} · ` : ""}
                       {p.postingAsName ? `${p.postingAsName} (posted by ${p.author})` : p.author} · {shortDate(p.created)}
                     </span>
                     <span className="inline-flex items-center gap-1 text-muted-foreground">
                       <MessageCircle aria-hidden="true" className="size-4" />
-                      {p.replies} {p.replies === 1 ? "reply" : "replies"}
+                      <span className="tabular-nums">{p.replies}</span>
+                      <span className="max-sm:sr-only">{p.replies === 1 ? "reply" : "replies"}</span>
                     </span>
                   </div>
                 </article>

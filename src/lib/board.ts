@@ -149,8 +149,11 @@ export async function linkNames(links: { kind: string; id: string }[]) {
 
 const MAX_PENDING = 3;
 
-/** Every new post waits for an admin, including posts from business owners. */
-export async function createPost(user: SessionUser | null, input: PostInput) {
+/**
+ * Every new post waits for an admin, including posts from business owners.
+ * `via` marks a post sent some other way than the website ("whatsapp"); it waits the same.
+ */
+export async function createPost(user: SessionUser | null, input: PostInput, opts: { via?: "whatsapp" } = {}) {
   if (!user) throw new BoardError("Sign in to post.");
   const town = await getTown();
   const hoods = ((town?.neighbourhoods as { id: string }[] | null) ?? []).map((n) => n.id);
@@ -166,6 +169,7 @@ export async function createPost(user: SessionUser | null, input: PostInput) {
     id, authorUserId: user.id, kind: p.kind, title: p.title, body: p.body, neighbourhood: p.neighbourhood || null,
     created: localTimestamp(new Date(), await tz()), status: "pending",
     holdReason: mentionsMoney(`${p.title} ${p.body}`) ? "mentions_money" : "new_post",
+    via: opts.via ?? null,
   });
   return { ok: true as const, id };
 }

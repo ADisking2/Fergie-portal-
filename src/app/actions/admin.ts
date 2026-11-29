@@ -7,21 +7,30 @@ import { NotAllowed, decideBoardPost, decideQueueItem, type Decision } from "@/l
 const KIND_WORDS: Record<string, string> = {
   claim: "claim", edit: "edit", correction_flag: "flag", removal_request: "closure report", event: "event",
   creator_work: "creator's work", reported_reply: "reported reply", reported_post: "reported post",
+  new_business: "new business", new_event: "new event",
 };
 
 function back(msg: string, tone: "ok" | "error" = "ok"): never {
   redirect(`/admin?${tone}=${encodeURIComponent(msg)}`);
 }
 
+// One action per button. A form's submit button doesn't reliably send its own
+// name and value with a server action, so the decision is never read from the form.
+export async function approveAction(form: FormData) {
+  return decide(form, "approve");
+}
+export async function rejectAction(form: FormData) {
+  return decide(form, "reject");
+}
+
 // Admin only, checked here on the server for every decision.
-export async function decideAction(form: FormData) {
+async function decide(form: FormData, decision: Decision) {
   const user = await getCurrentUser();
   if (!user) redirect("/login?next=/admin");
   if (!hasRole(user, "admin")) redirect("/forbidden");
 
   const target = String(form.get("target") ?? "");
   const id = String(form.get("id") ?? "");
-  const decision = form.get("decision") === "approve" ? "approve" : ("reject" as Decision);
   const note = String(form.get("note") ?? "").trim().slice(0, 300);
 
   let msg: string;
@@ -33,7 +42,9 @@ export async function decideAction(form: FormData) {
     } else {
       const r = await decideQueueItem(user, id, decision, note);
       if (!r.ok) back(r.error, "error");
-      msg = `${KIND_WORDS[r.kind] ?? r.kind}${r.businessName ? ` for ${r.businessName}` : ""}: ${r.status}.`;
+      if (r.created) msg = `“${r.businessName}” is now ${r.created.kind === "business" ? "in the directory" : "on the events page"}.`;
+      else if (r.kind === "new_business" || r.kind === "new_event") msg = `${KIND_WORDS[r.kind]} “${r.businessName}”: ${r.status}.`;
+      else msg = `${KIND_WORDS[r.kind] ?? r.kind}${r.businessName ? ` for ${r.businessName}` : ""}: ${r.status}.`;
       msg = msg.charAt(0).toUpperCase() + msg.slice(1);
     }
   } catch (err) {

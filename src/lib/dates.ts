@@ -28,3 +28,19 @@ export function eventWhen(iso: string, timeZone: string, now = new Date()) {
   });
   return `${day} · ${clockTime(iso, timeZone)}`;
 }
+
+/** The parts of an event's date for a calendar tile: "Dec", "9", "Wed", plus the year when it isn't this year. */
+export function eventDay(iso: string, timeZone: string, now = new Date()) {
+  const local = localTimestamp(new Date(iso), timeZone);
+  const d = new Date(`${local.slice(0, 10)}T12:00:00Z`);
+  const part = (o: Intl.DateTimeFormatOptions) => d.toLocaleDateString("en-CA", { ...o, timeZone: "UTC" });
+  const sameYear = local.slice(0, 4) === localTimestamp(now, timeZone).slice(0, 4);
+  return {
+    month: part({ month: "short" }).replace(".", ""),
+    day: String(d.getUTCDate()),
+    weekday: part({ weekday: "short" }).replace(".", ""),
+    year: sameYear ? null : local.slice(0, 4),
+    /** "Wed, Dec 9" (with the year when needed), for screen readers. */
+    label: part({ weekday: "short", month: "short", day: "numeric", ...(sameYear ? {} : { year: "numeric" }) }),
+  };
+}

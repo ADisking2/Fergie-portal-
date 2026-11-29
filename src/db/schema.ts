@@ -319,6 +319,8 @@ export const boardPosts = pgTable(
     rejectionReason: text("rejection_reason"),
     replyCount: integer("reply_count").notNull().default(0),
     reactionCounts: jsonb("reaction_counts").notNull().default({}),
+    // How it was sent, when not from the website: "whatsapp".
+    via: text("via"),
   },
   (t) => [index("board_posts_status_created_idx").on(t.status, t.created)],
 );
@@ -504,3 +506,43 @@ export const activity = pgTable(
   },
   (t) => [index("activity_event_idx").on(t.event), index("activity_query_idx").on(sql`lower(${t.query})`)],
 );
+
+// ---------- WhatsApp pairing ----------
+
+// A resident's WhatsApp number, linked to their account. The number is stored
+// encrypted (AES-GCM); the keyed hash is what incoming messages are matched on.
+export const whatsappLinks = pgTable(
+  "whatsapp_links",
+  {
+    userId: text("user_id")
+      .primaryKey()
+      .references(() => users.id),
+    numberEnc: text("number_enc").notNull(),
+    numberHash: text("number_hash").notNull(),
+    linkedAt: tstz("linked_at").notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("whatsapp_links_number_idx").on(t.numberHash)],
+);
+
+// One-time pairing codes. Only a keyed hash of each code is stored.
+export const whatsappCodes = pgTable(
+  "whatsapp_codes",
+  {
+    id: serial("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id),
+    codeHash: text("code_hash").notNull(),
+    createdAt: tstz("created_at").notNull().defaultNow(),
+    expiresAt: tstz("expires_at").notNull(),
+    usedAt: tstz("used_at"),
+  },
+  (t) => [index("whatsapp_codes_hash_idx").on(t.codeHash), index("whatsapp_codes_user_idx").on(t.userId, t.createdAt)],
+);
+
+// Wrong pairing codes per sending number, so codes can't be guessed.
+export const whatsappAttempts = pgTable("whatsapp_attempts", {
+  numberHash: text("number_hash").primaryKey(),
+  failures: integer("failures").notNull().default(0),
+  windowStart: tstz("window_start").notNull(),
+});

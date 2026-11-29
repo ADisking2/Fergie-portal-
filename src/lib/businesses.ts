@@ -47,6 +47,11 @@ const withStatus = (rows: Row[], tz: string, now: Date): BusinessListItem[] =>
   rows.map((r) => ({ ...r, open: openStatus(r, tz, now) }));
 
 const isOpen = (x: BusinessListItem) => (x.open.kind === "open" ? 1 : 0);
+/** Known to be closed right now, for the day or for good. Unknown hours are neither open nor closed. */
+const isClosed = (x: BusinessListItem) => x.open.kind === "closed" || x.open.kind === "closed_permanently";
+
+/** Which businesses to list: everything, open right now, or closed right now. */
+export type OpenFilter = "" | "open" | "closed";
 
 export type SearchResult = {
   query: ParsedQuery;
@@ -54,6 +59,8 @@ export type SearchResult = {
   closest: BusinessListItem[];
   /** With "Open now" on: businesses that match the words but are closed right now. */
   closedMatches: BusinessListItem[];
+  /** How many match before the open/closed filter, and how many of those are open or closed now. */
+  counts: { all: number; open: number; closed: number };
 };
 
 /**
@@ -63,7 +70,9 @@ export type SearchResult = {
 export async function searchBusinesses(opts: {
   q?: string;
   category?: string;
+  /** Same as show: "open"; kept for the API and MCP callers. */
   openNow?: boolean;
+  show?: OpenFilter;
   tz: string;
   now?: Date;
 }): Promise<SearchResult> {
@@ -79,17 +88,23 @@ export async function searchBusinesses(opts: {
   } else {
     results = rows; // already A to Z
   }
+  const matching = results;
+  const counts = { all: matching.length, open: matching.filter(isOpen).length, closed: matching.filter(isClosed).length };
+  const show = opts.show ?? (opts.openNow ? "open" : "");
+
   // "Open now" hides closed matches, but a closed match is still a match: say so
   // instead of claiming nothing in town matches.
   let closedMatches: BusinessListItem[] = [];
-  if (opts.openNow) {
-    const matching = results;
-    results = results.filter((r) => r.open.kind === "open");
+  if (show === "open") {
+    results = matching.filter(isOpen);
     if (!results.length) closedMatches = matching;
+  } else if (show === "closed") {
+    results = matching.filter(isClosed);
   }
 
-  const near = results.length || closedMatches.length ? [] : closest(rows, query);
-  return { query, results, closest: near, closedMatches };
+  // "Closest we have" only when nothing matches at all, whatever the filter.
+  const near = matching.length ? [] : closest(rows, query);
+  return { query, results, closest: near, closedMatches, counts };
 }
 
 export async function listCategories() {

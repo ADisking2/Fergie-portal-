@@ -69,6 +69,10 @@ async function main() {
   check("event page has Event JSON-LD", ev.includes('"@type":"Event"'));
   check("event calendar file", (await get("/events/evt_002/calendar.ics")).headers.get("content-type")?.includes("text/calendar") ?? false);
   check("llms.txt", (await (await get("/llms.txt")).text()).includes("MCP server"));
+  check("Ask Fergie page explains WhatsApp pairing", (await (await get("/ask")).text()).includes('id="whatsapp"'));
+  // Unsigned, so it's refused before anything is read or stored: safe to run against the live site.
+  const unsigned = await fetch(`${BASE}/api/whatsapp`, { method: "POST", body: new URLSearchParams({ From: "whatsapp:+10000000000", Body: "help" }), headers: UA });
+  check("WhatsApp webhook refuses unsigned requests", unsigned.status === 403 || unsigned.status === 503);
 
   const init = await mcp("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "smoke", version: "1" } });
   check("MCP server initializes", init?.result?.serverInfo?.name?.endsWith("front-door") ?? false);

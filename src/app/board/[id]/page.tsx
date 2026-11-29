@@ -129,6 +129,7 @@ export default async function PostPage({ params, searchParams }: Props) {
         <p className="text-sm text-muted-foreground">
           <span className={`${pill.base} ${pill.tag} mr-2`}>{POST_KINDS[post.kind]?.label ?? post.kind}</span>
           {hood ? `${hood} · ` : ""}{postingAsName ? <>{postingAsName}, posted by {author}</> : author} · {dateTime(post.created)}
+          {post.via === "whatsapp" ? " · via WhatsApp" : ""}
         </p>
       </header>
 

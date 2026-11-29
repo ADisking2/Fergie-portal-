@@ -9,6 +9,7 @@ import { hasRole, isVerifiedOwner, type SessionUser } from "./auth";
 import { applyProposal, parseEditForm, touchedFields, type Current, type Proposal } from "./edits";
 import type { Source } from "./facts";
 import { localNow, localTimestamp } from "./hours";
+import { addBusinessFromProposal, addEventFromProposal } from "./submissions";
 import { getTown } from "./town";
 
 const B = schema.businesses;
@@ -291,6 +292,13 @@ export async function decideQueueItem(user: SessionUser | null, id: string, deci
       await tx.update(B).set({ status: "closed", sources, lastUpdated: day }).where(eq(B.id, b.id));
     }
 
+    // New listings and events from residents: approving one creates it.
+    let created: { kind: "business" | "event"; id: string } | null = null;
+    if (item.kind === "new_business" && decision === "approve" && item.proposed)
+      created = { kind: "business", id: await addBusinessFromProposal(tx, item.proposed as Proposal, day) };
+    if (item.kind === "new_event" && decision === "approve" && item.proposed)
+      created = { kind: "event", id: await addEventFromProposal(tx, item.proposed as Proposal) };
+
     if (item.kind === "creator_work" && item.workId && decision === "approve")
       await tx.update(schema.creatorWorks).set({ ownership: "confirmed" }).where(eq(schema.creatorWorks.id, item.workId));
 
@@ -317,7 +325,10 @@ export async function decideQueueItem(user: SessionUser | null, id: string, deci
     await tx.insert(schema.adminActions).values({
       adminUserId: user.id, action: `${item.kind}.${decision}`, targetKind: "review_queue", targetId: item.id, note: note || null,
     });
-    return { ok: true as const, kind: item.kind, businessName: b?.name ?? null, status: statusFor(item.kind, decision) };
+    const newName = item.proposed ? ((item.proposed as Proposal).name ?? (item.proposed as Proposal).title) : null;
+    return {
+      ok: true as const, kind: item.kind, businessName: b?.name ?? (typeof newName === "string" ? newName : null), status: statusFor(item.kind, decision), created,
+    };
   });
 }
 
