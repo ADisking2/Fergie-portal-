@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { eventWhen } from "@/lib/dates";
 import { upcomingEvents, type EventFilter } from "@/lib/events";
 import { describeRecurrence, type Recurrence } from "@/lib/recurrence";
 import { getTown } from "@/lib/town";
@@ -24,17 +25,17 @@ export default async function Events({ searchParams }: Props) {
   const town = await getTown();
   const tz = town?.timezone ?? "America/Toronto";
   const events = await upcomingEvents(tz, filter);
-  const fmt = new Intl.DateTimeFormat("en-CA", { timeZone: tz, weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  const active = FILTERS.find((f) => f.id === filter && f.id);
   const chip =
     "inline-flex min-h-11 items-center rounded-full border border-stone-300 bg-white px-4 hover:border-river aria-[current=page]:border-river aria-[current=page]:bg-river aria-[current=page]:text-white";
 
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <h1 className="font-serif text-3xl font-semibold">What&apos;s on</h1>
+        <h1 className="font-serif text-3xl font-semibold">What&apos;s on{active ? `: ${active.label.toLowerCase()}` : ""}</h1>
         <p className="text-ink-soft">Soonest first. Free to browse, no account needed.</p>
       </div>
-      <ul aria-label="Filter events" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
+      <ul aria-label="Filter events" className="flex flex-wrap gap-2">
         {FILTERS.map((f) => (
           <li key={f.id || "all"} className="shrink-0">
             <Link href={f.id ? `/events?show=${f.id}` : "/events"} aria-current={filter === f.id ? "page" : undefined} className={chip}>{f.label}</Link>
@@ -47,13 +48,13 @@ export default async function Events({ searchParams }: Props) {
         {events.map((e) => (
           <li key={e.id}>
             <article className="relative flex flex-col gap-1 rounded-xl border border-stone-200 bg-white p-4 hover:border-river">
-              <p className="text-sm font-semibold text-river">
-                {fmt.format(new Date(e.occurrence!.start))}
-                {e.recurrence ? <span className="font-normal text-ink-soft"> · {describeRecurrence(e.recurrence as Recurrence)}</span> : null}
-              </p>
-              <h2 className="text-lg font-semibold">
+              <h2 className="font-serif text-xl font-semibold leading-snug">
                 <Link href={`/events/${e.id}`} className="after:absolute after:inset-0 after:content-['']">{e.title}</Link>
               </h2>
+              <p className="font-medium text-ink">
+                {eventWhen(e.occurrence!.start, tz)}
+                {e.recurrence ? <span className="font-normal text-ink-soft"> · {describeRecurrence(e.recurrence as Recurrence)}</span> : null}
+              </p>
               <p className="text-ink-soft">
                 {[e.venueInfo?.name ?? e.locationText, e.isFree ? "Free" : (e.tickets as { price: number }[]).length ? `From $${Math.min(...(e.tickets as { price: number }[]).map((t) => t.price))}` : null]
                   .filter(Boolean)

@@ -21,7 +21,7 @@ const KINDS: Record<string, { label: string; approve: string; reject: string }> 
 };
 
 const HOLD: Record<string, string> = {
-  random_check: "Random check",
+  random_check: "Picked for a random check",
   first_post: "First post from this account",
   new_post: "New post",
   mentions_money: "Mentions money or payment: check for a scam",
@@ -101,11 +101,10 @@ export default async function Admin({ searchParams }: Props) {
         {showPosts &&
           posts.map(({ post, authorName }) => (
             <li key={post.id} className="flex flex-col gap-2 rounded-xl border border-stone-200 bg-white p-4">
-              <p className="text-sm font-semibold uppercase tracking-wide text-brick-dark">{KINDS.post.label}</p>
               <h2 className="text-lg font-semibold">{post.title}</h2>
               <p className="max-w-prose">{post.body}</p>
               <p className="text-sm text-ink-soft">
-                By {authorName} · {formatDate(post.created)}
+                <span className="font-semibold text-ink">{KINDS.post.label}</span> · By {authorName} · {formatDate(post.created)}
                 {post.holdReason ? ` · Held: ${HOLD[post.holdReason] ?? post.holdReason}` : ""}
               </p>
               <Decide target="post" id={post.id} kind="post" />
@@ -119,11 +118,15 @@ export default async function Admin({ searchParams }: Props) {
           const reply = item.replyId ? repliesById[item.replyId] : undefined;
           return (
             <li key={item.id} className="flex flex-col gap-2 rounded-xl border border-stone-200 bg-white p-4">
-              <p className="text-sm font-semibold uppercase tracking-wide text-brick-dark">{k?.label ?? item.kind}</p>
-              {item.businessId && (
-                <h2 className="text-lg font-semibold">
-                  <Link href={`/business/${item.businessId}`} className="underline underline-offset-4 hover:text-river">{businessName ?? item.businessId}</Link>
-                </h2>
+              {item.businessId ? (
+                <div>
+                  <h2 className="text-lg font-semibold">
+                    <Link href={`/business/${item.businessId}`} className="underline underline-offset-4 hover:text-river">{businessName ?? item.businessId}</Link>
+                  </h2>
+                  <p className="text-sm font-semibold text-ink-soft">{k?.label ?? item.kind}</p>
+                </div>
+              ) : (
+                <h2 className="text-lg font-semibold">{k?.label ?? item.kind}</h2>
               )}
               {item.details && <p className="max-w-prose">&ldquo;{item.details}&rdquo;</p>}
 

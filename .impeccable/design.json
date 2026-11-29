@@ -1,0 +1,262 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-29T02:10:00Z",
+  "title": "Design System: Fergie Front Door",
+  "extensions": {
+    "colorMeta": {
+      "river": {
+        "role": "primary",
+        "displayName": "River Teal",
+        "canonical": "#1e5a5c",
+        "tonalRamp": [
+          "#0c2627",
+          "#123a3c",
+          "#164446",
+          "#1e5a5c",
+          "#3d7a7c",
+          "#6f9fa0",
+          "#a9c8c8",
+          "#e3eeee"
+        ]
+      },
+      "river-dark": {
+        "role": "primary",
+        "displayName": "Deep River",
+        "canonical": "#164446"
+      },
+      "brick": {
+        "role": "secondary",
+        "displayName": "Brick",
+        "canonical": "#9c3d24",
+        "tonalRamp": [
+          "#3d170d",
+          "#5e2414",
+          "#7d2f1b",
+          "#9c3d24",
+          "#b8604a",
+          "#cf8d7c",
+          "#e5bdb2",
+          "#f7e9e5"
+        ]
+      },
+      "brick-dark": {
+        "role": "secondary",
+        "displayName": "Burnt Brick",
+        "canonical": "#7d2f1b"
+      },
+      "moss": {
+        "role": "tertiary",
+        "displayName": "Moss",
+        "canonical": "#3f6b3a",
+        "tonalRamp": [
+          "#172816",
+          "#243e22",
+          "#30542d",
+          "#3f6b3a",
+          "#5e8a59",
+          "#8aad86",
+          "#bdd3ba",
+          "#ebf2ea"
+        ]
+      },
+      "limestone-50": {
+        "role": "neutral",
+        "displayName": "Limestone 50",
+        "canonical": "#faf7f1",
+        "tonalRamp": [
+          "#4a4335",
+          "#6e6450",
+          "#8c8170",
+          "#cbbda4",
+          "#e4dac8",
+          "#f2ece1",
+          "#faf7f1",
+          "#fdfcf9"
+        ]
+      },
+      "limestone-100": {
+        "role": "neutral",
+        "displayName": "Limestone 100",
+        "canonical": "#f2ece1"
+      },
+      "limestone-200": {
+        "role": "neutral",
+        "displayName": "Limestone 200",
+        "canonical": "#e4dac8"
+      },
+      "limestone-300": {
+        "role": "neutral",
+        "displayName": "Limestone 300",
+        "canonical": "#cbbda4"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#1f2a2a"
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "Soft Ink",
+        "canonical": "#4a5553"
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#ffffff"
+      },
+      "chart-muted": {
+        "role": "neutral",
+        "displayName": "Chart Stone",
+        "canonical": "#8c8170"
+      },
+      "ink-faint": {
+        "role": "neutral",
+        "displayName": "Faint Ink",
+        "canonical": "#646d6b"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The one question at the top of the home page."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Every page's h1, in the serif."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Business and event names on cards."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "All reading text, 17 px."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Categories, sources, hints, counts and the door sign."
+      },
+      "control": {
+        "displayName": "Control",
+        "purpose": "Buttons, inputs and chips, 16 px."
+      },
+      "sign-detail": {
+        "displayName": "Sign detail",
+        "purpose": "The 'back at' line on a small door sign."
+      }
+    },
+    "shadows": [
+      {
+        "name": "featured-answer",
+        "value": "0 1px 2px 0 rgb(0 0 0 / 0.05)",
+        "purpose": "Only on the featured answer card, together with its 2 px River Teal border."
+      }
+    ],
+    "motion": [],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The main action: Search, Call, Send claim.",
+      "html": "<button class=\"ds-btn-primary\">Call</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px; border: none; border-radius: 8px; background: #1e5a5c; color: #fff; font: 600 1rem/1.5 ui-sans-serif, system-ui, sans-serif; cursor: pointer; } .ds-btn-primary:hover { background: #164446; } .ds-btn-primary:focus-visible { outline: 3px solid #9c3d24; outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Second action next to a primary: Directions, Website, Book.",
+      "html": "<button class=\"ds-btn-secondary\">Directions</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px; border: 2px solid #1e5a5c; border-radius: 8px; background: #fff; color: #1e5a5c; font: 600 1rem/1.5 ui-sans-serif, system-ui, sans-serif; cursor: pointer; } .ds-btn-secondary:hover { background: rgb(30 90 92 / 0.05); } .ds-btn-secondary:focus-visible { outline: 3px solid #9c3d24; outline-offset: 2px; }"
+    },
+    {
+      "name": "Search Field",
+      "kind": "input",
+      "refersTo": "input-search",
+      "description": "The home page's search box.",
+      "html": "<input class=\"ds-input-search\" type=\"search\" placeholder=\"Is the pharmacy open?\">",
+      "css": ".ds-input-search { min-height: 48px; width: 100%; padding: 0 16px; border: 2px solid #cbbda4; border-radius: 8px; background: #fff; color: #1f2a2a; font: 400 1.125rem/1.5 ui-sans-serif, system-ui, sans-serif; } .ds-input-search::placeholder { color: rgb(74 85 83 / 0.7); } .ds-input-search:focus-visible { outline: 3px solid #9c3d24; outline-offset: 2px; }"
+    },
+    {
+      "name": "Category Chip",
+      "kind": "chip",
+      "refersTo": "chip-category",
+      "description": "Browse by category, with a count.",
+      "html": "<a class=\"ds-chip\" href=\"#\">Food &amp; drink <span class=\"ds-chip-count\">18</span></a>",
+      "css": ".ds-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 1px solid #cbbda4; border-radius: 9999px; background: #fff; color: #1f2a2a; font: 400 1rem/1.5 ui-sans-serif, system-ui, sans-serif; text-decoration: none; } .ds-chip:hover { border-color: #1e5a5c; color: #1e5a5c; } .ds-chip:focus-visible { outline: 3px solid #9c3d24; outline-offset: 2px; } .ds-chip-count { font-size: 0.875rem; color: #4a5553; }"
+    },
+    {
+      "name": "Door Sign",
+      "kind": "custom",
+      "refersTo": "sign-open",
+      "description": "The open/closed answer, made like an enamel shop-door sign: big word, 'back at' line, and a dashed keyline plus a note when the hours are old.",
+      "html": "<div class=\"ds-sign ds-sign-open\"><span class=\"ds-sign-word\">Open now</span><span class=\"ds-sign-detail\">Closes at 6 p.m.</span></div><div class=\"ds-sign ds-sign-closed\"><span class=\"ds-sign-word\">Closed now</span><span class=\"ds-sign-detail\">Opens tomorrow at 11 a.m.</span></div><div class=\"ds-sign ds-sign-closed ds-sign-stale\"><span class=\"ds-sign-word\">Closed now</span><span class=\"ds-sign-detail\">Opens Monday at 9 a.m.</span><span class=\"ds-sign-note\">Last confirmed Mar 2025: call ahead</span></div><div class=\"ds-sign ds-sign-unknown\"><span class=\"ds-sign-word\">Hours unknown</span><span class=\"ds-sign-detail\">Call ahead to check</span></div>",
+      "css": ".ds-sign { display: inline-flex; flex-direction: column; margin: 0 8px 8px 0; padding: 8px 12px; border-radius: 8px; outline: 1.5px solid; outline-offset: -4px; font-family: ui-sans-serif, system-ui, sans-serif; } .ds-sign-word { font-size: 0.875rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; line-height: 1.25; } .ds-sign-detail { font-size: 0.9375rem; font-weight: 500; line-height: 1.375; } .ds-sign-note { font-size: 0.875rem; opacity: 0.9; line-height: 1.375; } .ds-sign-open { background: #3f6b3a; color: #fff; outline-color: rgb(255 255 255 / 0.6); } .ds-sign-closed { background: #1f2a2a; color: #faf7f1; outline-color: rgb(250 247 241 / 0.45); } .ds-sign-unknown { background: #f2ece1; color: #1f2a2a; outline-color: rgb(31 42 42 / 0.35); outline-style: dashed; } .ds-sign-stale { outline-style: dashed; }"
+    },
+    {
+      "name": "Business Card",
+      "kind": "card",
+      "refersTo": "card-business",
+      "description": "One business in results: name, category, door sign, actions, source.",
+      "html": "<article class=\"ds-card\"><h3 class=\"ds-card-title\">Riverside Pharmacy</h3><p class=\"ds-card-meta\">Pharmacy · 14 Mill St</p><span class=\"ds-sign ds-sign-open\">Open now</span><p class=\"ds-card-source\">Hours from the town's original listings, Nov 2026.</p></article>",
+      "css": ".ds-card { display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid #e4dac8; border-radius: 12px; background: #fff; color: #1f2a2a; font: 400 1rem/1.5 ui-sans-serif, system-ui, sans-serif; } .ds-card-title { margin: 0; font: 600 1.25rem/1.375 'Iowan Old Style', Palatino, Georgia, serif; } .ds-card-meta, .ds-card-source { margin: 0; font-size: 0.875rem; color: #4a5553; } .ds-sign { align-self: flex-start; padding: 8px 12px; border-radius: 8px; outline: 1.5px solid rgb(255 255 255 / 0.6); outline-offset: -4px; background: #3f6b3a; color: #fff; font-weight: 700; font-size: 0.875rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.025em; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Main Street Window",
+    "overview": "Fergie should feel like walking down the town's limestone main street: every business shows its door sign and its hours in the window, plainly and honestly, and nothing shouts. The look is warm paper and stone, with deep river teal for anything you can act on and brick for warnings and closed signs. Pages read like a well-kept shop window, not a startup dashboard or an ad feed.",
+    "keyCharacteristics": [
+      "Warm limestone background, white cards, deep ink text.",
+      "One action colour (river teal) and one warning colour (brick). Green (moss) only means \"open\".",
+      "Serif names and headings, sans body at 17 px.",
+      "Flat surfaces: borders and tone, almost no shadows.",
+      "The enamel door sign on every business, card and page.",
+      "Tap targets at least 44 px, primary actions 48 px on business pages."
+    ],
+    "rules": [
+      {
+        "name": "The One Meaning Rule",
+        "body": "Each colour has one job. River means \"you can act\", brick means \"look out\", moss means \"open\". A colour never borrows another's meaning for decoration, and brick is never a button.",
+        "section": "colors"
+      },
+      {
+        "name": "The Door Sign Rule",
+        "body": "Open status is always shown as the door sign, with words (\"Open now\", \"Closed now\", \"Hours unknown\"). Colour backs the words up and never replaces them.",
+        "section": "colors"
+      },
+      {
+        "name": "The Awning Rule",
+        "body": "Serif is for names (businesses, events) and headings only. Buttons, labels, numbers and body text stay in the sans.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Window Rule",
+        "body": "Surfaces don't float. Highlight something with a border or tone; shadows are reserved for the single featured answer.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do put the answer first: a sentence (\"Riverside Pharmacy is closed now. Opens tomorrow at 11 a.m.\"), the door sign, Call and Directions, then the source and date.",
+      "Do show each fact's source and date in Soft Ink right under it, and flag hours older than 90 days on the door sign itself.",
+      "Do keep every tap target at least 44 px, and body and input text at least 16 px.",
+      "Do use the serif only for names and page headings.",
+      "Do end every main action with a confirmation box that says what happened and links to what's next."
+    ],
+    "donts": [
+      "Don't use green for anything except \"open\" and success.",
+      "Don't add shadows, gradients or glass effects to cards; use tone and borders.",
+      "Don't show open status by colour alone; the sign always has words.",
+      "Don't give claimed or paying businesses a different card, badge or position in results.",
+      "Don't put a label above a heading. Kinds, dates and places go in a meta line after the title (\"Looking for · Downtown · Nov 19\"). Uppercase is for the door sign only.",
+      "Don't use brick for a button, a closed sign or navigation."
+    ]
+  }
+}

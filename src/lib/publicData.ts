@@ -54,9 +54,10 @@ async function ctx() {
 
 export async function searchForAssistants(opts: { q?: string; category?: string; openNow?: boolean; limit?: number; base: string; channel: Channel }) {
   const { tz, today } = await ctx();
-  const { query, results, closest } = await searchBusinesses({ q: opts.q, category: opts.category, openNow: opts.openNow, tz });
+  const { query, results, closest, closedMatches } = await searchBusinesses({ q: opts.q, category: opts.category, openNow: opts.openNow, tz });
   if (opts.q?.trim()) {
-    await logActivity({ event: "search", query: opts.q, resultsCount: results.length, referrer: opts.channel === "mcp" ? "ai_assistant" : "api" }, tz);
+    // A match that's only closed right now isn't a missed search.
+    await logActivity({ event: "search", query: opts.q, resultsCount: results.length || closedMatches.length, referrer: opts.channel === "mcp" ? "ai_assistant" : "api" }, tz);
   }
   const limit = Math.min(Math.max(opts.limit ?? 10, 1), 50);
   return {
@@ -69,10 +70,14 @@ export async function searchForAssistants(opts: { q?: string; category?: string;
       // "open Saturday?": that day's regular hours, alongside today's.
       ...(query.day ? { asked_day: DAY_NAMES[query.day], hours_that_day: hoursOnDay(b, query.day) } : {}),
     })),
+    // With open_now: places that match but are closed right now, so "nothing open" is never read as "nothing exists".
+    closed_matches: closedMatches.slice(0, limit).map((b) => businessSummary(b, opts.base, today)),
     closest_alternatives: results.length ? [] : closest.map((b) => businessSummary(b, opts.base, today)),
     note: results.length
       ? null
-      : `No business in town matches "${opts.q ?? ""}". Don't suggest a business that isn't listed here. The search was counted so the town can see what's missing.`,
+      : closedMatches.length
+        ? `${closedMatches.length} ${closedMatches.length === 1 ? "business matches" : "businesses match"} "${opts.q ?? ""}" but none is open right now. See closed_matches for when each opens.`
+        : `No business in town matches "${opts.q ?? ""}". Don't suggest a business that isn't listed here. The search was counted so the town can see what's missing.`,
   };
 }
 

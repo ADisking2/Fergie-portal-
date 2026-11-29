@@ -25,7 +25,7 @@ export function ReportMissing({ query, townName }: { query: string; townName: st
       {state && !state.done && <p role="alert" className="text-brick-dark">{state.error}</p>}
       <button
         disabled={pending}
-        className="min-h-11 self-start rounded-lg bg-brick px-5 font-semibold text-white hover:bg-brick-dark disabled:opacity-60"
+        className="min-h-11 self-start rounded-lg bg-river px-5 font-semibold text-white hover:bg-river-dark disabled:opacity-60"
       >
         {pending ? "Sending…" : "Report missing"}
       </button>

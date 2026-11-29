@@ -6,7 +6,7 @@ import { HoursFreshness } from "@/components/BusinessCard";
 import { ContactButtons } from "@/components/ContactButtons";
 import { StatusSign } from "@/components/StatusSign";
 import { deviceFrom, getBusiness, getBusinessUpdates, isRealVisit, logActivity } from "@/lib/businesses";
-import { describeSource, formatDate, sourceFor, sourceName, type Source } from "@/lib/facts";
+import { describeSource, formatDate, sourceFor, sourceName, staleHoursSince, type Source } from "@/lib/facts";
 import {
   DAY_NAMES,
   WEEK_ORDER,
@@ -175,7 +175,7 @@ export default async function BusinessPage({ params }: Props) {
           </p>
         )}
 
-        {!closedForGood && <StatusSign status={status} size="lg" />}
+        {!closedForGood && <StatusSign status={status} size="lg" staleSince={staleHoursSince(b.sources, b.hours)} />}
         {hours && !closedForGood && (
           <p className="text-lg">
             <span className="font-semibold">Today:</span>{" "}
@@ -209,7 +209,7 @@ export default async function BusinessPage({ params }: Props) {
           {b.areaServed && (<><dt className="font-medium">Serves</dt><dd>{b.areaServed}</dd></>)}
         </dl>
         <SourceLine src={contactSrc} />
-        {b.lat != null && <p className="text-sm text-ink-soft">Map location is approximate.</p>}
+        {b.lat != null && <p className="text-sm text-ink-soft">Directions use an approximate map spot, so check the address when you get close.</p>}
       </Section>
 
       <Section title="Hours">
@@ -327,7 +327,7 @@ export default async function BusinessPage({ params }: Props) {
         </dl>
         <p className="text-sm text-ink-soft">
           {typeof attrs.attributes_source === "string" && typeof attrs.attributes_as_of === "string"
-            ? `Access and premises details: ${attrs.attributes_source}, ${formatDate(attrs.attributes_as_of)}. `
+            ? `Access and premises details: ${sourceName(attrs.attributes_source)}, ${formatDate(attrs.attributes_as_of)}. `
             : ""}
           Missing details mean nobody has told us yet.
         </p>

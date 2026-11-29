@@ -40,7 +40,7 @@ export default async function Board({ searchParams }: Props) {
         </Link>
       </div>
 
-      <ul aria-label="Filter posts" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
+      <ul aria-label="Filter posts" className="flex flex-wrap gap-2">
         <li className="shrink-0"><Link href="/board" aria-current={!kind ? "page" : undefined} className={chip}>All</Link></li>
         {Object.entries(POST_KINDS).map(([k, v]) => (
           <li key={k} className="shrink-0">
@@ -58,17 +58,16 @@ export default async function Board({ searchParams }: Props) {
             return (
               <li key={p.id}>
                 <article className="relative flex flex-col gap-1.5 rounded-xl border border-stone-200 bg-white p-4 hover:border-river">
-                  <p className="text-sm font-semibold uppercase tracking-wide text-river">
-                    {POST_KINDS[p.kind]?.label ?? p.kind}
-                    {p.neighbourhood && hoods[p.neighbourhood] ? <span className="font-normal normal-case tracking-normal text-ink-soft"> · {hoods[p.neighbourhood]}</span> : null}
-                  </p>
                   <h2 className="text-lg font-semibold leading-snug">
                     <Link href={`/board/${p.id}`} className="after:absolute after:inset-0 after:content-['']">{p.title}</Link>
                   </h2>
+                  <p className="text-sm text-ink-soft">
+                    <span className="font-semibold text-river">{POST_KINDS[p.kind]?.label ?? p.kind}</span>
+                    {p.neighbourhood && hoods[p.neighbourhood] ? ` · ${hoods[p.neighbourhood]}` : ""} · {shortDate(p.created)}
+                  </p>
                   <p className="line-clamp-2 text-ink-soft">{p.body}</p>
                   <p className="text-sm text-ink-soft">
-                    {p.postingAsName ? `${p.postingAsName} (posted by ${p.author})` : p.author} · {shortDate(p.created)} ·{" "}
-                    {p.replies} {p.replies === 1 ? "reply" : "replies"}
+                    {p.postingAsName ? `${p.postingAsName} (posted by ${p.author})` : p.author} · {p.replies} {p.replies === 1 ? "reply" : "replies"}
                     {reacts.length > 0 && ` · ${reacts.map(([k, n]) => `${REACTIONS[k] ?? k} ${n}`).join(", ")}`}
                   </p>
                 </article>

@@ -6,7 +6,7 @@ export default function WhatWeCollect() {
   return (
     <article className="flex max-w-prose flex-col gap-4">
       <h1 className="font-serif text-3xl font-semibold">What we collect</h1>
-      <p>We learn about the town, not about you. This page is being expanded as the site grows.</p>
+      <p>We learn about the town, not about you.</p>
 
       <h2 className="pt-2 text-xl font-semibold">When you search or tap a button</h2>
       <ul className="list-disc pl-5">
@@ -23,7 +23,7 @@ export default function WhatWeCollect() {
         <li>When you sign in, one cookie keeps you signed in. It&apos;s removed when you sign out.</li>
       </ul>
 
-      <h2 className="pt-2 text-xl font-semibold">How results are ordered</h2>
+      <h2 id="ranking" className="scroll-mt-4 pt-2 text-xl font-semibold">How results are ordered</h2>
       <ol className="list-decimal pl-5">
         <li>How well the business matches the words you typed.</li>
         <li>Among equally good matches, businesses open right now come first.</li>

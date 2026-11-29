@@ -17,6 +17,13 @@ export function daysSince(date: string, now = new Date()) {
 
 export const isStale = (date: string | null | undefined, now = new Date()) => !date || daysSince(date, now) > STALE_DAYS;
 
+/** For known hours older than 90 days: the date they were last confirmed ("" if never). Otherwise null. */
+export function staleHoursSince(sources: unknown, hours: unknown, now = new Date()): string | null {
+  if (hours === null || hours === undefined) return null;
+  const src = sourceFor(sources, "hours");
+  return isStale(src?.as_of, now) ? (src?.as_of ?? "") : null;
+}
+
 export function formatDate(d: string) {
   return new Date(`${d.slice(0, 10)}T12:00:00Z`).toLocaleDateString("en-CA", {
     year: "numeric", month: "short", day: "numeric", timeZone: "UTC",
@@ -29,4 +36,4 @@ const SOURCE_NAMES: Record<string, string> = { "seed import": "the town's origin
 export const sourceName = (s: string) => SOURCE_NAMES[s] ?? s;
 
 /** "verified owner, Nov 2, 2026" */
-export const describeSource = (s: Source) => `${sourceName(s.source)}, ${formatDate(s.as_of)}`;
+export const describeSource = (s: Source) => `${sourceName(s.source)}, ${formatDate(s.as_of).replace(/ /g, "\u00a0")}`;

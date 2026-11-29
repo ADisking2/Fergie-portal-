@@ -8,6 +8,7 @@
   --color-stone-300: #cbbda4;
   --color-ink: #1f2a2a;
   --color-ink-soft: #4a5553;
+  --color-ink-faint: #646d6b; /* placeholders: 5.3:1 on white */
   --color-river: #1e5a5c;
   --color-river-dark: #164446;
   --color-brick: #9c3d24;
@@ -19,6 +20,9 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  scrollbar-color: var(--color-stone-300) var(--color-stone-50);
+  accent-color: var(--color-river);
+  caret-color: var(--color-river);
 }
 
 body {
@@ -44,4 +48,21 @@ select,
 textarea,
 button {
   font-size: 1rem;
+}
+
+::placeholder {
+  color: var(--color-ink-faint);
+  opacity: 1;
+}
+
+/* No lone last words, and headings that wrap evenly. */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+p,
+li,
+dd {
+  text-wrap: pretty;
 }

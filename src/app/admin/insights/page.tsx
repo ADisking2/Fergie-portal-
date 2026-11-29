@@ -46,7 +46,7 @@ export default async function Insights() {
 
       {top ? (
         <section aria-labelledby="hero" className="flex flex-col gap-1 rounded-xl border-2 border-river bg-white p-5">
-          <p id="hero" className="text-sm font-medium uppercase tracking-wide text-ink-soft">Biggest gap</p>
+          <h2 id="hero" className="text-xl font-semibold">The biggest gap in {name}</h2>
           <p className="text-5xl font-semibold tabular-nums text-river-dark">{n(top.searches + top.reports)}</p>
           <p className="text-lg">
             times people looked for <strong>{top.label}</strong> in {name} and found nothing, across {n(top.visits)} separate visits.{" "}

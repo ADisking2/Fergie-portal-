@@ -187,6 +187,22 @@ export function statusDetail(s: OpenStatus): string | null {
   }
 }
 
+/** A whole-sentence answer, e.g. "Riverside Pharmacy is closed now. Opens tomorrow at 11 a.m." */
+export function answerSentence(name: string, s: OpenStatus): string {
+  const detail = statusDetail(s);
+  const tail = detail ? ` ${detail}${detail.endsWith(".") ? "" : "."}` : "";
+  switch (s.kind) {
+    case "open":
+      return `${name} is open now.${tail}`;
+    case "closed":
+      return `${name} is ${s.reason === "season" ? "closed for the season" : "closed now"}.${tail}`;
+    case "closed_permanently":
+      return `${name} has closed for good.`;
+    case "unknown":
+      return `We don't know ${name}'s hours.${tail}`;
+  }
+}
+
 /** Short one-liner for list cards. */
 export function statusLine(s: OpenStatus) {
   const d = statusDetail(s);

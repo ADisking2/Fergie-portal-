@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/JsonLd";
 import { ShareButtons } from "@/components/ShareButtons";
 import { googleCalendarUrl } from "@/lib/calendar";
+import { clockTime } from "@/lib/dates";
 import { getEvent, eventForLd } from "@/lib/events";
 import { localNow } from "@/lib/hours";
 import { breadcrumbJsonLd, eventJsonLd } from "@/lib/jsonld";
@@ -48,7 +49,6 @@ export default async function EventPage({ params }: Props) {
   const ended = !occ || new Date(occ.end ?? occ.start).getTime() < Date.now();
 
   const day = new Intl.DateTimeFormat("en-CA", { timeZone: tz, weekday: "long", month: "long", day: "numeric", year: "numeric" });
-  const time = new Intl.DateTimeFormat("en-CA", { timeZone: tz, hour: "numeric", minute: "2-digit" });
   const tickets = (e.tickets as { name: string; price: number; currency: string }[]) ?? [];
   const where = [e.venueInfo?.name, e.venueInfo?.street !== e.venueInfo?.name ? e.venueInfo?.street : null].filter(Boolean).join(", ") || e.locationText;
   const calendar = {
@@ -72,8 +72,8 @@ export default async function EventPage({ params }: Props) {
       <header className="flex flex-col gap-2">
         <h1 className="font-serif text-3xl font-semibold leading-tight">{e.title}</h1>
         <p className="text-xl font-semibold text-river-dark">
-          {day.format(new Date(shown.start))}, {time.format(new Date(shown.start))}
-          {shown.end ? ` to ${time.format(new Date(shown.end))}` : ""}
+          {day.format(new Date(shown.start))}, {clockTime(shown.start, tz)}
+          {shown.end ? ` to ${clockTime(shown.end, tz)}` : ""}
         </p>
         {r && <p className="text-ink-soft">{describeRecurrence(r)}{r.until ? `, until ${day.format(new Date(`${r.until}T12:00:00Z`))}` : ""}.</p>}
         {(e.previousStarts as string[]).length > 0 && (
@@ -89,7 +89,7 @@ export default async function EventPage({ params }: Props) {
         {!ended && e.eventStatus !== "cancelled" && (
           <>
             <a href={`/events/${e.id}/calendar.ics`} className={`${btn} bg-river text-white hover:bg-river-dark`}>Add to calendar</a>
-            <a href={googleCalendarUrl(calendar, tz)} target="_blank" rel="noopener" className={`${btn} border-2 border-river text-river hover:bg-river/5`}>Google Calendar</a>
+            <a href={googleCalendarUrl(calendar, tz)} target="_blank" rel="noopener" className={`${btn} border-2 border-river text-river hover:bg-river/5`}>Add to Google Calendar</a>
           </>
         )}
         {e.venueInfo && e.attendanceMode !== "online" && (
