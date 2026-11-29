@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { CalendarPlus, ChevronLeft, Navigation } from "lucide-react";
 import Link from "next/link";
+import * as ui from "@/lib/ui";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/JsonLd";
 import { ShareButtons } from "@/components/ShareButtons";
@@ -57,12 +59,12 @@ export default async function EventPage({ params }: Props) {
   };
   const ld = eventJsonLd(eventForLd(e, tz), { base, townName: town?.name ?? "Fergie", province: "ON", today });
 
-  const btn = "inline-flex min-h-12 items-center justify-center rounded-button px-5 font-semibold";
+  const big = "min-h-12";
   return (
     <article className="flex max-w-2xl flex-col gap-5">
       <JsonLd data={ld} />
       <JsonLd data={breadcrumbJsonLd([{ name: "Events", url: `${base}/events` }, { name: e.title, url: `${base}/events/${e.id}` }])} />
-      <Link href="/events" className="inline-flex min-h-11 items-center self-start text-sm font-semibold text-muted-foreground hover:text-foreground">All events</Link>
+      <Link href="/events" className="inline-flex min-h-11 items-center gap-1 self-start text-sm font-semibold text-muted-foreground hover:text-foreground"><ChevronLeft aria-hidden="true" className="size-4" />All events</Link>
 
       {e.eventStatus !== "scheduled" && (
         <p className="rounded-card border border-danger/40 bg-danger/10 p-4 font-semibold text-danger-ink">{STATUS[e.eventStatus] ?? e.eventStatus}</p>
@@ -71,7 +73,7 @@ export default async function EventPage({ params }: Props) {
 
       <header className="flex flex-col gap-2">
         <h1 className="text-[1.75rem] font-bold leading-[1.12] sm:text-4xl">{e.title}</h1>
-        <p className="text-xl font-semibold text-foreground">
+        <p className="text-xl font-bold text-plum">
           {day.format(new Date(shown.start))}, {clockTime(shown.start, tz)}
           {shown.end ? ` to ${clockTime(shown.end, tz)}` : ""}
         </p>
@@ -81,29 +83,29 @@ export default async function EventPage({ params }: Props) {
         )}
         {where && <p className="text-lg">{where}</p>}
         {e.parentTitle && e.parentEventId && (
-          <p className="text-muted-foreground">Part of <Link href={`/events/${e.parentEventId}`} className="text-plum underline underline-offset-4">{e.parentTitle}</Link></p>
+          <p className="text-muted-foreground">Part of <Link href={`/events/${e.parentEventId}`} className={ui.linkCls}>{e.parentTitle}</Link></p>
         )}
       </header>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap">
         {!ended && e.eventStatus !== "cancelled" && (
           <>
-            <a href={`/events/${e.id}/calendar.ics`} className={`${btn} bg-lavender text-white hover:bg-lavender-hover`}>Add to calendar</a>
-            <a href={googleCalendarUrl(calendar, tz)} target="_blank" rel="noopener" className={`${btn} border border-border bg-white text-plum hover:bg-muted`}>Add to Google Calendar</a>
+            <a href={`/events/${e.id}/calendar.ics`} className={`${ui.btn.primary} ${big}`}><CalendarPlus aria-hidden="true" className="size-5" />Add to calendar</a>
+            <a href={googleCalendarUrl(calendar, tz)} target="_blank" rel="noopener" className={`${ui.btn.secondary} ${big}`}>Add to Google Calendar</a>
           </>
         )}
         {e.venueInfo && e.attendanceMode !== "online" && (
-          <a href={directionsUrl({ lat: e.venueInfo.lat, lon: e.venueInfo.lon, street: e.venueInfo.street, name: e.venueInfo.name }, town?.name)} rel="noopener" className={`${btn} border border-border bg-white text-plum hover:bg-muted`}>Directions</a>
+          <a href={directionsUrl({ lat: e.venueInfo.lat, lon: e.venueInfo.lon, street: e.venueInfo.street, name: e.venueInfo.name }, town?.name)} rel="noopener" className={`${ui.btn.secondary} ${big}`}><Navigation aria-hidden="true" className="size-5" />Directions</a>
         )}
         {e.onlineUrl && e.attendanceMode !== "in_person" && (
-          <a href={e.onlineUrl} rel="noopener" className={`${btn} border border-border bg-white text-plum hover:bg-muted`}>Join online</a>
+          <a href={e.onlineUrl} rel="noopener" className={`${ui.btn.secondary} ${big}`}>Join online</a>
         )}
-        {e.rsvpUrl && <a href={e.rsvpUrl} rel="noopener" className={`${btn} border border-border bg-white text-plum hover:bg-muted`}>Tickets and RSVP</a>}
+        {e.rsvpUrl && <a href={e.rsvpUrl} rel="noopener" className={`${ui.btn.secondary} ${big}`}>Tickets and RSVP</a>}
       </div>
 
       {e.description && <p className="max-w-prose whitespace-pre-line text-lg">{e.description}</p>}
 
-      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 border-t border-border pt-4">
+      <dl className={`grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 ${ui.card}`}>
         <dt className="font-medium">Cost</dt>
         <dd>{e.isFree ? "Free" : tickets.length ? tickets.map((t) => `${t.name} $${t.price}`).join(", ") : "Not listed"}</dd>
         {e.organizerInfo && (
@@ -111,9 +113,9 @@ export default async function EventPage({ params }: Props) {
             <dt className="font-medium">Organized by</dt>
             <dd>
               {e.organizerInfo.businessId ? (
-                <Link href={`/business/${e.organizerInfo.businessId}`} className="text-plum underline underline-offset-4">{e.organizerInfo.name}</Link>
+                <Link href={`/business/${e.organizerInfo.businessId}`} className={ui.linkCls}>{e.organizerInfo.name}</Link>
               ) : e.organizerInfo.url ? (
-                <a href={e.organizerInfo.url} rel="noopener" className="text-plum underline underline-offset-4">{e.organizerInfo.name}</a>
+                <a href={e.organizerInfo.url} rel="noopener" className={ui.linkCls}>{e.organizerInfo.name}</a>
               ) : (
                 e.organizerInfo.name
               )}
