@@ -11,6 +11,7 @@ import { DAY_NAMES, formatRanges, WEEK_ORDER } from "@/lib/hours";
 import { listQueue, recentDecisions } from "@/lib/moderation";
 import { EVENT_TYPES, hoursFromProposal, RELATIONSHIPS } from "@/lib/submissionRules";
 import { getTown } from "@/lib/town";
+import { isWhatsAppConnected } from "@/lib/whatsapp/server";
 
 export const metadata: Metadata = { title: "Review queue", robots: { index: false } };
 
@@ -115,6 +116,8 @@ export default async function Admin({ searchParams }: Props) {
   const { kind = "", ok, error } = await searchParams;
   const [{ items, posts, currentById, repliesById }, log, cats, town] = await Promise.all([listQueue(), recentDecisions(), listCategories(), getTown()]);
   const categories = Object.fromEntries(cats.map((c) => [c.id, c.name]));
+  // Admins may see that an author's account has WhatsApp connected, never the number.
+  const whatsappAuthors = await isWhatsAppConnected([...new Set(posts.map((p) => p.post.authorUserId))]);
   const tz = town?.timezone ?? "America/Toronto";
 
   const counts: Record<string, number> = { post: posts.length };
@@ -163,6 +166,8 @@ export default async function Admin({ searchParams }: Props) {
               <p className="max-w-prose">{post.body}</p>
               <p className="text-sm text-muted-foreground">
                 <span className={`${pill.base} ${pill.tag} mr-1`}>{KINDS.post.label}</span> By {authorName} · {formatDate(post.created)}
+                {post.via === "whatsapp" ? " · via WhatsApp" : ""}
+                {whatsappAuthors.has(post.authorUserId) ? " · WhatsApp connected" : ""}
                 {post.holdReason ? ` · Held: ${HOLD[post.holdReason] ?? post.holdReason}` : ""}
               </p>
               <Decide target="post" id={post.id} kind="post" />

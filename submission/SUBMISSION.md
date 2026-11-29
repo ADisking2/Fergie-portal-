@@ -98,6 +98,7 @@ Deploying (Render + Neon): [docs/DEPLOY.md](../docs/DEPLOY.md).
 | Module | What it does | Where to see it |
 |---|---|---|
 | Fergie for AI | Makes the town readable and askable by AI assistants: schema.org JSON-LD on every business and event page (hours, holiday hours, seasons, geo, offers, recurring event schedules), `/llms.txt`, a sitemap, a read-only JSON API, and a public MCP server with six tools (`search_businesses`, `is_open_now`, `get_business`, `list_categories`, `find_events`, `report_missing`) built on the same search as the website. A guide page teaches residents and owners to connect Claude and what to ask. | `/mcp`, `/use-with-ai`, `/llms.txt`, `/api/businesses?q=pharmacy`, view source on `/business/bannock-bakehouse` |
+| WhatsApp line | Anyone can message the town's WhatsApp number and ask about a business; the reply is the directory's answer, with where the hours came from and a link. Signed-in residents can connect their account with a one-time pairing code from their account page (single use, 10 minutes, stored hashed, 5 an hour, and a number is locked for an hour after 5 wrong codes), then send "post:" to post on the board under their own name, through the normal review queue and marked "via WhatsApp". Numbers are stored encrypted (AES-GCM) with a keyed hash for lookups; "disconnect" or the account page deletes both. Admins see that an account is connected, never the number. Webhook requests must carry a valid Twilio signature. | `/ask#whatsapp`, `/account#whatsapp`, `/what-we-collect#whatsapp`, webhook `/api/whatsapp` |
 | The Empty Storefront demand map | Turns searches that found nothing (from the website, the API and AI assistants) plus "Report missing" taps into ranked needs, with weekly trend, share from people in town, a live check of whether a business now fills the gap, and a privacy threshold. Also shows customers sent by sector and how fresh the listings are. | `/admin/insights` (demo admin), CSV at `/admin/insights/demand.csv` |
 
 ---
@@ -159,7 +160,7 @@ We added no datasets. The other manifest entries (`census-2021-weights`, `met-op
 
 ## What's not done
 
-- Text-a-question and the WhatsApp line (Corkboard), event reminders, the town map and the news feed: not built.
+- Text-a-question by SMS, event reminders, the town map and the news feed: not built. The WhatsApp line is basic: it runs on Twilio's sandbox, answers with the directory search rather than an AI model, and replies only once the Twilio settings in `.env.example` are filled in.
 - Groups can't list an event under the group's name yet; only a verified owner can name their business as the organiser. The seed's older "event" queue items are text notes, so approving one only marks it decided.
 - New businesses get the plain schema.org type `LocalBusiness` and no map pin until someone adds them.
 - The paid "Plus" tier: not built, not even as a mock-up.
