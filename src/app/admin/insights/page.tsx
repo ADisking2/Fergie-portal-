@@ -36,8 +36,8 @@ export default async function Insights() {
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-1">
-        <Link href="/admin" className="inline-flex min-h-11 items-center self-start text-sm text-muted-foreground underline underline-offset-4">Review queue</Link>
-        <h1 className=" text-3xl font-bold">What {name} is missing</h1>
+        <Link href="/admin" className="inline-flex min-h-11 items-center self-start text-sm font-semibold text-muted-foreground hover:text-foreground">Review queue</Link>
+        <h1 className="text-[1.75rem] font-bold leading-[1.12] sm:text-4xl">What {name} is missing</h1>
         <p className="text-muted-foreground">
           Searches that found nothing, from {formatDate(demand.window.from)} to {formatDate(demand.window.to)}. Group counts only: a need appears here
           once it came up in at least {MIN_VISITS} separate visits.
@@ -46,7 +46,7 @@ export default async function Insights() {
 
       {top ? (
         <section aria-labelledby="hero" className="flex flex-col gap-1 rounded-card border border-border bg-white bg-white p-5">
-          <h2 id="hero" className="text-xl font-semibold">The biggest gap in {name}</h2>
+          <h2 id="hero" className="text-xl font-bold">The biggest gap in {name}</h2>
           <p className="text-5xl font-semibold tabular-nums text-foreground">{n(top.searches + top.reports)}</p>
           <p className="text-lg">
             times people looked for <strong>{top.label}</strong> in {name} and found nothing, across {n(top.visits)} separate visits.{" "}
@@ -73,7 +73,7 @@ export default async function Insights() {
 
       <section aria-labelledby="gaps" className="flex flex-col gap-4">
         <div>
-          <h2 id="gaps" className="text-xl font-semibold">Top gaps</h2>
+          <h2 id="gaps" className="text-xl font-bold">Top gaps</h2>
           <p className="text-sm text-muted-foreground">Searches with no result plus &ldquo;report missing&rdquo; taps, last 13 weeks.</p>
         </div>
         <RankedBars
@@ -86,7 +86,7 @@ export default async function Insights() {
           {demand.gaps.map((g) => (
             <li key={g.need} className="flex flex-col gap-3 rounded-card border border-border bg-white p-4">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h3 className="text-lg font-semibold">{cap(g.label)}</h3>
+                <h3 className="text-lg font-bold">{cap(g.label)}</h3>
                 <span className={`rounded-md border-2 px-2 text-sm font-semibold ${badge(g).cls}`}>{badge(g).text}</span>
               </div>
               <WeeklyColumns weeks={g.weekly} label={`${cap(g.label)}: searches that found nothing`} />
@@ -151,7 +151,7 @@ export default async function Insights() {
 
       <section aria-labelledby="sent" className="flex flex-col gap-3">
         <div>
-          <h2 id="sent" className="text-xl font-semibold">Customers sent, by sector</h2>
+          <h2 id="sent" className="text-xl font-bold">Customers sent, by sector</h2>
           <p className="text-sm text-muted-foreground">Taps on Call, Directions, Website and Book in the last 30 days. Totals only.</p>
         </div>
         {sectors.length ? (
@@ -163,7 +163,7 @@ export default async function Insights() {
 
       <section aria-labelledby="fresh" className="flex flex-col gap-3">
         <div>
-          <h2 id="fresh" className="text-xl font-semibold">Are the listings still right?</h2>
+          <h2 id="fresh" className="text-xl font-bold">Are the listings still right?</h2>
           <p className="text-sm text-muted-foreground">
             Of {fresh.totals.listings} open listings, {fresh.totals.unknown} have no hours and {fresh.totals.stale} have hours nobody has confirmed in 90 days.
             Visitors see a &ldquo;may be out of date&rdquo; note on those. {fresh.closed} closed {fresh.closed === 1 ? "business stays" : "businesses stay"} listed as closed.
@@ -188,7 +188,7 @@ export default async function Insights() {
       </section>
 
       <section aria-labelledby="how" className="flex flex-col gap-2 border-t border-border pt-5 text-sm text-muted-foreground">
-        <h2 id="how" className="text-base font-semibold text-foreground">How these numbers are counted</h2>
+        <h2 id="how" className="text-base font-bold text-foreground">How these numbers are counted</h2>
         <ul className="list-disc pl-5">
           <li>
             Every search on the website, the JSON API and the AI assistant (MCP) server is counted with its words and how many businesses it found.

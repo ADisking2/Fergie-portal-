@@ -3,7 +3,7 @@ import Link from "next/link";
 export default function NotFound() {
   return (
     <div className="flex max-w-prose flex-col gap-4">
-      <h1 className=" text-3xl font-bold">We couldn&apos;t find that page</h1>
+      <h1 className="text-[1.75rem] font-bold leading-[1.12] sm:text-4xl">We couldn&apos;t find that page</h1>
       <p className="text-muted-foreground">
         It may have moved, or a post may still be waiting for review. Try searching for what you need instead.
       </p>

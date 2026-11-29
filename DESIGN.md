@@ -1,261 +1,256 @@
 ---
 name: Fergie Front Door
-description: The town's own front door. Plain answers, honest door signs, every fact sourced.
+description: The town's own front door. Clear answers, honest status pills, every fact sourced.
 colors:
-  limestone-50: "#faf7f1"
-  limestone-100: "#f2ece1"
-  limestone-200: "#e4dac8"
-  limestone-300: "#cbbda4"
-  ink: "#1f2a2a"
-  ink-soft: "#4a5553"
-  ink-faint: "#646d6b"
-  river: "#1e5a5c"
-  river-dark: "#164446"
-  brick: "#9c3d24"
-  brick-dark: "#7d2f1b"
-  moss: "#3f6b3a"
-  paper: "#ffffff"
-  chart-muted: "#8c8170"
+  background: "#ffffff"
+  foreground: "#1e1a16"
+  muted: "#f3efea"
+  muted-foreground: "#68625e"
+  faint: "#7a746f"
+  secondary: "#eee7dd"
+  border: "#e0d9d2"
+  primary: "#121130"
+  primary-foreground: "#f5f4fb"
+  lavender: "#c3b9ff"
+  lavender-hover: "#b3a7fb"
+  plum: "#564692"
+  ring: "#644fb1"
+  success: "#00b065"
+  success-ink: "#006e42"
+  danger: "#de3b3d"
+  danger-ink: "#b71824"
+  caution: "#dca400"
+  caution-ink: "#875814"
+  vote: "#7163b2"
+  vote-ink: "#5c4a9e"
 typography:
   display:
-    fontFamily: "Iowan Old Style, Palatino Linotype, Palatino, Georgia, serif"
-    fontSize: "2.25rem"
-    fontWeight: 600
-    lineHeight: 1.25
+    fontFamily: "Manrope, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "3.5rem"
+    fontWeight: 700
+    lineHeight: 1.08
+    letterSpacing: "-0.03em"
   headline:
-    fontFamily: "Iowan Old Style, Palatino Linotype, Palatino, Georgia, serif"
-    fontSize: "1.875rem"
-    fontWeight: 600
-    lineHeight: 1.25
+    fontFamily: "Manrope, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "2.25rem"
+    fontWeight: 700
+    lineHeight: 1.1
+    letterSpacing: "-0.02em"
   title:
-    fontFamily: "Iowan Old Style, Palatino Linotype, Palatino, Georgia, serif"
-    fontSize: "1.25rem"
-    fontWeight: 600
-    lineHeight: 1.375
+    fontFamily: "Manrope, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "1.125rem"
+    fontWeight: 700
+    lineHeight: 1.25
+    letterSpacing: "-0.02em"
   body:
-    fontFamily: "ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+    fontFamily: "Manrope, ui-sans-serif, system-ui, sans-serif"
     fontSize: "1.0625rem"
-    fontWeight: 400
+    fontWeight: 460
     lineHeight: 1.55
   label:
-    fontFamily: "ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+    fontFamily: "Manrope, ui-sans-serif, system-ui, sans-serif"
     fontSize: "0.875rem"
-    fontWeight: 500
+    fontWeight: 600
     lineHeight: 1.43
-  control:
-    fontFamily: "ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
-    fontSize: "1rem"
-    fontWeight: 500
-    lineHeight: 1.5
-  sign-detail:
-    fontFamily: "ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
-    fontSize: "0.9375rem"
-    fontWeight: 500
-    lineHeight: 1.375
 rounded:
   focus: "4px"
-  sign: "8px"
-  control: "8px"
-  card: "12px"
-  pill: "9999px"
+  pill: "8px"
+  button: "10px"
+  inner-card: "12px"
+  card: "16px"
 spacing:
   gutter: "16px"
   card-padding: "16px"
+  card-padding-wide: "20px"
   stack-sm: "8px"
   stack-md: "12px"
-  stack-lg: "32px"
+  section: "48px"
   container: "1024px"
 components:
   button-primary:
-    backgroundColor: "{colors.river}"
-    textColor: "{colors.paper}"
-    rounded: "{rounded.control}"
+    backgroundColor: "{colors.lavender}"
+    textColor: "{colors.foreground}"
+    rounded: "{rounded.button}"
     padding: "0 20px"
     height: "44px"
   button-primary-hover:
-    backgroundColor: "{colors.river-dark}"
+    backgroundColor: "{colors.lavender-hover}"
   button-secondary:
-    backgroundColor: "{colors.paper}"
-    textColor: "{colors.river}"
-    rounded: "{rounded.control}"
+    backgroundColor: "{colors.background}"
+    textColor: "{colors.foreground}"
+    rounded: "{rounded.button}"
     padding: "0 20px"
     height: "44px"
-  input-search:
-    backgroundColor: "{colors.paper}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.control}"
-    padding: "0 16px"
-    height: "48px"
-  chip-category:
-    backgroundColor: "{colors.paper}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.pill}"
-    padding: "0 16px"
+  button-dark:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.primary-foreground}"
+    rounded: "{rounded.button}"
+    padding: "0 20px"
     height: "44px"
-  chip-suggestion:
-    backgroundColor: "{colors.limestone-100}"
-    textColor: "{colors.ink}"
+  chip:
+    backgroundColor: "{colors.secondary}"
+    textColor: "{colors.foreground}"
     rounded: "{rounded.pill}"
-    padding: "0 16px"
+    padding: "0 14px"
     height: "44px"
-  card-business:
-    backgroundColor: "{colors.paper}"
-    textColor: "{colors.ink}"
+  chip-current:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.primary-foreground}"
+  pill-open:
+    textColor: "{colors.success-ink}"
+    rounded: "{rounded.pill}"
+    typography: "{typography.label}"
+  pill-closed:
+    textColor: "{colors.danger-ink}"
+    rounded: "{rounded.pill}"
+    typography: "{typography.label}"
+  pill-when:
+    textColor: "{colors.plum}"
+    rounded: "{rounded.pill}"
+    typography: "{typography.label}"
+  pill-unknown:
+    backgroundColor: "{colors.muted}"
+    textColor: "{colors.muted-foreground}"
+    rounded: "{rounded.pill}"
+  pill-stale:
+    backgroundColor: "{colors.secondary}"
+    textColor: "{colors.foreground}"
+    rounded: "{rounded.pill}"
+  card:
+    backgroundColor: "{colors.background}"
     rounded: "{rounded.card}"
     padding: "16px"
-  sign-open:
-    backgroundColor: "{colors.moss}"
-    textColor: "{colors.paper}"
-    rounded: "{rounded.sign}"
-    typography: "{typography.label}"
-  sign-closed:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.limestone-50}"
-    rounded: "{rounded.sign}"
-    typography: "{typography.label}"
-  sign-unknown:
-    backgroundColor: "{colors.limestone-100}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.sign}"
-    typography: "{typography.label}"
+  input:
+    backgroundColor: "{colors.background}"
+    textColor: "{colors.foreground}"
+    rounded: "{rounded.button}"
+    height: "44px"
 ---
 
 # Design System: Fergie Front Door
 
 ## Overview
 
-**Creative North Star: "The Main Street Window"**
+**Creative North Star: "The Bright Front Desk"**
 
-Fergie should feel like walking down the town's limestone main street: every business shows its door sign and its hours in the window, plainly and honestly, and nothing shouts. The look is warm paper and stone, with deep river teal for anything you can act on and brick for warnings and closed signs. Pages read like a well-kept shop window, not a startup dashboard or an ad feed.
+Fergie should feel like a well-lit front desk where everything is labelled: white paper, warm ink, and one friendly lavender for the thing you can do next. The look is adapted from the Upvote "Feature Request & Voting Board" template (a visual reference only, in `design/reference/upvote/`): Manrope, bold tight headlines, parchment borders, soft cards and small coloured pills. Fergie's content, wording and behaviour are its own.
 
-Density is low and the type is large because the main reader is a resident on a phone, often older, checking one thing mid-errand. The answer comes first (open or closed, today's hours, Call and Directions), and the source and date of every fact sit right under it in smaller, softer type. Serif headings give each business and event a name-on-the-awning quality; body text stays in the system sans for speed and legibility on slow rural data, with no web fonts to download.
+The main reader is a resident on a phone, often older, checking one thing. The answer comes first as a sentence and a row of pills (open or closed, when it changes, whether the hours may be out of date), then big Call and Directions buttons, then the source and date. Density stays low, type stays large and every control is at least 44 px.
 
 **Key Characteristics:**
-- Warm limestone background, white cards, deep ink text.
-- One action colour (river teal) and one warning colour (brick). Green (moss) only means "open".
-- Serif names and headings, sans body at 17 px.
-- Flat surfaces: borders and tone, almost no shadows.
-- The enamel door sign on every business, card and page.
-- Tap targets at least 44 px, primary actions 48 px on business pages.
+- White pages, warm near-black text, parchment borders.
+- Lavender is the main button colour, always with dark text. Deep purple-black marks the current chip or nav item.
+- Manrope everywhere: body at 460, headings bold with tight tracking.
+- Status as pills: green open, red closed, purple "when", grey unknown, cream "may be out of date".
+- Cards with 16 px corners; a lavender border when they're the answer.
+- One soft lavender glow behind the home headline; nothing else glows.
 
 ## Colors
 
-A small, warm palette taken from the town itself: limestone, river and brick, with moss green kept for one meaning only.
+A white, warm-neutral base with one lavender for action and four state colours, each with a darker "ink" shade for text.
 
 ### Primary
-- **River Teal** (#1e5a5c): the action colour. Primary buttons (Search, Call), links, the town name, selection highlight and the browser theme colour. 7.9:1 on white.
-- **Deep River** (#164446): hover and pressed state for River Teal, and large figures on dashboards.
+- **Lavender** (#c3b9ff): primary buttons (Search, Call, Report missing), the featured answer's border, the home glow, selection. Text on it is Foreground (9.7:1).
+- **Deep Purple** (#121130): the current nav item and filter chip, dark buttons (posting, admin decisions), the logo tile.
+- **Plum** (#564692): links and "when" pill text. 7.8:1 on white.
 
 ### Secondary
-- **Brick** (#9c3d24): focus rings, notices from the town (road closures, outages), errors and Reject. Reads as "look out", never as decoration or as a button colour.
-- **Burnt Brick** (#7d2f1b): text on warnings and errors, and the "Permanently closed" sign.
+- **Cream** (#eee7dd): chips, the "may be out of date" pill, tags and the owner's-words box.
 
 ### Tertiary
-- **Moss** (#3f6b3a): the "Open now" sign and success confirmations. Nothing else is green.
+- **Success / Success Ink** (#00b065 / #006e42): "Open now", "Free", confirmations. Ink on a 10% tint is 5.7:1.
+- **Danger / Danger Ink** (#de3b3d / #b71824): "Closed now", errors, Reject. 5.8:1 on its tint.
+- **Caution / Caution Ink** (#dca400 / #875814): notices from the town (road closures, outages).
+- **Vote / Vote Ink** (#7163b2 / #5c4a9e): board reaction count chips.
 
 ### Neutral
-- **Limestone 50** (#faf7f1): page background.
-- **Limestone 100** (#f2ece1): header and footer band, suggestion chips, the unknown-hours sign, stat tiles.
-- **Limestone 200** (#e4dac8): card borders, dividers, nav hover.
-- **Limestone 300** (#cbbda4): input and chip borders.
-- **Paper** (#ffffff): cards, inputs and the closed sign.
-- **Ink** (#1f2a2a): body text and headings, and the field of the "Closed" door sign.
-- **Soft Ink** (#4a5553): secondary text such as categories, addresses, sources and hints. 7.5:1 on white.
-- **Faint Ink** (#646d6b): placeholder text in fields only. 5.3:1 on white.
-- **Chart Stone** (#8c8170): non-highlighted bars on the admin charts only. Highlighted bars use River Teal.
+- **Background** (#ffffff): pages and cards.
+- **Foreground** (#1e1a16): text and headings. 17:1.
+- **Muted Foreground** (#68625e): secondary text: categories, addresses, sources, hints. 6:1.
+- **Faint** (#7a746f): placeholders only.
+- **Muted** (#f3efea): quiet fills (stat tiles, hover, the "help keep this right" panel).
+- **Border** (#e0d9d2): card, input and divider borders.
 
 ### Named Rules
-**The One Meaning Rule.** Each colour has one job. River means "you can act", brick means "look out", moss means "open". A colour never borrows another's meaning for decoration, and brick is never a button.
+**The Dark Ink Rule.** Coloured text is always the ink shade on its own 10–25% tint, never the bright base. The reference's bright pill text failed 4.5:1; ours never does.
 
-**The Door Sign Rule.** Open status is always shown as the door sign, with words ("Open now", "Closed now", "Hours unknown"). Colour backs the words up and never replaces them.
+**The One Lavender Rule.** Lavender means "do this". It fills the page's main button and outlines the answer card, and nothing decorative except the home glow.
 
 ## Typography
 
-**Display Font:** Iowan Old Style (with Palatino, Georgia, serif)
-**Body Font:** the system sans (ui-sans-serif, system-ui, Segoe UI, Roboto)
+**Display and body font:** Manrope (loaded with `next/font`, variable weight), with the system sans as fallback.
 
-**Character:** a bookish serif for the names of places and things, like painted lettering on an awning, paired with the phone's own sans for everything you read quickly. Neither needs a font download.
+**Character:** a friendly geometric sans that is bold and tight in headings and calm at the 460 body weight.
 
 ### Hierarchy
-- **Display** (600, 1.875rem on phones up to 2.25rem, 1.25): the one question at the top of the home page.
-- **Headline** (600, 1.875rem, 1.25): every page's h1, in the serif.
-- **Title** (600, 1.25rem to 1.5rem, 1.375): business and event names on cards, in the serif.
-- **Body** (400, 1.0625rem / 17 px, 1.55): all reading text. Inputs are at least 16 px so iPhones don't zoom.
-- **Label** (500, 0.875rem): categories, sources, hints, counts. Section headings inside pages use the sans at 1.125rem, semibold; section headings on the home page and dashboards use the serif at 1.5rem.
-- **Control** (500, 1rem): text in buttons, inputs and chips, so iPhones never zoom into a field.
-- **Sign detail** (500, 0.9375rem): the "Opens tomorrow at 11 a.m." line inside a small door sign.
-
-Figures on dashboards are sans with even-width (tabular) digits. Headings wrap evenly (`text-wrap: balance`) and paragraphs avoid a lone last word (`text-wrap: pretty`).
+- **Display** (700, 2.375rem on phones to 3.5rem, 1.08, -0.03em): the home headline only.
+- **Headline** (700, 1.75–2.25rem rising to 3rem, 1.1, -0.02em): page h1s and the business name.
+- **Title** (700, 1.125–1.5rem, 1.25): card names, section headings.
+- **Body** (460, 1.0625rem / 17 px, 1.55): all reading text. Inputs are at least 16 px.
+- **Label** (600, 0.875rem): pills, chips, hints, sources.
 
 ### Named Rules
-**The Awning Rule.** Serif is for names (businesses, events) and headings only. Buttons, labels, numbers and body text stay in the sans.
+**The Heading Weight Rule.** Headings are bold (700) with negative tracking; body stays at 460. Never use medium or semibold for page headings.
 
 ## Layout
 
-One column on phones with 16 px side gutters, never sideways scrolling. Filter rows that can grow (directory categories while browsing, suggestion chips) may scroll sideways inside themselves; short filter sets and the main nav wrap instead, so nothing is hidden off the edge. Content sits in a centred 1024 px column on wider screens. Business results become two columns from 640 px up. Vertical rhythm is 8 to 12 px inside a card or group and 24 to 32 px between page sections. The header stacks on phones (name and account links, then search, then the nav) and runs in one row from 640 px. The home page has its own large search, so the header search steps aside there; on results pages the header search keeps the question. Suggestion chips scroll sideways in a single row on phones so the answer card stays above the fold.
+One column on phones with 16 px gutters and no sideways scrolling; a centred 1024 px column on wider screens. The home page is a two-column hero from 1024 px (copy and search on the left, a stack of essentials cards on the right) and stacks on phones. Cards sit 12 px apart; sections 48 px apart. Long filter rows scroll sideways inside themselves on phones; the main nav wraps.
 
 ## Elevation & Depth
 
-Flat by default. Depth comes from tone (white cards on limestone) and 1 px limestone borders, not shadows. The only shadow is a faint `shadow-sm` on the featured answer card, which also gets a 2 px River Teal border so it reads as "this is your answer".
+Mostly flat: white cards on white, separated by parchment borders. Two lifts only: the featured answer card and the home essentials stack carry a long, soft shadow (`0 20px 60px -12px` at low opacity), and link cards gain a small soft shadow on hover.
 
 ### Named Rules
-**The Flat Window Rule.** Surfaces don't float. Highlight something with a border or tone; shadows are reserved for the single featured answer.
+**The Two Lifts Rule.** Only the answer card and the home preview stack float. Everything else is a bordered card.
 
 ## Shapes
 
-Gently rounded, never pill-shaped buttons. Door signs have 8 px corners and a thin keyline inset 4 px from the edge, like an enamel sign. Focus rings round to 4 px. Buttons and inputs use 8 px. Cards and notice boxes use 12 px. Chips are fully rounded pills, which separates them from buttons at a glance. Borders are 1 px for structure and 2 px for meaning: the featured card, the door signs, secondary buttons and status boxes.
+Gently rounded: 8 px pills and chips, 10 px buttons and inputs, 12 px inner cards, 16 px cards. Focus rings are 3 px deep purple with 4 px corners.
 
 ## Components
 
 ### Buttons
-- **Shape:** gently rounded (8px).
-- **Primary:** River Teal with white semibold text, at least 44 px tall (48 px for Call and Directions on business pages and for Search on the home page), 20 to 24 px side padding.
-- **Hover / Focus:** hover darkens to Deep River. Focus shows a 3 px Brick outline with a 2 px offset, on every focusable element.
-- **Secondary:** white with a 2 px River Teal border and River Teal text (Directions when Call is present, Website, Book). Hover adds a 5% River tint.
-- **Quiet:** text-style River Teal links with an underline, for "See listing", "Edit", "Sign out".
+- **Shape:** 10 px corners, at least 44 px tall (48 px for Call, Directions and the home Search).
+- **Primary:** Lavender with Foreground text; hover deepens the lavender and adds a soft lavender shadow. The home Search adds an arrow icon that nudges right on hover.
+- **Secondary:** white with a Border outline and Foreground text; hover fills Muted.
+- **Dark:** Deep Purple with light text, for posting and admin decisions.
+- **Danger:** white with a red outline and Danger Ink text (Reject).
 
 ### Chips
-- **Category chips:** white pill with a Limestone 300 border, the category name and a soft count. Hover turns the border and text River Teal.
-- **Suggestion chips:** Limestone 100 pill, no border ("Is the pharmacy open?"). They're one-tap questions.
+- **Style:** Cream fill, 8 px corners, semibold 14 px, 44 px tall.
+- **Current:** Deep Purple fill with light text, announced as the current page.
+
+### Status pills (signature component)
+A row of small pills replaces any single badge: the state (Open now / Closed now / Hours unknown), the change (purple: "Opens tomorrow at 11 a.m.", "Closes at 6 p.m."), and when the hours are over 90 days old a cream "May be out of date: checked Mar 2025" pill. Large pills (16 px) on the answer card and business page.
 
 ### Cards / Containers
-- **Corner Style:** 12px.
-- **Background:** white on the limestone page.
-- **Shadow Strategy:** none, except the featured answer card (see Elevation & Depth).
-- **Border:** 1 px Limestone 200; the featured card is 2 px River Teal.
-- **Internal Padding:** 16 px, 20 px on the featured card from 640 px up.
+- **Corner Style:** 16 px.
+- **Background:** white.
+- **Border:** 1 px Border; link cards warm to Lavender on hover; the answer card has a Lavender border and the long soft shadow.
+- **Internal Padding:** 16 px, 20 px from 640 px.
 
 ### Inputs / Fields
-- **Style:** white, 1 px Limestone 300 border (2 px on the home search), 8 px corners, at least 44 px tall (48 px on the home search, at 18 px text).
-- **Focus:** the global 3 px Brick outline.
-- **Error / Success:** a 12 px-rounded box with a 2 px border and a 10% tint: Brick for errors (with a list of what to fix), Moss for confirmations (with a link to the next step).
+- **Style:** white, 1 px Border, 10 px corners, 44 px tall (56 px on the home search, with a search icon inside).
+- **Focus:** the global 3 px Deep Purple ring.
+- **Error / Success:** a 16 px-rounded box on a 10% Danger or Success tint with the ink shade for text.
 
 ### Navigation
-- **Style:** a Limestone 100 band under the header with sans, medium-weight links in Soft Ink, each at least 44 px tall. Hover tints the link Limestone 200. The section you're in is white with a 1 px Limestone 300 ring, semibold, and announced as the current page. Role links: "Your businesses" in River Teal for owners; "Review queue" and "Insights" in Deep River for admins. The row wraps on phones rather than scrolling.
+- **Header:** white with a bottom border. The wordmark is a Deep Purple tile with an open-door icon, then "Fergie" bold and "Front Door" in Muted Foreground. Signed-in users see their name, an Admin or Owner pill, and an icon-only Sign out button (44 px, labelled).
+- **Nav:** pills; the current section is Deep Purple with light text. Wraps on phones.
 
-### Door Sign (signature component)
-The open/closed answer, made like the enamel sign hanging on a shop door: a solid sign with 8 px corners and a thin keyline inset 4 px, the big word on top in bold, letter-spaced capitals, and the "back at" line underneath in normal case.
-- **Open now:** Moss field, white text, white keyline. Detail: "Closes at 6 p.m."
-- **Closed now / Closed for the season:** Ink field, Limestone 50 text and keyline. Detail: "Opens tomorrow at 11 a.m."
-- **Hours unknown / By appointment:** Limestone 100 field, Ink text, dashed Ink keyline. Detail: "Call ahead to check".
-- **Permanently closed:** Burnt Brick field, white text.
-- **Stale hours** (last confirmed over 90 days ago): the keyline turns dashed and a third line on the sign says "Last confirmed Mar 2025: call ahead". The doubt sits on the answer, not in a footnote.
-
-The large sign (18 px) is used on the featured answer and the business page; the small one (14 px word, 15 px detail) on cards and the home page's essentials.
+### Empty state
+Centred in a dashed card: a soft icon tile, one line of plain words, then the action (Report missing, or Show everything).
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** put the answer first: a sentence ("Riverside Pharmacy is closed now. Opens tomorrow at 11 a.m."), the door sign, Call and Directions, then the source and date.
-- **Do** show each fact's source and date in Soft Ink right under it, and flag hours older than 90 days on the door sign itself.
-- **Do** keep every tap target at least 44 px, and body and input text at least 16 px.
-- **Do** use the serif only for names and page headings.
-- **Do** end every main action with a confirmation box that says what happened and links to what's next.
+- **Do** lead with the answer as a sentence and a row of status pills.
+- **Do** use the ink shade for any coloured text and keep every text colour at 4.5:1 or better.
+- **Do** keep Call and Directions full width on phones.
+- **Do** show each fact's source and date in Muted Foreground under it.
 
 ### Don't:
-- **Don't** use green for anything except "open" and success.
-- **Don't** add shadows, gradients or glass effects to cards; use tone and borders.
-- **Don't** show open status by colour alone; the sign always has words.
-- **Don't** give claimed or paying businesses a different card, badge or position in results.
-- **Don't** put a label above a heading. Kinds, dates and places go in a meta line after the title ("Looking for · Downtown · Nov 19"). Uppercase is for the door sign only.
-- **Don't** use brick for a button, a closed sign or navigation.
+- **Don't** put an uppercase label or kicker above a heading (the reference does; Fergie doesn't).
+- **Don't** use bright state colours for text, or colour alone for status: pills always have words.
+- **Don't** add dot grids, glass blur or more glows.
+- **Don't** give claimed or paying businesses a different card, pill or position.

@@ -11,7 +11,7 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
   }, [error]);
   return (
     <div className="flex max-w-prose flex-col gap-4">
-      <h1 className=" text-3xl font-bold">Something went wrong on our side</h1>
+      <h1 className="text-[1.75rem] font-bold leading-[1.12] sm:text-4xl">Something went wrong on our side</h1>
       <p className="text-muted-foreground">This page didn&apos;t load. It&apos;s usually brief: try again in a moment.</p>
       <div className="flex flex-wrap gap-3">
         <button onClick={reset} className="min-h-11 rounded-button bg-lavender px-5 font-semibold text-foreground hover:bg-lavender-hover">Try again</button>

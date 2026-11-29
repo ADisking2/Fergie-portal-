@@ -21,14 +21,14 @@ export default async function OwnerPage() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h1 className=" text-3xl font-bold">Your businesses</h1>
+        <h1 className="text-[1.75rem] font-bold leading-[1.12] sm:text-4xl">Your businesses</h1>
         <p className="max-w-prose text-muted-foreground">
           How many customers Fergie sent you in the last 30 days. Totals only: we never show who, and any group under 5 is hidden.
         </p>
       </div>
 
       {owned.length === 0 && (
-        <p className="rounded-card border-2 border-border bg-white p-4">
+        <p className="rounded-card border border-border bg-white p-4">
           You&apos;re not the verified owner of a business yet. Find your business in the{" "}
           <Link href="/directory" className="text-plum underline underline-offset-4">directory</Link> and choose &ldquo;Claim it&rdquo;.
         </p>
@@ -45,7 +45,7 @@ export default async function OwnerPage() {
         return (
           <section key={b.id} className="flex flex-col gap-4 rounded-card border border-border bg-white p-4 sm:p-5">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className=" text-2xl font-bold">{b.name}</h2>
+              <h2 className="text-2xl font-bold">{b.name}</h2>
               <div className="flex gap-3 text-sm">
                 <Link href={`/business/${b.id}`} className="inline-flex min-h-11 items-center font-medium text-plum underline underline-offset-4">See listing</Link>
                 <Link href={`/business/${b.id}/edit`} className="inline-flex min-h-11 items-center font-medium text-plum underline underline-offset-4">Edit</Link>
@@ -70,7 +70,7 @@ export default async function OwnerPage() {
             </p>
 
             <div className="flex flex-col gap-2 border-t border-border pt-4">
-              <h3 className="font-semibold">Are your hours still right?</h3>
+              <h3 className="font-bold">Are your hours still right?</h3>
               <p className="text-sm text-muted-foreground">
                 {hoursSrc ? `Last confirmed: ${describeSource(hoursSrc)}.` : "Your hours have never been confirmed."}
                 {isStale(hoursSrc?.as_of) && " Visitors see a note on your door sign saying they may be out of date."}
@@ -93,7 +93,7 @@ export default async function OwnerPage() {
 
       {(pendingClaims.length > 0 || waiting.length > 0) && (
         <section className="flex flex-col gap-3">
-          <h2 className=" text-2xl font-bold">Waiting for an admin</h2>
+          <h2 className="text-2xl font-bold">Waiting for an admin</h2>
           {pendingClaims.length > 0 && (
             <ul className="list-disc pl-5">
               {pendingClaims.map((c) => (

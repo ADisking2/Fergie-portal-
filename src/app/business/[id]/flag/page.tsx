@@ -19,8 +19,8 @@ export default async function FlagPage({ params }: Props) {
 
   return (
     <div className="flex max-w-xl flex-col gap-5">
-      <Link href={`/business/${id}`} className="inline-flex min-h-11 items-center self-start text-sm text-muted-foreground underline underline-offset-4">Back to {b.name}</Link>
-      <h1 className=" text-3xl font-bold">Flag a mistake on {b.name}</h1>
+      <Link href={`/business/${id}`} className="inline-flex min-h-11 items-center self-start text-sm font-semibold text-muted-foreground hover:text-foreground">Back to {b.name}</Link>
+      <h1 className="text-[1.75rem] font-bold leading-[1.12] sm:text-4xl">Flag a mistake on {b.name}</h1>
       <p className="text-muted-foreground">
         An admin checks every flag. If you know the right answer, you can{" "}
         <Link href={`/business/${id}/edit`} className="text-plum underline underline-offset-4">suggest an edit</Link> instead.
@@ -31,7 +31,7 @@ export default async function FlagPage({ params }: Props) {
           <legend className="mb-1 font-medium">What&apos;s wrong?</legend>
           {Object.entries(FLAG_TOPICS).map(([k, label]) => (
             <label key={k} className="flex min-h-11 items-center gap-3 rounded-button border border-border bg-white px-3">
-              <input type="radio" name="topic" value={k} required className="size-5 accent-river" />
+              <input type="radio" name="topic" value={k} required className="size-5 accent-plum" />
               {label}
             </label>
           ))}

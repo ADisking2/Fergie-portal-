@@ -1,5 +1,6 @@
 "use client";
 
+import * as ui from "@/lib/ui";
 import { useState } from "react";
 
 // One tap to share where people already talk. Uses the phone's own share sheet
@@ -37,7 +38,7 @@ export function ShareButtons({ url, title, text }: { url: string; title: string;
     }
   }
 
-  const btn = "inline-flex min-h-11 items-center rounded-button border border-border bg-white px-4 font-semibold text-plum hover:bg-muted";
+  const btn = ui.btn.secondary;
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap gap-2">
@@ -52,7 +53,7 @@ export function ShareButtons({ url, title, text }: { url: string; title: string;
         <ul className="flex flex-wrap gap-2" aria-label="Share to">
           {links.map((l) => (
             <li key={l.label}>
-              <a href={l.href} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center rounded-button bg-muted px-4 hover:bg-secondary">
+              <a href={l.href} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center rounded-pill bg-secondary px-3.5 text-sm font-semibold hover:bg-lavender/40">
                 {l.label}
               </a>
             </li>

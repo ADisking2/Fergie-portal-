@@ -32,7 +32,7 @@ export default async function Events({ searchParams }: Props) {
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <h1 className=" text-3xl font-bold">What&apos;s on{active ? `: ${active.label.toLowerCase()}` : ""}</h1>
+        <h1 className="text-[1.75rem] font-bold leading-[1.12] sm:text-4xl">What&apos;s on{active ? `: ${active.label.toLowerCase()}` : ""}</h1>
         <p className="text-muted-foreground">Soonest first. Free to browse, no account needed.</p>
       </div>
       <ul aria-label="Filter events" className="flex flex-wrap gap-2">
@@ -48,7 +48,7 @@ export default async function Events({ searchParams }: Props) {
         {events.map((e) => (
           <li key={e.id}>
             <article className="relative flex flex-col gap-1 rounded-card border border-border bg-white p-4 hover:border-lavender">
-              <h2 className=" text-xl font-bold leading-snug">
+              <h2 className="text-xl font-bold leading-snug">
                 <Link href={`/events/${e.id}`} className="after:absolute after:inset-0 after:content-['']">{e.title}</Link>
               </h2>
               <p className="font-medium text-foreground">

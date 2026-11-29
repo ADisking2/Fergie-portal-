@@ -62,15 +62,15 @@ export default async function EventPage({ params }: Props) {
     <article className="flex max-w-2xl flex-col gap-5">
       <JsonLd data={ld} />
       <JsonLd data={breadcrumbJsonLd([{ name: "Events", url: `${base}/events` }, { name: e.title, url: `${base}/events/${e.id}` }])} />
-      <Link href="/events" className="inline-flex min-h-11 items-center self-start text-sm text-muted-foreground underline underline-offset-4">All events</Link>
+      <Link href="/events" className="inline-flex min-h-11 items-center self-start text-sm font-semibold text-muted-foreground hover:text-foreground">All events</Link>
 
       {e.eventStatus !== "scheduled" && (
-        <p className="rounded-card border-2 border-danger/40 bg-danger/10 p-4 font-semibold text-danger-ink">{STATUS[e.eventStatus] ?? e.eventStatus}</p>
+        <p className="rounded-card border border-danger/40 bg-danger/10 p-4 font-semibold text-danger-ink">{STATUS[e.eventStatus] ?? e.eventStatus}</p>
       )}
-      {ended && <p className="rounded-card border-2 border-border bg-white p-4 font-medium">This event has already happened.</p>}
+      {ended && <p className="rounded-card border border-border bg-white p-4 font-medium">This event has already happened.</p>}
 
       <header className="flex flex-col gap-2">
-        <h1 className=" text-3xl font-bold leading-tight">{e.title}</h1>
+        <h1 className="text-[1.75rem] font-bold leading-[1.12] sm:text-4xl">{e.title}</h1>
         <p className="text-xl font-semibold text-foreground">
           {day.format(new Date(shown.start))}, {clockTime(shown.start, tz)}
           {shown.end ? ` to ${clockTime(shown.end, tz)}` : ""}

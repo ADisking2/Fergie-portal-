@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { listPosts } from "@/lib/board";
+import { MessageCircle, Plus } from "lucide-react";
+import { REACTION_ICONS } from "@/components/Reactions";
 import { POST_KINDS, REACTIONS } from "@/lib/boardRules";
+import { btn, cardHover, chip, pill } from "@/lib/ui";
 import { shortDate } from "@/lib/dates";
 import { getTown } from "@/lib/town";
 
@@ -12,8 +15,6 @@ export const metadata: Metadata = {
 
 type Props = { searchParams: Promise<{ kind?: string; page?: string }> };
 
-const chip =
-  "inline-flex min-h-11 items-center rounded-full border border-border bg-white px-4 hover:border-lavender aria-[current=page]:border-primary aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground";
 
 export default async function Board({ searchParams }: Props) {
   const sp = await searchParams;
@@ -32,10 +33,11 @@ export default async function Board({ searchParams }: Props) {
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className=" text-3xl font-bold">Community board</h1>
+          <h1 className="text-[1.75rem] font-bold leading-[1.12] sm:text-4xl">Community board</h1>
           <p className="text-muted-foreground">Newest first. Every post is checked by a person before it appears.</p>
         </div>
-        <Link href="/board/new" className="inline-flex min-h-12 items-center rounded-button bg-lavender px-5 font-semibold text-foreground hover:bg-lavender-hover">
+        <Link href="/board/new" className={`${btn.dark} min-h-12`}>
+          <Plus aria-hidden="true" className="size-4" />
           Post to the board
         </Link>
       </div>
@@ -57,19 +59,34 @@ export default async function Board({ searchParams }: Props) {
             const reacts = Object.entries(p.reactions).filter(([, n]) => n > 0);
             return (
               <li key={p.id}>
-                <article className="relative flex flex-col gap-1.5 rounded-card border border-border bg-white p-4 hover:border-lavender">
-                  <h2 className="text-lg font-semibold leading-snug">
-                    <Link href={`/board/${p.id}`} className="after:absolute after:inset-0 after:content-['']">{p.title}</Link>
-                  </h2>
-                  <p className="text-sm text-muted-foreground">
-                    <span className="font-semibold text-plum">{POST_KINDS[p.kind]?.label ?? p.kind}</span>
-                    {p.neighbourhood && hoods[p.neighbourhood] ? ` · ${hoods[p.neighbourhood]}` : ""} · {shortDate(p.created)}
-                  </p>
-                  <p className="line-clamp-2 text-muted-foreground">{p.body}</p>
-                  <p className="text-sm text-muted-foreground">
-                    {p.postingAsName ? `${p.postingAsName} (posted by ${p.author})` : p.author} · {p.replies} {p.replies === 1 ? "reply" : "replies"}
-                    {reacts.length > 0 && ` · ${reacts.map(([k, n]) => `${REACTIONS[k] ?? k} ${n}`).join(", ")}`}
-                  </p>
+                <article className={`relative flex flex-col gap-3 ${cardHover}`}>
+                  <div className="flex flex-col gap-1.5">
+                    <h2 className="text-lg font-bold leading-tight">
+                      <Link href={`/board/${p.id}`} className="after:absolute after:inset-0 after:content-['']">{p.title}</Link>
+                    </h2>
+                    <p className="line-clamp-2 text-muted-foreground">{p.body}</p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 text-sm">
+                    {reacts.map(([k, n]) => {
+                      const Icon = REACTION_ICONS[k];
+                      return (
+                        <span key={k} className={`${pill.base} bg-vote/10 text-vote-ink`}>
+                          {Icon && <Icon aria-hidden="true" className="size-3.5" />}
+                          {REACTIONS[k] ?? k} <span className="tabular-nums">{n}</span>
+                        </span>
+                      );
+                    })}
+                    {reacts.length > 0 && <span aria-hidden="true" className="mx-0.5 h-4 w-px bg-border" />}
+                    <span className={`${pill.base} ${pill.tag}`}>{POST_KINDS[p.kind]?.label ?? p.kind}</span>
+                    <span className="text-muted-foreground">
+                      {p.neighbourhood && hoods[p.neighbourhood] ? `${hoods[p.neighbourhood]} · ` : ""}
+                      {p.postingAsName ? `${p.postingAsName} (posted by ${p.author})` : p.author} · {shortDate(p.created)}
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-muted-foreground">
+                      <MessageCircle aria-hidden="true" className="size-4" />
+                      {p.replies} {p.replies === 1 ? "reply" : "replies"}
+                    </span>
+                  </div>
                 </article>
               </li>
             );
@@ -79,9 +96,9 @@ export default async function Board({ searchParams }: Props) {
 
       {pages > 1 && (
         <nav aria-label="Pages" className="flex items-center justify-between gap-3">
-          {page > 1 ? <Link href={href({ kind, page: page - 1 })} className="inline-flex min-h-11 items-center font-medium text-plum underline underline-offset-4">Newer posts</Link> : <span />}
+          {page > 1 ? <Link href={href({ kind, page: page - 1 })} className={btn.secondary}>Newer posts</Link> : <span />}
           <span className="text-sm text-muted-foreground">Page {page} of {pages} · {total} posts</span>
-          {page < pages ? <Link href={href({ kind, page: page + 1 })} className="inline-flex min-h-11 items-center font-medium text-plum underline underline-offset-4">Older posts</Link> : <span />}
+          {page < pages ? <Link href={href({ kind, page: page + 1 })} className={btn.secondary}>Older posts</Link> : <span />}
         </nav>
       )}
     </div>

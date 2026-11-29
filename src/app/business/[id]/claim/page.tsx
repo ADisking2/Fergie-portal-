@@ -25,15 +25,15 @@ export default async function ClaimPage({ params }: Props) {
 
   return (
     <div className="flex max-w-xl flex-col gap-5">
-      <Link href={`/business/${id}`} className="inline-flex min-h-11 items-center self-start text-sm text-muted-foreground underline underline-offset-4">Back to {b.name}</Link>
-      <h1 className=" text-3xl font-bold">Claim {b.name}</h1>
+      <Link href={`/business/${id}`} className="inline-flex min-h-11 items-center self-start text-sm font-semibold text-muted-foreground hover:text-foreground">Back to {b.name}</Link>
+      <h1 className="text-[1.75rem] font-bold leading-[1.12] sm:text-4xl">Claim {b.name}</h1>
       <p className="text-muted-foreground">
         Claiming is free and never changes where the business shows up in search. Once an admin verifies you, your
         changes to this listing go live right away. Until then, they&apos;re sent for review.
       </p>
 
       {blocked ? (
-        <p className="rounded-card border-2 border-border bg-white p-4 font-medium">{blocked}</p>
+        <p className="rounded-card border border-border bg-white p-4 font-medium">{blocked}</p>
       ) : (
         <ActionForm action={claimAction} submitLabel="Send claim" done={{ href: `/business/${id}`, label: `Back to ${b.name}` }}>
           <input type="hidden" name="businessId" value={id} />

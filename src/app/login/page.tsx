@@ -22,12 +22,12 @@ export default async function Login({ searchParams }: Props) {
   return (
     <div className="mx-auto flex max-w-md flex-col gap-8">
       <section className="flex flex-col gap-3">
-        <h1 className=" text-3xl font-bold">Sign in</h1>
+        <h1 className="text-[1.75rem] font-bold leading-[1.12] sm:text-4xl">Sign in</h1>
         <p className="text-muted-foreground">You don&apos;t need an account to search or read. You need one to post, claim a business or flag a mistake.</p>
       </section>
 
       <section aria-labelledby="demo" className="flex flex-col gap-3">
-        <h2 id="demo" className="text-lg font-semibold">Try a demo account</h2>
+        <h2 id="demo" className="text-lg font-bold">Try a demo account</h2>
         <ul className="flex flex-col gap-2">
           {DEMOS.map((d) => (
             <li key={d.id}>
@@ -48,7 +48,7 @@ export default async function Login({ searchParams }: Props) {
       </section>
 
       <section aria-labelledby="email" className="flex flex-col gap-3 border-t border-border pt-6">
-        <h2 id="email" className="text-lg font-semibold">Sign in with email</h2>
+        <h2 id="email" className="text-lg font-bold">Sign in with email</h2>
         <SignInForm next={next} />
       </section>
     </div>

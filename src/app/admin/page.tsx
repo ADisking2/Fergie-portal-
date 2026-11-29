@@ -68,15 +68,15 @@ export default async function Admin({ searchParams }: Props) {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className=" text-3xl font-bold">Review queue</h1>
+        <h1 className="text-[1.75rem] font-bold leading-[1.12] sm:text-4xl">Review queue</h1>
         <p className="mb-1">
           <Link href="/admin/insights" className="font-medium text-plum underline underline-offset-4">See what the town is missing, and how fresh the listings are</Link>
         </p>
         <p className="text-muted-foreground">{total} waiting, oldest first. Nothing goes live until it&apos;s decided here, except a verified owner&apos;s edits to their own business.</p>
       </div>
 
-      {ok && <p role="status" className="rounded-card border-2 border-success/40 bg-success/10 p-4 font-semibold">{ok}</p>}
-      {error && <p role="alert" className="rounded-card border-2 border-danger/40 bg-danger/10 p-4 font-semibold text-danger-ink">{error}</p>}
+      {ok && <p role="status" className="rounded-card border border-success/40 bg-success/10 p-4 font-semibold">{ok}</p>}
+      {error && <p role="alert" className="rounded-card border border-danger/40 bg-danger/10 p-4 font-semibold text-danger-ink">{error}</p>}
 
       <ul aria-label="Filter by kind" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
         <li className="shrink-0">
@@ -101,7 +101,7 @@ export default async function Admin({ searchParams }: Props) {
         {showPosts &&
           posts.map(({ post, authorName }) => (
             <li key={post.id} className="flex flex-col gap-2 rounded-card border border-border bg-white p-4">
-              <h2 className="text-lg font-semibold">{post.title}</h2>
+              <h2 className="text-lg font-bold">{post.title}</h2>
               <p className="max-w-prose">{post.body}</p>
               <p className="text-sm text-muted-foreground">
                 <span className="font-semibold text-foreground">{KINDS.post.label}</span> · By {authorName} · {formatDate(post.created)}
@@ -120,13 +120,13 @@ export default async function Admin({ searchParams }: Props) {
             <li key={item.id} className="flex flex-col gap-2 rounded-card border border-border bg-white p-4">
               {item.businessId ? (
                 <div>
-                  <h2 className="text-lg font-semibold">
+                  <h2 className="text-lg font-bold">
                     <Link href={`/business/${item.businessId}`} className="underline underline-offset-4 hover:text-plum">{businessName ?? item.businessId}</Link>
                   </h2>
                   <p className="text-sm font-semibold text-muted-foreground">{k?.label ?? item.kind}</p>
                 </div>
               ) : (
-                <h2 className="text-lg font-semibold">{k?.label ?? item.kind}</h2>
+                <h2 className="text-lg font-bold">{k?.label ?? item.kind}</h2>
               )}
               {item.details && <p className="max-w-prose">&ldquo;{item.details}&rdquo;</p>}
 
@@ -184,7 +184,7 @@ export default async function Admin({ searchParams }: Props) {
       </ul>
 
       <section className="flex flex-col gap-2 border-t border-border pt-5">
-        <h2 className="text-lg font-semibold">Recent decisions</h2>
+        <h2 className="text-lg font-bold">Recent decisions</h2>
         {log.length === 0 ? (
           <p className="text-muted-foreground">No decisions yet.</p>
         ) : (

@@ -12,7 +12,8 @@ import { getPost, getPublicPost, getThread, linkNames, type ThreadReply } from "
 import { POST_KINDS, allowedReactions, mentionsMoney } from "@/lib/boardRules";
 import { dateTime } from "@/lib/dates";
 import { getTown } from "@/lib/town";
-import { inputCls } from "@/lib/ui";
+import { ChevronLeft } from "lucide-react";
+import { btn, card, inputCls, linkCls, pill } from "@/lib/ui";
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ posted?: string; error?: string }> };
 
@@ -77,9 +78,9 @@ export default async function PostPage({ params, searchParams }: Props) {
   const linkChip = (l: { kind: string; id: string }) => {
     const label = names[`${l.kind}:${l.id}`] ?? l.id;
     return l.kind === "business" ? (
-      <Link key={`${l.kind}:${l.id}`} href={`/business/${l.id}`} className="inline-flex min-h-11 items-center rounded-full bg-muted px-4 text-plum underline-offset-4 hover:underline">{label}</Link>
+      <Link key={`${l.kind}:${l.id}`} href={`/business/${l.id}`} className="inline-flex min-h-11 items-center rounded-pill bg-secondary px-3.5 text-sm font-semibold text-plum underline-offset-4 hover:underline">{label}</Link>
     ) : (
-      <span key={`${l.kind}:${l.id}`} className="inline-flex min-h-11 items-center rounded-full bg-muted px-4">{label}</span>
+      <span key={`${l.kind}:${l.id}`} className="inline-flex min-h-11 items-center rounded-pill bg-secondary px-3.5 text-sm font-semibold">{label}</span>
     );
   };
 
@@ -106,33 +107,33 @@ export default async function PostPage({ params, searchParams }: Props) {
 
   return (
     <article className="flex max-w-2xl flex-col gap-5">
-      <Link href="/board" className="inline-flex min-h-11 items-center self-start text-sm text-muted-foreground underline underline-offset-4">Back to the board</Link>
+      <Link href="/board" className="inline-flex min-h-11 items-center gap-1 self-start text-sm font-semibold text-muted-foreground hover:text-foreground"><ChevronLeft aria-hidden="true" className="size-4" />Back to the board</Link>
 
       {posted && post.status === "pending" && (
-        <p role="status" className="rounded-card border-2 border-success/40 bg-success/10 p-4 font-semibold">
+        <p role="status" className="rounded-card border border-success/40 bg-success/10 p-4 font-semibold">
           Thanks. Your post is waiting for review. It&apos;ll appear on the board once a person has checked it.
         </p>
       )}
       {!posted && post.status === "pending" && (
-        <p className="rounded-card border-2 border-border bg-white p-4 font-medium">Waiting for review. Only you{isAdmin ? " and admins" : ""} can see this post.</p>
+        <p className="rounded-card border border-border bg-white p-4 font-medium">Waiting for review. Only you{isAdmin ? " and admins" : ""} can see this post.</p>
       )}
       {post.status === "rejected" && (
-        <p className="rounded-card border-2 border-danger/40 bg-danger/10 p-4 font-medium text-danger-ink">
+        <p className="rounded-card border border-danger/40 bg-danger/10 p-4 font-medium text-danger-ink">
           Not on the board{post.rejectionReason ? `: ${post.rejectionReason}` : "."} Only you{isAdmin ? " and admins" : ""} can see it.
         </p>
       )}
-      {error && <p role="alert" className="rounded-card border-2 border-danger/40 bg-danger/10 p-4 text-danger-ink">{error}</p>}
+      {error && <p role="alert" className="rounded-card border border-danger/40 bg-danger/10 p-4 text-danger-ink">{error}</p>}
 
       <header className="flex flex-col gap-2">
-        <h1 className=" text-3xl font-bold leading-tight">{post.title}</h1>
+        <h1 className="text-[2rem] font-bold leading-[1.1] sm:text-4xl">{post.title}</h1>
         <p className="text-sm text-muted-foreground">
-          <span className="font-semibold text-plum">{POST_KINDS[post.kind]?.label ?? post.kind}</span>
-          {hood ? ` · ${hood}` : ""} · {postingAsName ? <>{postingAsName}, posted by {author}</> : author} · {dateTime(post.created)}
+          <span className={`${pill.base} ${pill.tag} mr-2`}>{POST_KINDS[post.kind]?.label ?? post.kind}</span>
+          {hood ? `${hood} · ` : ""}{postingAsName ? <>{postingAsName}, posted by {author}</> : author} · {dateTime(post.created)}
         </p>
       </header>
 
       {money && (
-        <p className="rounded-card border-2 border-danger/40 bg-danger/10 p-4 text-danger-ink">
+        <p className="rounded-card border border-danger/40 bg-danger/10 p-4 text-danger-ink">
           <span className="font-semibold">Be careful:</span> this post mentions money. Never send payment or share bank details with someone you haven&apos;t met.
         </p>
       )}
@@ -141,7 +142,7 @@ export default async function PostPage({ params, searchParams }: Props) {
       {links.length > 0 && <div className="flex flex-wrap gap-2">{links.map(linkChip)}</div>}
 
       {isPublic && (
-        <div className="flex flex-col gap-3 border-y border-border py-4">
+        <div className={`flex flex-col gap-3 ${card}`}>
           <Reactions
             postId={post.id} targetKind="post" targetId={post.id} allowed={allowedReactions("post", post.kind)}
             counts={thread.postReactions} mine={thread.postMine} canReact={!!user && user.id !== post.authorUserId} signedIn={!!user}
@@ -153,7 +154,7 @@ export default async function PostPage({ params, searchParams }: Props) {
 
       {isPublic && (
         <section aria-labelledby="replies" className="flex flex-col gap-4">
-          <h2 id="replies" className="text-xl font-semibold">
+          <h2 id="replies" className="text-xl font-bold">
             {thread.replies.length} {thread.replies.length === 1 ? "reply" : "replies"}
           </h2>
           <ol className="flex flex-col gap-4">
@@ -161,7 +162,7 @@ export default async function PostPage({ params, searchParams }: Props) {
               <li key={r.id} className="flex flex-col gap-3 rounded-card border border-border bg-white p-4">
                 {replyBlock(r)}
                 {childrenOf(r.id).length > 0 && (
-                  <ol className="flex flex-col gap-3 border-l-4 border-border pl-4">
+                  <ol className="flex flex-col gap-3 border-l-2 border-border pl-4">
                     {childrenOf(r.id).map((c) => (
                       <li key={c.id}>{replyBlock(c)}</li>
                     ))}
@@ -169,7 +170,7 @@ export default async function PostPage({ params, searchParams }: Props) {
                 )}
                 {user && r.status === "visible" && (
                   <details>
-                    <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-medium text-plum underline underline-offset-4">Reply to {r.author}</summary>
+                    <summary className={`${linkCls} inline-flex min-h-11 cursor-pointer items-center text-sm`}>Reply to {r.author}</summary>
                     <div className="mt-2">
                       <ActionForm action={replyAction} submitLabel="Post reply" pendingLabel="Posting…" keepOpen tone="quiet">
                         <input type="hidden" name="postId" value={post.id} />
@@ -185,8 +186,8 @@ export default async function PostPage({ params, searchParams }: Props) {
           </ol>
 
           {user ? (
-            <div className="flex flex-col gap-2 rounded-card border-2 border-border bg-white p-4">
-              <h3 className="font-semibold">Add a reply</h3>
+            <div className="flex flex-col gap-2 rounded-card border border-border bg-white p-4">
+              <h3 className="font-bold">Add a reply</h3>
               <p className="text-sm text-muted-foreground">Be kind, and leave out phone numbers and addresses. Anyone can report a reply.</p>
               <ActionForm action={replyAction} submitLabel="Post reply" pendingLabel="Posting…" keepOpen>
                 <input type="hidden" name="postId" value={post.id} />
@@ -196,20 +197,20 @@ export default async function PostPage({ params, searchParams }: Props) {
             </div>
           ) : (
             <p className="rounded-card border border-border bg-white p-4">
-              <Link href={`/login?next=/board/${post.id}`} className="font-semibold text-plum underline underline-offset-4">Sign in</Link> to reply or react.
+              <Link href={`/login?next=/board/${post.id}`} className={linkCls}>Sign in</Link> to reply or react.
             </p>
           )}
         </section>
       )}
 
       {isAdmin && post.status === "approved" && (
-        <form action={removePostAction} className="flex flex-col gap-2 rounded-card border-2 border-caution/50 p-4">
+        <form action={removePostAction} className="flex flex-col gap-2 rounded-card border border-danger/30 bg-danger/5 p-4">
           <input type="hidden" name="postId" value={post.id} />
           <label className="flex flex-col gap-1 text-sm font-medium">
             Admin: reason for removing (logged)
             <input name="reason" maxLength={300} className={inputCls} />
           </label>
-          <button className="min-h-11 self-start rounded-button border-2 border-danger/40 px-4 font-semibold text-danger-ink hover:bg-caution/10">Remove from the board</button>
+          <button className={`${btn.danger} self-start`}>Remove from the board</button>
         </form>
       )}
     </article>

@@ -34,7 +34,7 @@ export default async function UseWithAi() {
   return (
     <article className="flex max-w-2xl flex-col gap-7">
       <header className="flex flex-col gap-3">
-        <h1 className=" text-3xl font-bold leading-tight sm:text-4xl">Ask your AI about {name}, and get the town&apos;s own answers</h1>
+        <h1 className="text-[1.75rem] font-bold leading-[1.12] sm:text-4xl">Ask your AI about {name}, and get the town&apos;s own answers</h1>
         <p className="text-lg">
           AI assistants often don&apos;t know small towns. They guess, or send you to the bigger town nearby. Connect yours to{" "}
           {name}&apos;s own records and it can answer from facts the town keeps up to date: who does what, whether they&apos;re open now,
@@ -83,7 +83,7 @@ export default async function UseWithAi() {
         <h2 className={h2}>Things to ask</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           <div className={step}>
-            <h3 className="font-semibold">If you live here or you&apos;re visiting</h3>
+            <h3 className="font-bold">If you live here or you&apos;re visiting</h3>
             <ul className="list-disc pl-5">
               <li>&ldquo;Is the pharmacy in {name} open right now?&rdquo;</li>
               <li>&ldquo;Who fixes furnaces in {name}, and are they open Saturday?&rdquo;</li>
@@ -92,7 +92,7 @@ export default async function UseWithAi() {
             </ul>
           </div>
           <div className={step}>
-            <h3 className="font-semibold">If you run a business</h3>
+            <h3 className="font-bold">If you run a business</h3>
             <ul className="list-disc pl-5">
               <li>&ldquo;What does {name}&apos;s data say about my shop? Are my hours marked out of date?&rdquo;</li>
               <li>&ldquo;Which shops near mine are open on Sundays?&rdquo;</li>
@@ -125,7 +125,7 @@ export default async function UseWithAi() {
       </section>
 
       <section className="flex flex-col gap-2 border-t border-border pt-5">
-        <h2 className="text-lg font-semibold">For developers</h2>
+        <h2 className="text-lg font-bold">For developers</h2>
         <p>
           The same facts are available as JSON at <code className="font-mono">/api/businesses</code>, <code className="font-mono">/api/events</code> and{" "}
           <code className="font-mono">/api/categories</code>, with a site summary at{" "}

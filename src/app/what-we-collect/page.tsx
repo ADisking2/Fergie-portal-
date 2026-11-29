@@ -5,10 +5,10 @@ export const metadata: Metadata = { title: "What we collect" };
 export default function WhatWeCollect() {
   return (
     <article className="flex max-w-prose flex-col gap-4">
-      <h1 className=" text-3xl font-bold">What we collect</h1>
+      <h1 className="text-[1.75rem] font-bold leading-[1.12] sm:text-4xl">What we collect</h1>
       <p>We learn about the town, not about you.</p>
 
-      <h2 className="pt-2 text-xl font-semibold">When you search or tap a button</h2>
+      <h2 className="pt-2 text-xl font-bold">When you search or tap a button</h2>
       <ul className="list-disc pl-5">
         <li>We count what was searched, how many results it found, which business page was opened, and which button was tapped (Call, Directions, Website or Book).</li>
         <li>We also note whether you&apos;re on a phone or a computer.</li>
@@ -17,13 +17,13 @@ export default function WhatWeCollect() {
         <li>Searches that find nothing go on a list of things people can&apos;t find in town. &ldquo;Report missing&rdquo; adds to the same list.</li>
       </ul>
 
-      <h2 className="pt-2 text-xl font-semibold">If you make an account</h2>
+      <h2 className="pt-2 text-xl font-bold">If you make an account</h2>
       <ul className="list-disc pl-5">
         <li>We store your name, email and a scrambled (hashed) version of your password, never the password itself.</li>
         <li>When you sign in, one cookie keeps you signed in. It&apos;s removed when you sign out.</li>
       </ul>
 
-      <h2 id="ranking" className="scroll-mt-4 pt-2 text-xl font-semibold">How results are ordered</h2>
+      <h2 id="ranking" className="scroll-mt-4 pt-2 text-xl font-bold">How results are ordered</h2>
       <ol className="list-decimal pl-5">
         <li>How well the business matches the words you typed.</li>
         <li>Among equally good matches, businesses open right now come first.</li>
