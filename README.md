@@ -1,173 +1,137 @@
-# Smalltown Bigportal
+# Fergie Front Door
 
-> Give a small town its own front door to the internet.
+> A town-owned front door to the internet for Fergie, Ontario: who does this, is it open, and how do I reach them? Answered without an account, with the source and date of every fact.
 
-**Sponsor:** James Strang
-**Event:** K-Dub Hacks 2026
-**Live site:** https://fergie-portal-wz7w.onrender.com
-**Demo video:** https://youtu.be/phBgvCDunCU
-**Submission:** [submission/SUBMISSION.md](submission/SUBMISSION.md)
+| | |
+| --- | --- |
+| **Live site** | https://fergie-portal-wz7w.onrender.com |
+| **Demo video** | https://youtu.be/phBgvCDunCU |
+| **Submission write-up** | [submission/SUBMISSION.md](submission/SUBMISSION.md) |
 
-Dates, deadlines and event logistics live with the event organizers, not in this repo, so they're never out of date here.
+Built solo by **Aryan Dayani** for **K-Dub Hacks 2026**, on the *Smalltown Bigportal* track sponsored by James Strang. The original track brief is in [docs/TRACK.md](docs/TRACK.md).
 
 ---
 
-## The problem
+## Why
 
-Ask how things work in a small town and you hear "check the Facebook group."
-That's where people go to find a plumber, see what's on this weekend, or ask whose dog is loose on Main Street.
+In a small town, everything runs through the Facebook group. Answers get buried in a feed, businesses pay to reach their own neighbours, and AI assistants can't tell what exists, so they send people to the bigger town down the highway.
 
-That means the town's front door to the internet belongs to someone else.
+Fergie Front Door points the same kind of machine at the town instead: it helps people who never sign up, sends them straight to local businesses, and shows the town what people are looking for and can't find.
 
-- **Residents** dig through feeds built to keep them scrolling, not to get them an answer.
-- **Local businesses** pay to reach neighbours who already follow them, or get buried by the algorithm.
-  Many have no website, or one nobody has touched in years.
-- **Visitors and AI assistants** can't tell what's open, what's good or what exists.
-  They end up sending people to the bigger town down the highway.
-- **Local news and community groups** do the work of keeping the town informed, while the platform keeps the audience.
-- **Nobody in town** can see what people are looking for and can't find.
-  That's exactly what someone thinking of opening a business needs to know.
+## Try it
 
-The big platforms are very good at one thing.
-They watch what people do, learn what they want, and turn that into money.
-That flywheel works. It just isn't pointed at the town.
+Open the [live site](https://fergie-portal-wz7w.onrender.com). No account is needed to search or read anything.
 
-**What would it look like to build that flywheel for a town, pointed at its own businesses, groups and news, without harming the people it's meant to serve?**
+To see every role, go to **Sign in** and use the one-click buttons:
 
-## Why now
+| Demo login | Try this |
+| --- | --- |
+| **Demo resident** | Post "Lost dog near the river" on the Board (it waits for review), reply to a post, claim an unclaimed business, flag a wrong fact |
+| **Demo business owner** | Verified owner of Bannock Bakehouse: edit its hours and watch them go live with a "verified owner, today" source; see customers sent (group counts only) |
+| **Demo admin** | Work the review queue (posts, claims, edits, flags, reports), then open **Insights** for the demand map |
 
-More and more people find things by asking an AI assistant instead of scrolling or searching.
-An assistant can only recommend what it can read and trust.
-A town that publishes clean, accurate, up-to-date facts about itself gets found.
-A town that doesn't gets left out.
+A good first search, signed out: **"is the pharmacy open?"**
 
-## What you're building
+## What it does
 
-A web portal for one small town, on the town's own domain, that any town could run.
+**Core features**
 
-It should help a resident who never makes an account and send visitors straight to local businesses.
-It should give the town signals about itself that until now only a platform could see.
+- **Directory that works without an account.** Search by name or plain questions (typos are fine), browse 12 categories, filter to open now. Every business page shows whether it's open right now, today's and weekly hours, holiday and seasonal hours, and Call, Directions, Website and Book buttons that go straight to the business.
+- **Every fact tells the truth about itself.** Each fact shows where it came from and when. Hours older than 90 days say "may be out of date"; unknown hours say "Hours unknown", never a guess.
+- **Claimable business pages.** A resident claims a business, an admin verifies it, and the verified owner's edits go live at once.
+- **Community board.** Residents post to the town; every post is reviewed before it's public, and each one shares well, with its own preview image.
+- **Admin review queue.** Posts, claims, edits from non-owners, flags and reports all wait here. Nothing skips it except a verified owner's edits to their own business.
+- **Roles checked on the server.** Visitor, resident, business owner and admin permissions are enforced by the server, not just hidden in the interface.
 
-You'll build for **Fergie**, a fictional small Ontario town with seed data ready to go, so you can start building on the first morning.
-Build it so any other town could swap in its own name and data.
+**Beyond the core**
 
-## What success looks like
+- **Fergie for AI.** schema.org structured data on every business and event page, `/llms.txt`, a sitemap, a read-only JSON API, and a public **MCP server** (`/mcp`) with six tools, so Claude or any MCP-capable assistant can answer questions about Fergie from the town's own records. The [Ask Fergie guide](https://fergie-portal-wz7w.onrender.com/ask) shows residents how to connect their own AI.
+- **The Empty Storefront demand map.** Searches that found nothing, plus "report missing" taps, become a ranked list of what the town wants and no business offers (for example, bike repair), with trends and a privacy threshold.
+- **WhatsApp line.** Ask about a business from WhatsApp, or post to the board after pairing your account. It runs on Vonage's free sandbox, so a phone must send the join message first and the sandbox allows 100 messages a month.
 
-Judge a visit by what it does for the town, not by how long it lasts. A good visit:
+## Principles we built around
 
-- gets someone something useful
-- gives them a reason to come back, or to share the site
-- sends money to local businesses and people
+| Principle | In practice |
+| --- | --- |
+| Useful without an account | Search, every business page, events, the board, the API and the MCP server all work signed out |
+| Don't stand in the way | Every page leads to the business's own phone, site or booking; news and groups get links, not copies |
+| Tell the truth about everyone | Source and date on every fact; anyone can flag a fact; admins can correct or remove anything |
+| Groups, not people | No tracking cookie; searches stored as words only; businesses see totals, with counts under 5 hidden |
+| Fair to every business | Results ranked by match, never by payment or claim status; the rule is published on the site |
 
-How well a portal does over years depends on how a real town takes it up, and nobody can predict that.
-What you can show is that the visits that do happen do these things.
+The full reasoning, the tradeoffs and the harm analysis are in [SUBMISSION.md](submission/SUBMISSION.md#principles).
 
-## Who it's for
+## Run it locally
 
-| Who | What they need |
-|---|---|
-| Residents | Answers without an account: who does this, is it open, what's happening |
-| Visitors and AI assistants | Accurate pages that lead straight to the business |
-| Business owners | A way to be found and keep their facts right, without paying a platform for reach |
-| Local news, groups and creators | More attention and traffic, not competition |
-| The town or BIA | Group-level signals about what the town is missing, and a way to act on them |
+You only need [Docker Desktop](https://www.docker.com/products/docker-desktop/). No `.env` or secrets are required.
 
-## Where the interesting problems are
+```bash
+git clone https://github.com/ADisking2/Fergie-portal-.git
+cd Fergie-portal-
+docker compose up --build
+# open http://localhost:3000
+```
 
-There's a core that every team builds, described in [REQUIREMENTS.md](REQUIREMENTS.md).
-After that, the questions are yours. Here are a few we find hard:
+The first start creates the database, applies migrations and loads the Fergie seed data. To start over: `docker compose down -v && docker compose up`.
 
-- How do you help someone who will never sign up?
-- How do you learn from everyone who uses the site, and still be trusted by them?
-- How do you make money for the town without standing between a customer and a shop?
-- How do you reach the neighbour who will never open an app?
-- How do you make sure a business's page tells the truth, and stays true after you stop looking?
+<details>
+<summary>Without Docker</summary>
 
-You don't have to rebuild Facebook, and you don't have to build everything.
-Build something a real town could switch on, and go deep on the part you believe in.
-Original ideas are welcome and score well.
+Needs Node 24 and any Postgres.
 
-The must-haves are in [REQUIREMENTS.md](REQUIREMENTS.md).
-The values we judge against are in [PRINCIPLES.md](PRINCIPLES.md).
-How we score is in [JUDGING.md](JUDGING.md).
+```bash
+npm install
+cp .env.example .env      # set DATABASE_URL (and AUTH_SECRET)
+npm run seed              # creates tables and loads data/seed/ (safe to run twice)
+npm run dev
+```
 
-Everything beyond that is yours to decide.
+</details>
 
-## Getting started
+**Checks**
 
-1. Fork this repo.
-   If you want your work private during the event, use **Use this template** instead. GitHub forks of a public repo stay public.
-   Either way, your repo must be public by the deadline.
-2. Read this file, then `PRINCIPLES.md`, `REQUIREMENTS.md` and `JUDGING.md`.
-3. Open `AGENTS.md` with your team and your AI tools.
-   Have the conversation it asks for before you build.
-4. Skim `docs/` and `data/` for project directions, resources, common questions and starting data.
-5. Build. Experiment anywhere in the repo.
-6. Put what you want judged in `submission/`.
-7. Deploy it to a live URL.
-8. Record a demo video of the live site.
+```bash
+npm test                  # unit tests
+npm run lint              # type-check
+npm run smoke             # end-to-end against a running site (BASE_URL=... to point elsewhere)
+python data/check_data.py # the track's data checker
+```
 
-## How submissions work
+## How it's built
 
-- Your project must be live at a public URL for the whole judging period.
-- You also need a demo video of the live site that meets the event's rules. The video doesn't replace the live URL. We need both.
-- Your repo must be public by the deadline.
-- Your login page must have one-click demo logins for three roles: **demo admin**, **demo resident** and **demo business owner**.
-- Your demo runs on the Fergie seed data, and every dataset is listed in `data/manifest.json`. See [data/README.md](data/README.md).
-- Automated checks, most of them AI-based, pick a shortlist of six, and a judge picks the winners from it. Trying to manipulate the judging, human or automated, disqualifies the team. See [JUDGING.md](JUDGING.md).
-- Judging starts in `submission/`. We look there first.
-- You can create any other folders or files in the repo while you work.
-- Your submission may reference code and files outside `submission/`.
-  Link to them from `submission/SUBMISSION.md` so judges can find them.
-- Fill in `submission/SUBMISSION.md` before the deadline.
+| Layer | Choice |
+| --- | --- |
+| App | Next.js 15 (App Router) and TypeScript, styled with Tailwind CSS 4 |
+| Database | Postgres with Drizzle ORM: Postgres 17 in Docker locally, Neon in production |
+| Auth | Email and password (scrypt-hashed), server-side sessions and role checks |
+| AI access | MCP TypeScript SDK, schema.org JSON-LD, `llms.txt` |
+| Messaging | Vonage Messages API sandbox for WhatsApp |
+| Hosting | One Docker container on Render, built from the [Dockerfile](Dockerfile) on every push |
+| Tests | Vitest unit tests, a smoke test of the live journeys, and GitHub Actions |
 
-The deadline and how to submit are set by the event organizers. Check the event's official information.
+Deployment notes are in [docs/DEPLOY.md](docs/DEPLOY.md). The plan the build followed is in [docs/PRD.md](docs/PRD.md), and the design system in [DESIGN.md](DESIGN.md).
 
-## Using AI
+## Data
 
-We expect you to use AI heavily, and that's fine.
+The app runs entirely on the track's fictional Fergie seed data in [`data/seed/`](data/seed/README.md): 93 businesses, 54 events, 221 board posts, three news outlets and 90 days of site activity. No data was added, and `python data/check_data.py` reports 0 flags. Everything is fictional; no real business or person is included.
 
-Everything in this repo is written for your team and your AI to read together.
-You make the decisions. Your AI helps you build them.
-
-Tell us in `SUBMISSION.md` where AI helped and where you overruled it.
-
-## Repo map
+## Repository map
 
 ```
 .
-├── README.md            The problem and how this track works
-├── AGENTS.md            Starter file for your AI tools (yours to rewrite)
-├── CLAUDE.md            Points Claude-based tools at AGENTS.md
-├── PRINCIPLES.md        The values we judge against
-├── REQUIREMENTS.md      Must-haves and out of scope
-├── JUDGING.md           Rubric and bonus bounties
-├── LICENSE              The Unlicense: no restrictions on use
-├── docs/
-│   ├── project-directions.md   Non-exhaustive starting points
-│   ├── resources.md            Data sources, APIs, tools, licensing notes
-│   └── faq.md                  Common questions
-├── data/
-│   ├── README.md               The data rule, the manifest and the checker
-│   ├── manifest.json           Every dataset, its source, license and script
-│   ├── check_data.py           Checks the manifest against what's in the repo
-│   ├── seed/                   The fictional town of Fergie. Your demo runs on this
-│   └── open/                   Real, openly licensed data that fills gaps in the seed
-└── submission/
-    ├── SUBMISSION.md           Fill this in. Judging starts here.
-    └── LICENSE                 Default license for everything your team adds
+├── src/app/              Pages, API routes, the MCP server route and the WhatsApp webhook
+├── src/lib/              Search, hours, sources and freshness, auth, board, moderation, insights, WhatsApp
+├── src/db/               Database schema; migrations live in drizzle/
+├── scripts/              Seed loader, migrations and the smoke test
+├── tests/                Unit tests
+├── data/                 Track seed data, manifest and checker
+├── docs/                 PRD, deployment notes, track brief, FAQ and resources
+├── design/               Visual design reference
+└── submission/           SUBMISSION.md: start here for judging
 ```
 
-## Help during the event
+## Credits and license
 
-Check [docs/faq.md](docs/faq.md) first.
-For anything else, use the contact channels the event organizers give you.
+Built with AI help (Claude Code with the Impeccable design skill); where it helped and where it was overruled is in [SUBMISSION.md](submission/SUBMISSION.md#how-we-used-ai). Libraries, fonts and services we didn't make are listed in [SUBMISSION.md](submission/SUBMISSION.md#work-we-didnt-make).
 
-## License
-
-Track materials are released under [The Unlicense](LICENSE). There are no restrictions on use.
-
-Your team owns the work you build.
-Everything you add to this repo is licensed by default under [MIT No Attribution](submission/LICENSE).
-That lets the sponsor and anyone else use, change and share it for any purpose.
-The event's own terms and the sponsor terms also apply. See [docs/faq.md](docs/faq.md).
+Track materials are released under [The Unlicense](LICENSE). Everything added for this project is licensed under [MIT No Attribution](submission/LICENSE).
