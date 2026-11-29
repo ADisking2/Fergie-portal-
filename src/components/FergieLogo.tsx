@@ -13,7 +13,7 @@ export function FergieLogo({ townName, size = "md", onDark = false }: { townName
         <DoorOpen className={s.icon} strokeWidth={2.5} />
       </span>
       <span className={`whitespace-nowrap font-bold tracking-[-0.02em] ${s.text} ${onDark ? "text-white" : "text-foreground"}`}>
-        {townName} <span className={onDark ? "text-white/70" : "text-muted-foreground"}>Front Door</span>
+        {townName} <span className={`max-[359px]:hidden ${onDark ? "text-white/70" : "text-muted-foreground"}`}>Front Door</span>
       </span>
     </span>
   );

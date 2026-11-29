@@ -4,7 +4,7 @@ import { describeSource, sourceFor, staleHoursSince } from "@/lib/facts";
 import { DAY_NAMES, hoursOnDay, type DayKey } from "@/lib/hours";
 import { directionsUrl } from "@/lib/links";
 import { ContactButtons } from "./ContactButtons";
-import { cardHover } from "@/lib/ui";
+import { card } from "@/lib/ui";
 import { StatusSign } from "./StatusSign";
 
 /** Where the hours came from. (Old hours are flagged on the door sign itself.) */
@@ -29,7 +29,7 @@ export function BusinessCard({
   const Name = level === 2 ? "h2" : "h3";
   return (
     <article
-      className={`flex flex-col gap-3 ${cardHover} ${featured ? "border-lavender shadow-[0_20px_60px_-12px_rgba(30,20,60,0.16)]" : ""}`}
+      className={`flex flex-col gap-3 ${card} ${featured ? "border-lavender shadow-[0_20px_60px_-12px_rgba(30,20,60,0.16)]" : ""}`}
     >
       <div className="flex flex-col gap-1">
         <Name className={`font-bold leading-tight ${featured ? "text-2xl" : "text-lg"}`}>

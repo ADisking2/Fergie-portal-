@@ -30,6 +30,8 @@ export const chip =
 /** Small status pills. */
 export const pill = {
   base: "inline-flex items-center gap-1 rounded-pill px-2.5 py-0.5 text-sm font-semibold",
+  /** The large size, for the answer card and business page (16px). */
+  lg: "inline-flex items-center gap-1 rounded-pill px-3 py-1 text-base font-semibold",
   open: "bg-success/10 text-success-ink",
   closed: "bg-danger/10 text-danger-ink",
   when: "bg-lavender/25 text-plum",

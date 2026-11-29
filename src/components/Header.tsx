@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { signOut } from "@/app/actions/auth";
 import { getCurrentUser, hasRole } from "@/lib/auth";
 import { btn, pill } from "@/lib/ui";
-import { LogOut } from "lucide-react";
+import { LogOut, UserRound } from "lucide-react";
 import { FergieLogo } from "./FergieLogo";
 import { HeaderSearch, SearchForm } from "./HeaderSearch";
 import { NavLink } from "./NavLink";
@@ -76,10 +76,14 @@ function AccountLinks({ user }: { user: Awaited<ReturnType<typeof getCurrentUser
   const role = hasRole(user, "admin") ? "Admin" : user.roles.includes("business_owner") ? "Owner" : null;
   return (
     <>
-      <Link href="/account" className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-button px-2 text-muted-foreground hover:text-foreground">
-        <span className="sm:hidden">Account</span>
+      <Link
+        href="/account"
+        aria-label="Your account"
+        className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-button text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground sm:px-2"
+      >
+        <UserRound aria-hidden="true" className="size-[18px] sm:hidden" />
         <span className="hidden max-w-40 truncate sm:block">{user.displayName}</span>
-        {role && <span className={`${pill.base} ${pill.when} px-1.5 text-xs`}>{role}</span>}
+        {role && <span className={`${pill.base} ${pill.when} hidden px-1.5 text-xs sm:inline-flex`}>{role}</span>}
       </Link>
       <form action={signOut}>
         <button

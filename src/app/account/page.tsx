@@ -3,6 +3,7 @@ import { and, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { YourPosts } from "@/components/YourPosts";
 import { requireUser } from "@/lib/auth";
+import { card } from "@/lib/ui";
 import { unpublishedPostsBy } from "@/lib/board";
 
 export const metadata: Metadata = { title: "Your account" };
@@ -28,7 +29,7 @@ export default async function Account() {
   return (
     <div className="flex max-w-prose flex-col gap-4">
       <h1 className="text-[1.75rem] font-bold leading-[1.12] sm:text-4xl">{user.displayName}</h1>
-      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
+      <dl className={`grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 ${card}`}>
         <dt className="font-medium">Email</dt>
         <dd>{user.email ?? "None"}</dd>
         <dt className="font-medium">Roles</dt>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { formatDate } from "@/lib/facts";
+import { pill } from "@/lib/ui";
 
 type Post = { id: string; title: string; status: string; created: string; holdReason: string | null; rejectionReason: string | null };
 
@@ -9,11 +10,12 @@ export function YourPosts({ posts }: { posts: Post[] }) {
   return (
     <ul className="flex flex-col gap-2">
       {posts.map((p) => (
-        <li key={p.id} className="rounded-card border border-border bg-white p-4">
-          <Link href={`/board/${p.id}`} className="font-semibold text-plum underline underline-offset-4">
+        <li key={p.id} className="flex flex-col gap-1.5 rounded-card border border-border bg-white p-4">
+          <Link href={`/board/${p.id}`} className="self-start font-bold text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground">
             {p.title}
           </Link>
           <p className="text-sm text-muted-foreground">
+            <span className={`${pill.base} ${p.status === "pending" ? pill.when : pill.closed} mr-1.5`}>{p.status === "pending" ? "Waiting for review" : "Not published"}</span>
             Posted {formatDate(p.created)}.{" "}
             {p.status === "pending"
               ? `Waiting for an admin to check it${p.holdReason && WHY[p.holdReason] ? `, because ${WHY[p.holdReason]}` : ""}. Only you can see it until then.`

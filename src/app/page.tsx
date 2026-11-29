@@ -42,9 +42,11 @@ export default async function Home() {
 
       <section className="relative isolate grid gap-8 pt-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-start lg:gap-14 lg:pt-8">
         {/* Soft lavender glow behind the headline. */}
-        <div aria-hidden="true" className="pointer-events-none absolute -inset-x-24 -top-24 -z-10 h-[32rem]">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 -top-24 -z-10 h-[34rem] overflow-hidden [mask-image:radial-gradient(ellipse_at_60%_35%,black_35%,transparent_72%)]"
+        >
           <div className="absolute -top-10 right-[5%] size-[26rem] rounded-full bg-lavender/25 blur-[100px]" />
-          <div className="absolute left-0 top-0 size-[20rem] rounded-full bg-[oklch(0.65_0.2_350)]/10 blur-[90px]" />
         </div>
 
         <div className="flex min-w-0 flex-col gap-6">

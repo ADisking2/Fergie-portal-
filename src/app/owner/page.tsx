@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { confirmHoursAction } from "@/app/actions/listing";
 import { ActionForm } from "@/components/ActionForm";
+import { btn, card, linkCls } from "@/lib/ui";
 import { YourPosts } from "@/components/YourPosts";
 import { requireUser } from "@/lib/auth";
 import { unpublishedPostsBy } from "@/lib/board";
@@ -30,7 +31,7 @@ export default async function OwnerPage() {
       {owned.length === 0 && (
         <p className="rounded-card border border-border bg-white p-4">
           You&apos;re not the verified owner of a business yet. Find your business in the{" "}
-          <Link href="/directory" className="text-plum underline underline-offset-4">directory</Link> and choose &ldquo;Claim it&rdquo;.
+          <Link href="/directory" className={linkCls}>directory</Link> and choose &ldquo;Claim it&rdquo;.
         </p>
       )}
 
@@ -43,25 +44,25 @@ export default async function OwnerPage() {
           { label: "Bookings", n: b.booking },
         ]);
         return (
-          <section key={b.id} className="flex flex-col gap-4 rounded-card border border-border bg-white p-4 sm:p-5">
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <section key={b.id} className={`flex flex-col gap-5 ${card}`}>
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-2xl font-bold">{b.name}</h2>
-              <div className="flex gap-3 text-sm">
-                <Link href={`/business/${b.id}`} className="inline-flex min-h-11 items-center font-medium text-plum underline underline-offset-4">See listing</Link>
-                <Link href={`/business/${b.id}/edit`} className="inline-flex min-h-11 items-center font-medium text-plum underline underline-offset-4">Edit</Link>
+              <div className="flex gap-2 text-sm">
+                <Link href={`/business/${b.id}`} className={`${btn.secondary} px-4`}>See listing</Link>
+                <Link href={`/business/${b.id}/edit`} className={`${btn.dark} px-4`}>Edit</Link>
               </div>
             </div>
 
             <div>
-              <p className="text-4xl font-semibold tabular-nums text-foreground">{total}</p>
-              <p className="font-medium">customers sent in the last 30 days</p>
+              <p className="text-5xl font-bold tabular-nums tracking-[-0.03em] text-foreground">{total}</p>
+              <p className="font-bold">customers sent in the last 30 days</p>
               <p className="text-sm text-muted-foreground">People who tapped Call, Directions, Website or Book on your listing.</p>
             </div>
             <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               {tiles.map((t) => (
-                <div key={t.label} className="rounded-button bg-muted p-3">
+                <div key={t.label} className="rounded-[12px] border border-border bg-white p-3">
                   <dt className="text-sm text-muted-foreground">{t.label}</dt>
-                  <dd className="text-xl font-semibold tabular-nums">{t.value}</dd>
+                  <dd className="text-xl font-bold tabular-nums">{t.value}</dd>
                 </div>
               ))}
             </dl>
@@ -69,7 +70,7 @@ export default async function OwnerPage() {
               Your listing was viewed {isSmall(b.views) ? "fewer than 5" : fmt(b.views)} {b.views === 1 ? "time" : "times"} in the same 30 days.
             </p>
 
-            <div className="flex flex-col gap-2 border-t border-border pt-4">
+            <div className="flex flex-col gap-2 rounded-[12px] bg-muted p-4">
               <h3 className="font-bold">Are your hours still right?</h3>
               <p className="text-sm text-muted-foreground">
                 {hoursSrc ? `Last confirmed: ${describeSource(hoursSrc)}.` : "Your hours have never been confirmed."}
@@ -81,7 +82,7 @@ export default async function OwnerPage() {
                 </ActionForm>
                 <Link
                   href={`/business/${b.id}/edit`}
-                  className="inline-flex min-h-12 items-center rounded-button px-2 font-semibold text-plum underline underline-offset-4"
+                  className={`${btn.secondary} min-h-12`}
                 >
                   No, update my hours
                 </Link>
@@ -98,7 +99,7 @@ export default async function OwnerPage() {
             <ul className="list-disc pl-5">
               {pendingClaims.map((c) => (
                 <li key={c.id}>
-                  Your claim on <Link href={`/business/${c.businessId}`} className="text-plum underline underline-offset-4">{c.name}</Link>. Until it&apos;s verified, your edits to it are sent for review.
+                  Your claim on <Link href={`/business/${c.businessId}`} className={linkCls}>{c.name}</Link>. Until it&apos;s verified, your edits to it are sent for review.
                 </li>
               ))}
             </ul>

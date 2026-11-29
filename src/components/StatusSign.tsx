@@ -23,14 +23,14 @@ export function StatusSign({
   const state = status.kind === "open" ? pill.open : status.kind === "unknown" ? pill.unknown : pill.closed;
   const stale = staleSince !== null && status.kind !== "unknown" && status.kind !== "closed_permanently";
   const detail = statusDetail(status);
-  const big = size === "lg" ? "px-3 py-1 text-base" : "";
+  const base = size === "lg" ? pill.lg : pill.base;
 
   return (
     <p className="flex flex-wrap items-center gap-1.5">
-      <span className={`${pill.base} ${state} ${big}`}>{statusHeadline(status)}</span>
-      {detail && <span className={`${pill.base} ${status.kind === "unknown" ? pill.unknown : pill.when} ${big}`}>{detail}</span>}
+      <span className={`${base} ${state}`}>{statusHeadline(status)}</span>
+      {detail && <span className={`${base} ${status.kind === "unknown" ? pill.unknown : pill.when}`}>{detail}</span>}
       {stale && (
-        <span className={`${pill.base} ${pill.stale} ${big}`}>
+        <span className={`${base} ${pill.stale}`}>
           {staleSince ? `May be out of date: checked ${monthYear(staleSince)}` : "May be out of date: never checked"}
         </span>
       )}

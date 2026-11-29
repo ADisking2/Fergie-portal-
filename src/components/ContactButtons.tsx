@@ -29,20 +29,21 @@ export function ContactButtons({ businessId, phone, website, bookingUrl, directi
   const big = size === "lg";
   // Phones: Call and Directions span the full width (one per row on business pages,
   // side by side on list cards). Wider screens: a row of buttons.
-  const layout = big ? "grid grid-cols-1 gap-2 sm:flex sm:flex-wrap" : "grid grid-cols-2 gap-2 sm:flex sm:flex-wrap";
+  // A lone last button on a two-column phone row spans the whole row.
+  const layout = big ? "grid grid-cols-1 gap-2 sm:flex sm:flex-wrap" : "grid grid-cols-2 gap-2 sm:flex sm:flex-wrap [&>:last-child:nth-child(odd)]:col-span-2";
   const sizing = big ? "min-h-12 text-lg" : "";
   const icon = big ? "size-5" : "size-4";
 
   return (
     <div className={layout}>
       {phone && !closedForGood && (
-        <a href={`tel:${phone}`} className={`${btn.primary} ${sizing}`} onClick={() => count(businessId, "call")}>
+        <a href={`tel:${phone}`} className={`${big ? btn.primary : btn.secondary} ${sizing}`} onClick={() => count(businessId, "call")}>
           <Phone aria-hidden="true" className={icon} />
           Call
         </a>
       )}
       {!closedForGood && (
-        <a href={directions} rel="noopener" className={`${phone ? btn.secondary : btn.primary} ${sizing}`} onClick={() => count(businessId, "directions")}>
+        <a href={directions} rel="noopener" className={`${phone || !big ? btn.secondary : btn.primary} ${sizing}`} onClick={() => count(businessId, "directions")}>
           <Navigation aria-hidden="true" className={icon} />
           Directions
         </a>
