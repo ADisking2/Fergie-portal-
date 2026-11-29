@@ -23,9 +23,9 @@ export default async function EditPage({ params }: Props) {
 
   return (
     <div className="flex max-w-2xl flex-col gap-5">
-      <Link href={`/business/${id}`} className="inline-flex min-h-11 items-center self-start text-sm text-ink-soft underline underline-offset-4">Back to {b.name}</Link>
-      <h1 className="font-serif text-3xl font-semibold">{access.canEditLive ? `Edit ${b.name}` : `Suggest an edit to ${b.name}`}</h1>
-      <p className={`rounded-xl p-4 ${access.canEditLive ? "border-2 border-moss bg-moss/10" : "border-2 border-stone-300 bg-white"}`}>
+      <Link href={`/business/${id}`} className="inline-flex min-h-11 items-center self-start text-sm text-muted-foreground underline underline-offset-4">Back to {b.name}</Link>
+      <h1 className=" text-3xl font-bold">{access.canEditLive ? `Edit ${b.name}` : `Suggest an edit to ${b.name}`}</h1>
+      <p className={`rounded-card p-4 ${access.canEditLive ? "border-2 border-success/40 bg-success/10" : "border-2 border-border bg-white"}`}>
         {access.isOwner
           ? "You're the verified owner, so your changes go live as soon as you save. The listing will say they came from you, today."
           : access.isAdmin
@@ -75,7 +75,7 @@ export default async function EditPage({ params }: Props) {
           </label>
         </div>
 
-        <fieldset className="flex flex-col gap-3 rounded-xl border border-stone-300 bg-white p-4">
+        <fieldset className="flex flex-col gap-3 rounded-card border border-border bg-white p-4">
           <legend className="px-1 font-semibold">Hours</legend>
           <label className="flex min-h-11 items-center gap-3">
             <input type="checkbox" name="change_hours" className="size-5 accent-river" />
@@ -84,7 +84,7 @@ export default async function EditPage({ params }: Props) {
           <p className={hintCls}>
             {hours ? "Leave this unticked to keep the hours as they are." : "These hours are unknown right now. Only add them if you're sure."}
           </p>
-          <div className="flex flex-col divide-y divide-stone-200">
+          <div className="flex flex-col divide-y divide-border">
             {WEEK_ORDER.map((d) => {
               const r = hours?.[d];
               const mode = r === undefined ? "" : r.length ? "open" : "closed";

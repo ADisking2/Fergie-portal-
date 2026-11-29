@@ -5,10 +5,10 @@ import { ActionForm } from "./ActionForm";
 export function ReportForm({ postId, targetKind, targetId }: { postId: string; targetKind: "post" | "reply"; targetId: string }) {
   return (
     <details className="group">
-      <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm text-ink-soft underline underline-offset-4 hover:text-ink">
+      <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground">
         Report
       </summary>
-      <div className="mt-2 rounded-xl border border-stone-200 bg-stone-50 p-3">
+      <div className="mt-2 rounded-card border border-border bg-background p-3">
         <ActionForm action={reportAction} submitLabel="Send report" tone="quiet">
           <input type="hidden" name="postId" value={postId} />
           <input type="hidden" name="targetKind" value={targetKind} />

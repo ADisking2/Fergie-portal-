@@ -16,7 +16,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 }
 
 const chip =
-  "inline-flex min-h-11 items-center gap-2 rounded-full border border-stone-300 bg-white px-4 hover:border-river aria-[current=page]:border-river aria-[current=page]:bg-river aria-[current=page]:text-white";
+  "inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-white px-4 hover:border-lavender aria-[current=page]:border-primary aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground";
 
 /** The one-line answer for the top match: "is it open?", "open Saturday?", or a single hit. */
 function answerFor(b: BusinessListItem, query: ParsedQuery, only: boolean): string | null {
@@ -67,7 +67,7 @@ export default async function Directory({ searchParams }: Props) {
   else heading = sentence ?? `${shown.length} ${shown.length === 1 ? "place" : "places"} for “${asked}”${where}`;
 
   const ranking = (
-    <Link href="/what-we-collect#ranking" className="underline underline-offset-4 hover:text-ink">
+    <Link href="/what-we-collect#ranking" className="underline underline-offset-4 hover:text-foreground">
       How results are ordered
     </Link>
   );
@@ -97,8 +97,8 @@ export default async function Directory({ searchParams }: Props) {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-1">
-        <h1 className="font-serif text-2xl font-semibold leading-tight text-balance sm:text-3xl">{heading}</h1>
-        <p className="text-sm text-ink-soft sm:text-base">
+        <h1 className=" text-2xl font-bold leading-tight text-balance sm:text-3xl">{heading}</h1>
+        <p className="text-sm text-muted-foreground sm:text-base">
           {searching && shown.length > 0 && (
             <>
               {onlyClosed
@@ -125,7 +125,7 @@ export default async function Directory({ searchParams }: Props) {
           <details className="group">
             <summary className={`${chip} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
               Category: {cat?.name ?? "All"}
-              <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4 text-ink-soft transition-transform group-open:rotate-180">
+              <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4 text-muted-foreground transition-transform group-open:rotate-180">
                 <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </summary>
@@ -147,7 +147,7 @@ export default async function Directory({ searchParams }: Props) {
 
       {shown.length === 0 ? (
         <>
-          <section aria-label="Nothing found" className="flex flex-col gap-4 rounded-xl border-2 border-stone-300 bg-white p-5">
+          <section aria-label="Nothing found" className="flex flex-col gap-4 rounded-card border-2 border-border bg-white p-5">
             {searching ? (
               <>
                 <p className="text-lg">If it should be in {townName}&apos;s directory, let the town know.</p>
@@ -159,7 +159,7 @@ export default async function Directory({ searchParams }: Props) {
               </p>
             )}
             {openNow && (
-              <Link href={href({ q, category: cat?.id })} className="inline-flex min-h-11 items-center self-start font-medium text-river underline underline-offset-4">
+              <Link href={href({ q, category: cat?.id })} className="inline-flex min-h-11 items-center self-start font-medium text-plum underline underline-offset-4">
                 Show everything, open or not
               </Link>
             )}
@@ -179,7 +179,7 @@ export default async function Directory({ searchParams }: Props) {
         <>
           {answer && <BusinessCard b={answer} day={query.day} featured level={2} />}
           {onlyClosed && (
-            <Link href={href({ q, category: cat?.id })} className="inline-flex min-h-11 items-center self-start font-medium text-river underline underline-offset-4">
+            <Link href={href({ q, category: cat?.id })} className="inline-flex min-h-11 items-center self-start font-medium text-plum underline underline-offset-4">
               Show everything, open or not
             </Link>
           )}

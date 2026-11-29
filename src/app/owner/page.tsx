@@ -21,16 +21,16 @@ export default async function OwnerPage() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h1 className="font-serif text-3xl font-semibold">Your businesses</h1>
-        <p className="max-w-prose text-ink-soft">
+        <h1 className=" text-3xl font-bold">Your businesses</h1>
+        <p className="max-w-prose text-muted-foreground">
           How many customers Fergie sent you in the last 30 days. Totals only: we never show who, and any group under 5 is hidden.
         </p>
       </div>
 
       {owned.length === 0 && (
-        <p className="rounded-xl border-2 border-stone-300 bg-white p-4">
+        <p className="rounded-card border-2 border-border bg-white p-4">
           You&apos;re not the verified owner of a business yet. Find your business in the{" "}
-          <Link href="/directory" className="text-river underline underline-offset-4">directory</Link> and choose &ldquo;Claim it&rdquo;.
+          <Link href="/directory" className="text-plum underline underline-offset-4">directory</Link> and choose &ldquo;Claim it&rdquo;.
         </p>
       )}
 
@@ -43,35 +43,35 @@ export default async function OwnerPage() {
           { label: "Bookings", n: b.booking },
         ]);
         return (
-          <section key={b.id} className="flex flex-col gap-4 rounded-xl border border-stone-200 bg-white p-4 sm:p-5">
+          <section key={b.id} className="flex flex-col gap-4 rounded-card border border-border bg-white p-4 sm:p-5">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="font-serif text-2xl font-semibold">{b.name}</h2>
+              <h2 className=" text-2xl font-bold">{b.name}</h2>
               <div className="flex gap-3 text-sm">
-                <Link href={`/business/${b.id}`} className="inline-flex min-h-11 items-center font-medium text-river underline underline-offset-4">See listing</Link>
-                <Link href={`/business/${b.id}/edit`} className="inline-flex min-h-11 items-center font-medium text-river underline underline-offset-4">Edit</Link>
+                <Link href={`/business/${b.id}`} className="inline-flex min-h-11 items-center font-medium text-plum underline underline-offset-4">See listing</Link>
+                <Link href={`/business/${b.id}/edit`} className="inline-flex min-h-11 items-center font-medium text-plum underline underline-offset-4">Edit</Link>
               </div>
             </div>
 
             <div>
-              <p className="text-4xl font-semibold tabular-nums text-river-dark">{total}</p>
+              <p className="text-4xl font-semibold tabular-nums text-foreground">{total}</p>
               <p className="font-medium">customers sent in the last 30 days</p>
-              <p className="text-sm text-ink-soft">People who tapped Call, Directions, Website or Book on your listing.</p>
+              <p className="text-sm text-muted-foreground">People who tapped Call, Directions, Website or Book on your listing.</p>
             </div>
             <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               {tiles.map((t) => (
-                <div key={t.label} className="rounded-lg bg-stone-100 p-3">
-                  <dt className="text-sm text-ink-soft">{t.label}</dt>
+                <div key={t.label} className="rounded-button bg-muted p-3">
+                  <dt className="text-sm text-muted-foreground">{t.label}</dt>
                   <dd className="text-xl font-semibold tabular-nums">{t.value}</dd>
                 </div>
               ))}
             </dl>
-            <p className="text-sm text-ink-soft">
+            <p className="text-sm text-muted-foreground">
               Your listing was viewed {isSmall(b.views) ? "fewer than 5" : fmt(b.views)} {b.views === 1 ? "time" : "times"} in the same 30 days.
             </p>
 
-            <div className="flex flex-col gap-2 border-t border-stone-200 pt-4">
+            <div className="flex flex-col gap-2 border-t border-border pt-4">
               <h3 className="font-semibold">Are your hours still right?</h3>
-              <p className="text-sm text-ink-soft">
+              <p className="text-sm text-muted-foreground">
                 {hoursSrc ? `Last confirmed: ${describeSource(hoursSrc)}.` : "Your hours have never been confirmed."}
                 {isStale(hoursSrc?.as_of) && " Visitors see a note on your door sign saying they may be out of date."}
               </p>
@@ -81,7 +81,7 @@ export default async function OwnerPage() {
                 </ActionForm>
                 <Link
                   href={`/business/${b.id}/edit`}
-                  className="inline-flex min-h-12 items-center rounded-lg px-2 font-semibold text-river underline underline-offset-4"
+                  className="inline-flex min-h-12 items-center rounded-button px-2 font-semibold text-plum underline underline-offset-4"
                 >
                   No, update my hours
                 </Link>
@@ -93,12 +93,12 @@ export default async function OwnerPage() {
 
       {(pendingClaims.length > 0 || waiting.length > 0) && (
         <section className="flex flex-col gap-3">
-          <h2 className="font-serif text-2xl font-semibold">Waiting for an admin</h2>
+          <h2 className=" text-2xl font-bold">Waiting for an admin</h2>
           {pendingClaims.length > 0 && (
             <ul className="list-disc pl-5">
               {pendingClaims.map((c) => (
                 <li key={c.id}>
-                  Your claim on <Link href={`/business/${c.businessId}`} className="text-river underline underline-offset-4">{c.name}</Link>. Until it&apos;s verified, your edits to it are sent for review.
+                  Your claim on <Link href={`/business/${c.businessId}`} className="text-plum underline underline-offset-4">{c.name}</Link>. Until it&apos;s verified, your edits to it are sent for review.
                 </li>
               ))}
             </ul>

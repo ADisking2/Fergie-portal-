@@ -9,11 +9,11 @@ export function YourPosts({ posts }: { posts: Post[] }) {
   return (
     <ul className="flex flex-col gap-2">
       {posts.map((p) => (
-        <li key={p.id} className="rounded-xl border border-stone-200 bg-white p-4">
-          <Link href={`/board/${p.id}`} className="font-semibold text-river underline underline-offset-4">
+        <li key={p.id} className="rounded-card border border-border bg-white p-4">
+          <Link href={`/board/${p.id}`} className="font-semibold text-plum underline underline-offset-4">
             {p.title}
           </Link>
-          <p className="text-sm text-ink-soft">
+          <p className="text-sm text-muted-foreground">
             Posted {formatDate(p.created)}.{" "}
             {p.status === "pending"
               ? `Waiting for an admin to check it${p.holdReason && WHY[p.holdReason] ? `, because ${WHY[p.holdReason]}` : ""}. Only you can see it until then.`

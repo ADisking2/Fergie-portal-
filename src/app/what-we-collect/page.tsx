@@ -5,7 +5,7 @@ export const metadata: Metadata = { title: "What we collect" };
 export default function WhatWeCollect() {
   return (
     <article className="flex max-w-prose flex-col gap-4">
-      <h1 className="font-serif text-3xl font-semibold">What we collect</h1>
+      <h1 className=" text-3xl font-bold">What we collect</h1>
       <p>We learn about the town, not about you.</p>
 
       <h2 className="pt-2 text-xl font-semibold">When you search or tap a button</h2>

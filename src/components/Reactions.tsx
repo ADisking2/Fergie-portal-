@@ -28,9 +28,9 @@ export function Reactions({ postId, targetKind, targetId, allowed, counts, mine,
         );
         if (!canReact) {
           return signedIn ? (
-            <span key={k} className={`${chip} border-stone-200 text-ink-soft`}>{label}</span>
+            <span key={k} className={`${chip} border-border text-muted-foreground`}>{label}</span>
           ) : (
-            <Link key={k} href={`/login?next=/board/${postId}`} prefetch={false} className={`${chip} border-stone-300 text-ink hover:border-river`} aria-label={`${REACTIONS[k]}${n ? `, ${n}` : ""}. Sign in to react`}>
+            <Link key={k} href={`/login?next=/board/${postId}`} prefetch={false} className={`${chip} border-border text-foreground hover:border-lavender`} aria-label={`${REACTIONS[k]}${n ? `, ${n}` : ""}. Sign in to react`}>
               {label}
             </Link>
           );
@@ -43,7 +43,7 @@ export function Reactions({ postId, targetKind, targetId, allowed, counts, mine,
             <input type="hidden" name="kind" value={k} />
             <button
               aria-pressed={on}
-              className={`${chip} ${on ? "border-river bg-river text-white" : "border-stone-300 text-ink hover:border-river"}`}
+              className={`${chip} ${on ? "border-lavender bg-lavender text-white" : "border-border text-foreground hover:border-lavender"}`}
             >
               {label}
             </button>

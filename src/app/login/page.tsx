@@ -22,8 +22,8 @@ export default async function Login({ searchParams }: Props) {
   return (
     <div className="mx-auto flex max-w-md flex-col gap-8">
       <section className="flex flex-col gap-3">
-        <h1 className="font-serif text-3xl font-semibold">Sign in</h1>
-        <p className="text-ink-soft">You don&apos;t need an account to search or read. You need one to post, claim a business or flag a mistake.</p>
+        <h1 className=" text-3xl font-bold">Sign in</h1>
+        <p className="text-muted-foreground">You don&apos;t need an account to search or read. You need one to post, claim a business or flag a mistake.</p>
       </section>
 
       <section aria-labelledby="demo" className="flex flex-col gap-3">
@@ -36,10 +36,10 @@ export default async function Login({ searchParams }: Props) {
                 <input type="hidden" name="next" value={next} />
                 <button
                   type="submit"
-                  className="flex min-h-14 w-full flex-col items-start rounded-xl border-2 border-river bg-white px-4 py-2 text-left hover:bg-river/5"
+                  className="flex min-h-14 w-full flex-col items-start rounded-card border border-border bg-white bg-white px-4 py-2 text-left hover:bg-muted"
                 >
-                  <span className="font-semibold text-river-dark">{d.label}</span>
-                  <span className="text-sm text-ink-soft">{d.note}</span>
+                  <span className="font-semibold text-foreground">{d.label}</span>
+                  <span className="text-sm text-muted-foreground">{d.note}</span>
                 </button>
               </form>
             </li>
@@ -47,7 +47,7 @@ export default async function Login({ searchParams }: Props) {
         </ul>
       </section>
 
-      <section aria-labelledby="email" className="flex flex-col gap-3 border-t border-stone-200 pt-6">
+      <section aria-labelledby="email" className="flex flex-col gap-3 border-t border-border pt-6">
         <h2 id="email" className="text-lg font-semibold">Sign in with email</h2>
         <SignInForm next={next} />
       </section>

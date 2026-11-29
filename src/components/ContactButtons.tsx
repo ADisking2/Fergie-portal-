@@ -1,5 +1,8 @@
 "use client";
 
+import { CalendarCheck, Globe, Navigation, Phone } from "lucide-react";
+import { btn } from "@/lib/ui";
+
 // Call / Directions / Website / Book. Each tap is counted anonymously
 // (business + action only) so owners can see how many customers Fergie sent.
 type Props = {
@@ -24,28 +27,35 @@ function count(businessId: string, action: string) {
 
 export function ContactButtons({ businessId, phone, website, bookingUrl, directions, closedForGood, size = "md" }: Props) {
   const big = size === "lg";
-  const primary = `inline-flex items-center justify-center rounded-lg bg-river px-5 font-semibold text-white hover:bg-river-dark ${big ? "min-h-12 flex-1 text-lg sm:flex-none" : "min-h-11"}`;
-  const secondary = `inline-flex items-center justify-center rounded-lg border-2 border-river px-5 font-semibold text-river hover:bg-river/5 ${big ? "min-h-12 flex-1 text-lg sm:flex-none" : "min-h-11"}`;
+  // Phones: Call and Directions span the full width (one per row on business pages,
+  // side by side on list cards). Wider screens: a row of buttons.
+  const layout = big ? "grid grid-cols-1 gap-2 sm:flex sm:flex-wrap" : "grid grid-cols-2 gap-2 sm:flex sm:flex-wrap";
+  const sizing = big ? "min-h-12 text-lg" : "";
+  const icon = big ? "size-5" : "size-4";
 
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className={layout}>
       {phone && !closedForGood && (
-        <a href={`tel:${phone}`} className={primary} onClick={() => count(businessId, "call")}>
+        <a href={`tel:${phone}`} className={`${btn.primary} ${sizing}`} onClick={() => count(businessId, "call")}>
+          <Phone aria-hidden="true" className={icon} />
           Call
         </a>
       )}
       {!closedForGood && (
-        <a href={directions} rel="noopener" className={phone ? secondary : primary} onClick={() => count(businessId, "directions")}>
+        <a href={directions} rel="noopener" className={`${phone ? btn.secondary : btn.primary} ${sizing}`} onClick={() => count(businessId, "directions")}>
+          <Navigation aria-hidden="true" className={icon} />
           Directions
         </a>
       )}
       {bookingUrl && !closedForGood && (
-        <a href={bookingUrl} rel="noopener" className={secondary} onClick={() => count(businessId, "booking")}>
+        <a href={bookingUrl} rel="noopener" className={`${btn.secondary} ${sizing}`} onClick={() => count(businessId, "booking")}>
+          <CalendarCheck aria-hidden="true" className={icon} />
           Book
         </a>
       )}
       {website && (
-        <a href={website} rel="noopener" className={secondary} onClick={() => count(businessId, "website")}>
+        <a href={website} rel="noopener" className={`${btn.secondary} ${sizing}`} onClick={() => count(businessId, "website")}>
+          <Globe aria-hidden="true" className={icon} />
           Website
         </a>
       )}

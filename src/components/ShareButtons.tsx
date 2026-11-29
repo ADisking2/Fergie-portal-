@@ -37,7 +37,7 @@ export function ShareButtons({ url, title, text }: { url: string; title: string;
     }
   }
 
-  const btn = "inline-flex min-h-11 items-center rounded-lg border-2 border-river px-4 font-semibold text-river hover:bg-river/5";
+  const btn = "inline-flex min-h-11 items-center rounded-button border border-border bg-white px-4 font-semibold text-plum hover:bg-muted";
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap gap-2">
@@ -52,7 +52,7 @@ export function ShareButtons({ url, title, text }: { url: string; title: string;
         <ul className="flex flex-wrap gap-2" aria-label="Share to">
           {links.map((l) => (
             <li key={l.label}>
-              <a href={l.href} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center rounded-lg bg-stone-100 px-4 hover:bg-stone-200">
+              <a href={l.href} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center rounded-button bg-muted px-4 hover:bg-secondary">
                 {l.label}
               </a>
             </li>

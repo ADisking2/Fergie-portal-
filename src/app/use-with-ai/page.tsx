@@ -10,9 +10,9 @@ export const metadata: Metadata = {
   description: "Connect Claude or another AI assistant to the town's own business and events data, and ask in plain words.",
 };
 
-const h2 = "font-serif text-2xl font-semibold";
-const step = "flex flex-col gap-2 rounded-xl border border-stone-200 bg-white p-4";
-const code = "block overflow-x-auto rounded-lg bg-ink px-3 py-2 font-mono text-sm text-stone-50";
+const h2 = "text-2xl font-bold";
+const step = "flex flex-col gap-2 rounded-card border border-border bg-white p-4";
+const code = "block overflow-x-auto rounded-button bg-foreground px-3 py-2 font-mono text-sm text-background";
 
 export default async function UseWithAi() {
   const [town, base] = await Promise.all([getTown(), baseUrl()]);
@@ -34,19 +34,19 @@ export default async function UseWithAi() {
   return (
     <article className="flex max-w-2xl flex-col gap-7">
       <header className="flex flex-col gap-3">
-        <h1 className="font-serif text-3xl font-semibold leading-tight sm:text-4xl">Ask your AI about {name}, and get the town&apos;s own answers</h1>
+        <h1 className=" text-3xl font-bold leading-tight sm:text-4xl">Ask your AI about {name}, and get the town&apos;s own answers</h1>
         <p className="text-lg">
           AI assistants often don&apos;t know small towns. They guess, or send you to the bigger town nearby. Connect yours to{" "}
           {name}&apos;s own records and it can answer from facts the town keeps up to date: who does what, whether they&apos;re open now,
           and what&apos;s on this week.
         </p>
-        <p className="text-ink-soft">It takes about two minutes. Nothing to install, no account with us, and it&apos;s free.</p>
+        <p className="text-muted-foreground">It takes about two minutes. Nothing to install, no account with us, and it&apos;s free.</p>
       </header>
 
       <section className="flex flex-col gap-3">
         <h2 className={h2}>The address you&apos;ll need</h2>
         <CopyField value={mcp} label={`${name}'s MCP server address`} />
-        <p className="text-sm text-ink-soft">
+        <p className="text-sm text-muted-foreground">
           MCP (Model Context Protocol) is the standard way AI assistants connect to outside information. This address works with
           Claude and any other assistant that supports remote MCP servers.
         </p>
@@ -68,7 +68,7 @@ export default async function UseWithAi() {
             <p>In a new chat, open the tools menu and make sure <strong>{name}</strong> is switched on. Then ask a question like the ones below.</p>
           </li>
         </ol>
-        <p className="text-sm text-ink-soft">
+        <p className="text-sm text-muted-foreground">
           Custom connectors depend on your Claude plan. If you don&apos;t see the option, check Claude&apos;s help pages for your plan.
         </p>
         <details className={step}>
@@ -106,7 +106,7 @@ export default async function UseWithAi() {
         <section className="flex flex-col gap-3">
           <h2 className={h2}>What your assistant actually gets</h2>
           <p>Here&apos;s the live answer it receives for &ldquo;is the pharmacy open?&rdquo;. Every answer says where its facts came from and how fresh they are, so your assistant can tell you when to call ahead.</p>
-          <pre className="overflow-x-auto rounded-xl bg-ink p-4 font-mono text-sm leading-relaxed text-stone-50">{JSON.stringify(preview, null, 2)}</pre>
+          <pre className="overflow-x-auto rounded-card bg-foreground p-4 font-mono text-sm leading-relaxed text-background">{JSON.stringify(preview, null, 2)}</pre>
         </section>
       )}
 
@@ -118,18 +118,18 @@ export default async function UseWithAi() {
           <li>Results are in the same fair order as this website. No business pays to come first.</li>
           <li>
             We count what&apos;s asked (the words, never who asked), the same as searches on this site. See{" "}
-            <Link href="/what-we-collect" className="text-river underline underline-offset-4">what we collect</Link>.
+            <Link href="/what-we-collect" className="text-plum underline underline-offset-4">what we collect</Link>.
           </li>
           <li>It can&apos;t book, buy or post anything for you. For that, follow the link it gives you.</li>
         </ul>
       </section>
 
-      <section className="flex flex-col gap-2 border-t border-stone-200 pt-5">
+      <section className="flex flex-col gap-2 border-t border-border pt-5">
         <h2 className="text-lg font-semibold">For developers</h2>
         <p>
           The same facts are available as JSON at <code className="font-mono">/api/businesses</code>, <code className="font-mono">/api/events</code> and{" "}
           <code className="font-mono">/api/categories</code>, with a site summary at{" "}
-          <a href="/llms.txt" className="text-river underline underline-offset-4">/llms.txt</a>. Business and event pages carry schema.org JSON-LD.
+          <a href="/llms.txt" className="text-plum underline underline-offset-4">/llms.txt</a>. Business and event pages carry schema.org JSON-LD.
         </p>
       </section>
     </article>

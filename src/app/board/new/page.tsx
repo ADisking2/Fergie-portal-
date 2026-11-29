@@ -16,12 +16,12 @@ export default async function NewPost() {
 
   return (
     <div className="flex max-w-xl flex-col gap-5">
-      <Link href="/board" className="inline-flex min-h-11 items-center self-start text-sm text-ink-soft underline underline-offset-4">Back to the board</Link>
-      <h1 className="font-serif text-3xl font-semibold">Post to the board</h1>
+      <Link href="/board" className="inline-flex min-h-11 items-center self-start text-sm text-muted-foreground underline underline-offset-4">Back to the board</Link>
+      <h1 className=" text-3xl font-bold">Post to the board</h1>
 
-      <section aria-labelledby="rules" className="rounded-xl border-2 border-stone-300 bg-white p-4">
+      <section aria-labelledby="rules" className="rounded-card border-2 border-border bg-white p-4">
         <h2 id="rules" className="font-semibold">Before you post</h2>
-        <ul className="mt-1 list-disc pl-5 text-ink-soft">
+        <ul className="mt-1 list-disc pl-5 text-muted-foreground">
           <li>A person checks every post before it appears, usually within a day.</li>
           <li>Don&apos;t name or shame private people, or share anyone&apos;s address or phone number. Neighbours can reply to your post instead.</li>
           <li>Never ask for money or payment details. Posts that do are held and marked with a warning.</li>
@@ -33,11 +33,11 @@ export default async function NewPost() {
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-1 font-medium">What kind of post?</legend>
           {Object.entries(POST_KINDS).map(([k, v]) => (
-            <label key={k} className="flex min-h-11 items-center gap-3 rounded-lg border border-stone-300 bg-white px-3 py-2">
+            <label key={k} className="flex min-h-11 items-center gap-3 rounded-button border border-border bg-white px-3 py-2">
               <input type="radio" name="kind" value={k} required className="size-5 accent-river" />
               <span>
                 <span className="font-medium">{v.label}</span>
-                <span className="block text-sm text-ink-soft">{v.hint}</span>
+                <span className="block text-sm text-muted-foreground">{v.hint}</span>
               </span>
             </label>
           ))}

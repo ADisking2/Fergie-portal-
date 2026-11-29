@@ -1,44 +1,75 @@
 @import "tailwindcss";
 
-/* Fergie: limestone, river and brick. Warm and local, readable for everyone. */
+/*
+ * Fergie: white paper, warm ink, lavender for what you can do.
+ * Palette and shapes follow the Upvote reference (design/reference/upvote),
+ * with the pill text shades darkened so every one reads at 4.5:1 or better.
+ */
 @theme {
-  --color-stone-50: #faf7f1;
-  --color-stone-100: #f2ece1;
-  --color-stone-200: #e4dac8;
-  --color-stone-300: #cbbda4;
-  --color-ink: #1f2a2a;
-  --color-ink-soft: #4a5553;
-  --color-ink-faint: #646d6b; /* placeholders: 5.3:1 on white */
-  --color-river: #1e5a5c;
-  --color-river-dark: #164446;
-  --color-brick: #9c3d24;
-  --color-brick-dark: #7d2f1b;
-  --color-moss: #3f6b3a;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+  --color-background: #ffffff;
+  --color-foreground: oklch(0.22 0.01 60); /* warm near-black, 17:1 */
+  --color-muted: oklch(0.955 0.008 75); /* quiet fills: tiles, chips, hovers */
+  --color-muted-foreground: oklch(0.5 0.01 60); /* secondary text, 6:1 */
+  --color-faint: oklch(0.56 0.01 60); /* placeholders only, 4.9:1 */
+  --color-secondary: oklch(0.93 0.015 75); /* warm cream */
+  --color-secondary-foreground: oklch(0.22 0.01 60);
+  --color-border: oklch(0.89 0.012 70); /* warm parchment */
+
+  --color-primary: oklch(0.2 0.06 280); /* deep purple-black: dark buttons, active chips */
+  --color-primary-foreground: oklch(0.97 0.005 280);
+  --color-lavender: oklch(0.82 0.1 290); /* the main button colour, with dark text (9.7:1) */
+  --color-lavender-hover: oklch(0.77 0.12 290);
+  --color-plum: oklch(0.45 0.12 290); /* links and purple pill text, 7.8:1 */
+  --color-ring: oklch(0.5 0.15 290); /* focus ring, 6.4:1 on white */
+
+  /* States. Each has a base for tints and an ink shade for text on that tint. */
+  --color-success: oklch(0.65 0.19 160); /* open now, saved */
+  --color-success-ink: oklch(0.47 0.12 160);
+  --color-danger: oklch(0.6 0.2 25); /* closed, errors */
+  --color-danger-ink: oklch(0.5 0.19 25);
+  --color-caution: oklch(0.75 0.16 85); /* town notices */
+  --color-caution-ink: oklch(0.5 0.1 70);
+  --color-vote: oklch(0.55 0.12 290); /* reaction chips */
+  --color-vote-ink: oklch(0.47 0.13 290);
+
+  --radius-pill: 8px;
+  --radius-button: 10px;
+  --radius-card: 16px;
+
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 }
 
 html {
   -webkit-text-size-adjust: 100%;
-  scrollbar-color: var(--color-stone-300) var(--color-stone-50);
-  accent-color: var(--color-river);
-  caret-color: var(--color-river);
+  scrollbar-color: var(--color-border) var(--color-background);
+  accent-color: var(--color-plum);
+  caret-color: var(--color-plum);
 }
 
 body {
-  background: var(--color-stone-50);
-  color: var(--color-ink);
+  overflow-x: clip; /* soft glows may bleed past the edge without causing sideways scroll */
+  background: var(--color-background);
+  color: var(--color-foreground);
   font-size: 1.0625rem; /* 17px: comfortable on phones, no zoom on inputs */
+  font-weight: 460;
   line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.02em;
 }
 
 ::selection {
-  background: var(--color-river);
-  color: white;
+  background: var(--color-lavender);
+  color: var(--color-foreground);
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-brick);
+  outline: 3px solid var(--color-ring);
   outline-offset: 2px;
   border-radius: 4px;
 }
@@ -51,7 +82,7 @@ button {
 }
 
 ::placeholder {
-  color: var(--color-ink-faint);
+  color: var(--color-faint);
   opacity: 1;
 }
 
@@ -65,4 +96,10 @@ p,
 li,
 dd {
   text-wrap: pretty;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .card-lift {
+    transition: border-color 150ms ease-out, box-shadow 150ms ease-out;
+  }
 }

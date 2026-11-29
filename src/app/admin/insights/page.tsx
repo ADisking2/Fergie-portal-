@@ -31,28 +31,28 @@ export default async function Insights() {
   const top = demand.gaps[0];
   const stillMissing = demand.gaps.filter((g) => g.nowListed.length === 0);
   const badge = (g: (typeof demand.gaps)[number]) =>
-    g.nowListed.length ? { text: "Now listed", cls: "border-moss text-moss" } : g.mentionedIn.length ? { text: "Mentioned in a listing", cls: "border-stone-300 text-ink" } : { text: "No local business", cls: "border-brick text-brick-dark" };
+    g.nowListed.length ? { text: "Now listed", cls: "border-success/40 text-success-ink" } : g.mentionedIn.length ? { text: "Mentioned in a listing", cls: "border-border text-foreground" } : { text: "No local business", cls: "border-danger/40 text-danger-ink" };
 
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-1">
-        <Link href="/admin" className="inline-flex min-h-11 items-center self-start text-sm text-ink-soft underline underline-offset-4">Review queue</Link>
-        <h1 className="font-serif text-3xl font-semibold">What {name} is missing</h1>
-        <p className="text-ink-soft">
+        <Link href="/admin" className="inline-flex min-h-11 items-center self-start text-sm text-muted-foreground underline underline-offset-4">Review queue</Link>
+        <h1 className=" text-3xl font-bold">What {name} is missing</h1>
+        <p className="text-muted-foreground">
           Searches that found nothing, from {formatDate(demand.window.from)} to {formatDate(demand.window.to)}. Group counts only: a need appears here
           once it came up in at least {MIN_VISITS} separate visits.
         </p>
       </div>
 
       {top ? (
-        <section aria-labelledby="hero" className="flex flex-col gap-1 rounded-xl border-2 border-river bg-white p-5">
+        <section aria-labelledby="hero" className="flex flex-col gap-1 rounded-card border border-border bg-white bg-white p-5">
           <h2 id="hero" className="text-xl font-semibold">The biggest gap in {name}</h2>
-          <p className="text-5xl font-semibold tabular-nums text-river-dark">{n(top.searches + top.reports)}</p>
+          <p className="text-5xl font-semibold tabular-nums text-foreground">{n(top.searches + top.reports)}</p>
           <p className="text-lg">
             times people looked for <strong>{top.label}</strong> in {name} and found nothing, across {n(top.visits)} separate visits.{" "}
             {pct(top.localShare)} of them were from people in town.
           </p>
-          <p className="text-ink-soft">
+          <p className="text-muted-foreground">
             {top.nowListed.length
               ? `Since then, a match is listed: ${top.nowListed.map((b) => b.name).join(", ")}.`
               : top.mentionedIn.length
@@ -61,7 +61,7 @@ export default async function Insights() {
           </p>
         </section>
       ) : (
-        <p className="rounded-xl border border-stone-200 bg-white p-4">No need has come up in {MIN_VISITS}+ visits yet.</p>
+        <p className="rounded-card border border-border bg-white p-4">No need has come up in {MIN_VISITS}+ visits yet.</p>
       )}
 
       <section aria-label="Totals" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -74,7 +74,7 @@ export default async function Insights() {
       <section aria-labelledby="gaps" className="flex flex-col gap-4">
         <div>
           <h2 id="gaps" className="text-xl font-semibold">Top gaps</h2>
-          <p className="text-sm text-ink-soft">Searches with no result plus &ldquo;report missing&rdquo; taps, last 13 weeks.</p>
+          <p className="text-sm text-muted-foreground">Searches with no result plus &ldquo;report missing&rdquo; taps, last 13 weeks.</p>
         </div>
         <RankedBars
           label="Searches that found nothing, by need"
@@ -84,27 +84,27 @@ export default async function Insights() {
 
         <ul className="grid gap-3 sm:grid-cols-2">
           {demand.gaps.map((g) => (
-            <li key={g.need} className="flex flex-col gap-3 rounded-xl border border-stone-200 bg-white p-4">
+            <li key={g.need} className="flex flex-col gap-3 rounded-card border border-border bg-white p-4">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h3 className="text-lg font-semibold">{cap(g.label)}</h3>
                 <span className={`rounded-md border-2 px-2 text-sm font-semibold ${badge(g).cls}`}>{badge(g).text}</span>
               </div>
               <WeeklyColumns weeks={g.weekly} label={`${cap(g.label)}: searches that found nothing`} />
               <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-                <dt className="text-ink-soft">Trend</dt>
+                <dt className="text-muted-foreground">Trend</dt>
                 <dd>{trend(g.last30, g.prev30)}</dd>
-                <dt className="text-ink-soft">Who</dt>
+                <dt className="text-muted-foreground">Who</dt>
                 <dd>{pct(g.localShare)} from people in town · {n(g.visits)} separate visits</dd>
-                {g.reports > 0 && (<><dt className="text-ink-soft">Reported</dt><dd>{g.reports} &ldquo;report missing&rdquo; taps</dd></>)}
-                {g.viaAssistant > 0 && (<><dt className="text-ink-soft">AI</dt><dd>{g.viaAssistant} asked through an AI assistant</dd></>)}
-                <dt className="text-ink-soft">Typed as</dt>
+                {g.reports > 0 && (<><dt className="text-muted-foreground">Reported</dt><dd>{g.reports} &ldquo;report missing&rdquo; taps</dd></>)}
+                {g.viaAssistant > 0 && (<><dt className="text-muted-foreground">AI</dt><dd>{g.viaAssistant} asked through an AI assistant</dd></>)}
+                <dt className="text-muted-foreground">Typed as</dt>
                 <dd>{g.examples.map((e) => `“${e}”`).join(", ")}</dd>
                 {g.mentionedIn.length > 0 && (
                   <>
-                    <dt className="text-ink-soft">Mentioned</dt>
+                    <dt className="text-muted-foreground">Mentioned</dt>
                     <dd>
                       {g.mentionedIn.map((b, i) => (
-                        <span key={b.id}>{i ? "; " : ""}<Link href={`/business/${b.id}`} className="text-river underline underline-offset-4">{b.name}</Link>: &ldquo;{b.excerpt}&rdquo;</span>
+                        <span key={b.id}>{i ? "; " : ""}<Link href={`/business/${b.id}`} className="text-plum underline underline-offset-4">{b.name}</Link>: &ldquo;{b.excerpt}&rdquo;</span>
                       ))}{" "}
                       Check whether this meets the need.
                     </dd>
@@ -112,8 +112,8 @@ export default async function Insights() {
                 )}
                 {g.nowListed.length > 0 && (
                   <>
-                    <dt className="text-ink-soft">Listed now</dt>
-                    <dd>{g.nowListed.map((b, i) => (<span key={b.id}>{i ? ", " : ""}<Link href={`/business/${b.id}`} className="text-river underline underline-offset-4">{b.name}</Link></span>))}</dd>
+                    <dt className="text-muted-foreground">Listed now</dt>
+                    <dd>{g.nowListed.map((b, i) => (<span key={b.id}>{i ? ", " : ""}<Link href={`/business/${b.id}`} className="text-plum underline underline-offset-4">{b.name}</Link></span>))}</dd>
                   </>
                 )}
               </dl>
@@ -122,22 +122,22 @@ export default async function Insights() {
         </ul>
 
         {demand.hidden > 0 && (
-          <p className="text-sm text-ink-soft">
+          <p className="text-sm text-muted-foreground">
             {demand.hidden} other {demand.hidden === 1 ? "need was" : "needs were"} searched in fewer than {MIN_VISITS} visits and {demand.hidden === 1 ? "is" : "are"} hidden, so no one person&apos;s search can be picked out.
           </p>
         )}
 
-        <details className="rounded-xl border border-stone-200 bg-white p-4">
+        <details className="rounded-card border border-border bg-white p-4">
           <summary className="flex min-h-11 cursor-pointer items-center font-medium">Show as a table</summary>
           <div className="mt-3 overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead><tr className="text-ink-soft">
+              <thead><tr className="text-muted-foreground">
                 <th className="py-1 pr-3 font-medium">Need</th><th className="py-1 pr-3 font-medium">No result</th><th className="py-1 pr-3 font-medium">Reported</th>
                 <th className="py-1 pr-3 font-medium">Visits</th><th className="py-1 pr-3 font-medium">Last 30</th><th className="py-1 pr-3 font-medium">Prior 30</th><th className="py-1 font-medium">From town</th>
               </tr></thead>
               <tbody>
                 {demand.gaps.map((g) => (
-                  <tr key={g.need} className="border-t border-stone-200 tabular-nums">
+                  <tr key={g.need} className="border-t border-border tabular-nums">
                     <td className="py-1 pr-3">{cap(g.label)}</td><td className="py-1 pr-3">{g.searches}</td><td className="py-1 pr-3">{g.reports}</td>
                     <td className="py-1 pr-3">{g.visits}</td><td className="py-1 pr-3">{g.last30}</td><td className="py-1 pr-3">{g.prev30}</td><td className="py-1">{pct(g.localShare)}</td>
                   </tr>
@@ -145,39 +145,39 @@ export default async function Insights() {
               </tbody>
             </table>
           </div>
-          <a href="/admin/insights/demand.csv" className="mt-3 inline-flex min-h-11 items-center font-medium text-river underline underline-offset-4">Download as CSV (with weekly counts)</a>
+          <a href="/admin/insights/demand.csv" className="mt-3 inline-flex min-h-11 items-center font-medium text-plum underline underline-offset-4">Download as CSV (with weekly counts)</a>
         </details>
       </section>
 
       <section aria-labelledby="sent" className="flex flex-col gap-3">
         <div>
           <h2 id="sent" className="text-xl font-semibold">Customers sent, by sector</h2>
-          <p className="text-sm text-ink-soft">Taps on Call, Directions, Website and Book in the last 30 days. Totals only.</p>
+          <p className="text-sm text-muted-foreground">Taps on Call, Directions, Website and Book in the last 30 days. Totals only.</p>
         </div>
         {sectors.length ? (
           <RankedBars label="Customers sent by sector, last 30 days" unit="taps" items={sectors.map((s) => ({ label: s.category, value: s.total }))} />
         ) : (
-          <p className="text-ink-soft">No taps recorded in the last 30 days.</p>
+          <p className="text-muted-foreground">No taps recorded in the last 30 days.</p>
         )}
       </section>
 
       <section aria-labelledby="fresh" className="flex flex-col gap-3">
         <div>
           <h2 id="fresh" className="text-xl font-semibold">Are the listings still right?</h2>
-          <p className="text-sm text-ink-soft">
+          <p className="text-sm text-muted-foreground">
             Of {fresh.totals.listings} open listings, {fresh.totals.unknown} have no hours and {fresh.totals.stale} have hours nobody has confirmed in 90 days.
             Visitors see a &ldquo;may be out of date&rdquo; note on those. {fresh.closed} closed {fresh.closed === 1 ? "business stays" : "businesses stay"} listed as closed.
           </p>
         </div>
-        <div className="overflow-x-auto rounded-xl border border-stone-200 bg-white">
+        <div className="overflow-x-auto rounded-card border border-border bg-white">
           <table className="w-full text-left text-sm">
-            <thead><tr className="text-ink-soft">
+            <thead><tr className="text-muted-foreground">
               <th className="px-3 py-2 font-medium">Category</th><th className="px-3 py-2 font-medium">Listings</th><th className="px-3 py-2 font-medium">Hours unknown</th>
               <th className="px-3 py-2 font-medium">Hours 90+ days old</th><th className="px-3 py-2 font-medium">Claimed by owner</th>
             </tr></thead>
             <tbody>
               {fresh.categories.map((c) => (
-                <tr key={c.name} className="border-t border-stone-200 tabular-nums">
+                <tr key={c.name} className="border-t border-border tabular-nums">
                   <td className="px-3 py-2">{c.name}</td><td className="px-3 py-2">{c.listings}</td><td className="px-3 py-2">{c.unknown}</td>
                   <td className="px-3 py-2">{c.stale}</td><td className="px-3 py-2">{c.claimed}</td>
                 </tr>
@@ -187,8 +187,8 @@ export default async function Insights() {
         </div>
       </section>
 
-      <section aria-labelledby="how" className="flex flex-col gap-2 border-t border-stone-200 pt-5 text-sm text-ink-soft">
-        <h2 id="how" className="text-base font-semibold text-ink">How these numbers are counted</h2>
+      <section aria-labelledby="how" className="flex flex-col gap-2 border-t border-border pt-5 text-sm text-muted-foreground">
+        <h2 id="how" className="text-base font-semibold text-foreground">How these numbers are counted</h2>
         <ul className="list-disc pl-5">
           <li>
             Every search on the website, the JSON API and the AI assistant (MCP) server is counted with its words and how many businesses it found.

@@ -27,7 +27,7 @@ export default async function Account() {
 
   return (
     <div className="flex max-w-prose flex-col gap-4">
-      <h1 className="font-serif text-3xl font-semibold">{user.displayName}</h1>
+      <h1 className=" text-3xl font-bold">{user.displayName}</h1>
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
         <dt className="font-medium">Email</dt>
         <dd>{user.email ?? "None"}</dd>
@@ -38,7 +38,7 @@ export default async function Account() {
       </dl>
       {posts.length > 0 && (
         <section className="flex flex-col gap-3 pt-2">
-          <h2 className="font-serif text-2xl font-semibold">Your posts that aren&apos;t public</h2>
+          <h2 className=" text-2xl font-bold">Your posts that aren&apos;t public</h2>
           <YourPosts posts={posts} />
         </section>
       )}

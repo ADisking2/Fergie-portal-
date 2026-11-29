@@ -1,6 +1,8 @@
 "use client";
 
+import { Search } from "lucide-react";
 import { usePathname, useSearchParams } from "next/navigation";
+import { btn } from "@/lib/ui";
 
 /**
  * The header search. On results pages it keeps the question, so refining doesn't
@@ -20,15 +22,18 @@ export function SearchForm({ townName, q = "" }: { townName: string; q?: string 
       <label htmlFor="site-search" className="sr-only">
         Search businesses in {townName}
       </label>
-      <input
-        id="site-search"
-        name="q"
-        type="search"
-        defaultValue={q}
-        placeholder="Pharmacy, plumber, bakery…"
-        className="min-h-11 w-full rounded-lg border border-stone-300 bg-white px-3 text-ink"
-      />
-      <button type="submit" className="min-h-11 rounded-lg bg-river px-4 font-medium text-white hover:bg-river-dark">
+      <div className="relative flex-1">
+        <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+        <input
+          id="site-search"
+          name="q"
+          type="search"
+          defaultValue={q}
+          placeholder="Pharmacy, plumber, bakery…"
+          className="min-h-11 w-full rounded-button border border-border bg-white pl-9 pr-3 text-foreground transition-colors hover:border-foreground/25"
+        />
+      </div>
+      <button type="submit" className={`${btn.primary} px-4`}>
         Search
       </button>
     </form>
