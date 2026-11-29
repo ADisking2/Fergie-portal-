@@ -5,7 +5,7 @@
 | | |
 | --- | --- |
 | **Live site** | https://fergie-portal-wz7w.onrender.com |
-| **Demo video** | https://youtu.be/phBgvCDunCU |
+| **Demo video** | https://youtu.be/yLjA7FwjUtI |
 | **Submission write-up** | [submission/SUBMISSION.md](submission/SUBMISSION.md) |
 
 Built solo by **Aryan Dayani** for **K-Dub Hacks 2026**, on the *Smalltown Bigportal* track sponsored by James Strang. The original track brief is in [docs/TRACK.md](docs/TRACK.md).
