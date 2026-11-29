@@ -6,6 +6,7 @@ import { randomBytes } from "node:crypto";
 import { and, asc, desc, eq, inArray, ne, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { hasRole, isVerifiedOwner, type SessionUser } from "./auth";
+import { businessesChanged, eventsChanged } from "./cache";
 import { applyProposal, parseEditForm, touchedFields, type Current, type Proposal } from "./edits";
 import type { Source } from "./facts";
 import { localNow, localTimestamp } from "./hours";
@@ -77,6 +78,7 @@ export async function submitClaim(user: SessionUser | null, businessId: string, 
     if (b.claimStatus === "unclaimed")
       await tx.update(B).set({ claimStatus: "pending", claimOwnerUserId: user.id }).where(eq(B.id, businessId));
   });
+  businessesChanged();
   return { ok: true as const };
 }
 
@@ -130,6 +132,7 @@ export async function submitEdit(user: SessionUser | null, businessId: string, f
           adminUserId: user.id, action: "listing.edit", targetKind: "business", targetId: b.id, note: fields.join(", "),
         });
     });
+    businessesChanged();
     return { ok: true, live: true, fields };
   }
 
@@ -150,6 +153,7 @@ export async function confirmHours(user: SessionUser | null, businessId: string)
   const day = await today();
   const sources = [...((b.sources as Source[]) ?? []), { fields: ["hours"], source: "verified owner", as_of: day }];
   await db.update(B).set({ sources, lastUpdated: day }).where(eq(B.id, businessId));
+  businessesChanged();
   return { date: day };
 }
 
@@ -240,6 +244,16 @@ export async function recentDecisions(limit = 15) {
 export async function decideQueueItem(user: SessionUser | null, id: string, decision: Decision, note: string) {
   assertAdmin(user);
   const day = await today();
+  const result = await decideInTransaction(user, id, decision, note, day);
+  // Claims, edits, closures and new listings change what pages show: clear the shared copies.
+  if (result.ok) {
+    businessesChanged();
+    if (result.kind === "new_event") eventsChanged();
+  }
+  return result;
+}
+
+function decideInTransaction(user: SessionUser, id: string, decision: Decision, note: string, day: string) {
   return db.transaction(async (tx) => {
     const [item] = await tx.select().from(Q).where(eq(Q.id, id)).for("update");
     if (!item) throw new NotAllowed("That item no longer exists.");

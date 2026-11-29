@@ -11,7 +11,9 @@ export function sqlClient() {
   if (!g.fergieSql) {
     const c = connectionConfig(process.env.DATABASE_URL ?? "");
     // Small pool: Render's free instance and Neon's free tier both have tight limits.
-    g.fergieSql = postgres(c.url, { max: 5, ssl: c.ssl, prepare: c.prepare, idle_timeout: 30, connect_timeout: 15 });
+    // Idle connections are kept for 10 minutes: opening a new TLS connection to Neon
+    // costs a noticeable part of a page load on a quiet site.
+    g.fergieSql = postgres(c.url, { max: 5, ssl: c.ssl, prepare: c.prepare, idle_timeout: 600, connect_timeout: 15 });
   }
   return g.fergieSql;
 }

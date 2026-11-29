@@ -1,6 +1,8 @@
 import "server-only";
 import { and, asc, eq, sql } from "drizzle-orm";
+import { unstable_cache } from "next/cache";
 import { db, schema } from "@/db";
+import { CACHE_TAGS, REUSE_SECONDS } from "./cache";
 import { localTimestamp, openStatus, type OpenStatus } from "./hours";
 import { closest, looksPersonal, parseQuery, scoreDocs, type ParsedQuery } from "./search";
 
@@ -34,14 +36,18 @@ const listColumns = {
 type Row = Awaited<ReturnType<typeof loadAll>>[number];
 export type BusinessListItem = Row & { open: OpenStatus };
 
-async function loadAll(category?: string) {
-  return db
-    .select(listColumns)
-    .from(b)
-    .innerJoin(c, eq(c.id, b.category))
-    .where(category ? eq(b.category, category) : undefined)
-    .orderBy(asc(b.name));
-}
+// Shared for up to a minute; any change to a business clears it (see lib/cache).
+const loadAll = unstable_cache(
+  async (category?: string) =>
+    db
+      .select(listColumns)
+      .from(b)
+      .innerJoin(c, eq(c.id, b.category))
+      .where(category ? eq(b.category, category) : undefined)
+      .orderBy(asc(b.name)),
+  ["business-list"],
+  { revalidate: REUSE_SECONDS, tags: [CACHE_TAGS.businesses] },
+);
 
 const withStatus = (rows: Row[], tz: string, now: Date): BusinessListItem[] =>
   rows.map((r) => ({ ...r, open: openStatus(r, tz, now) }));
@@ -107,14 +113,18 @@ export async function searchBusinesses(opts: {
   return { query, results, closest: near, closedMatches, counts };
 }
 
-export async function listCategories() {
-  return db
-    .select({ id: c.id, name: c.name, count: sql<number>`count(${b.id})::int` })
-    .from(c)
-    .leftJoin(b, eq(b.category, c.id))
-    .groupBy(c.id, c.name)
-    .orderBy(asc(c.name));
-}
+/** Categories with how many businesses each has. Shared like the business list. */
+export const listCategories = unstable_cache(
+  async () =>
+    db
+      .select({ id: c.id, name: c.name, count: sql<number>`count(${b.id})::int` })
+      .from(c)
+      .leftJoin(b, eq(b.category, c.id))
+      .groupBy(c.id, c.name)
+      .orderBy(asc(c.name)),
+  ["category-list"],
+  { revalidate: REUSE_SECONDS, tags: [CACHE_TAGS.businesses] },
+);
 
 export async function getBusiness(id: string) {
   const [row] = await db
