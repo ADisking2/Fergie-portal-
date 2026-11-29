@@ -11,7 +11,7 @@ import {
   type LineDeps,
   type PairingStore,
 } from "@/lib/whatsapp/pairing";
-import { twilioSignature, twiml, validTwilioSignature } from "@/lib/whatsapp/twilio";
+import { publicBase, signedUrlCandidates, twilioSignature, twiml, validTwilioSignature } from "@/lib/whatsapp/twilio";
 
 const crypto = makeCrypto(randomBytes(32).toString("base64"))!;
 const PHONE = "whatsapp:+15195550123";
@@ -222,6 +222,19 @@ describe("Twilio", () => {
     expect(validTwilioSignature("12345", url, params, "0/KCTR6DLpKmkAf8muzZqo1nDgQ=")).toBe(true);
     expect(validTwilioSignature("12345", url, { ...params, Digits: "9999" }, "0/KCTR6DLpKmkAf8muzZqo1nDgQ=")).toBe(false);
     expect(validTwilioSignature("12345", url, params, null)).toBe(false);
+  });
+  it("accepts Twilio's signature on the public address behind a proxy, without SITE_URL", () => {
+    // Render hands the app an internal http request; Twilio signed the public https address.
+    const headers = new Map([["host", "fergie.onrender.com"], ["x-forwarded-proto", "https"]]);
+    const h = { get: (k: string) => headers.get(k) ?? null };
+    const params = { From: "whatsapp:+15195550123", Body: "help" };
+    const sig = twilioSignature("tok", "https://fergie.onrender.com/api/whatsapp", params);
+    const urls = signedUrlCandidates("http://localhost:10000/api/whatsapp", h);
+    expect(urls).toContain("https://fergie.onrender.com/api/whatsapp");
+    expect(urls.some((u) => validTwilioSignature("tok", u, params, sig))).toBe(true);
+    expect(urls.some((u) => validTwilioSignature("other-token", u, params, sig))).toBe(false);
+    expect(publicBase("http://localhost:10000/api/whatsapp", h)).toBe("https://fergie.onrender.com");
+    expect(publicBase("http://localhost:10000/api/whatsapp", h, "https://town.example/")).toBe("https://town.example");
   });
   it("escapes replies", () => {
     expect(twiml("Fish & <chips>")).toContain("<Message>Fish &amp; &lt;chips&gt;</Message>");

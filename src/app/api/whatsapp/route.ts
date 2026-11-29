@@ -1,6 +1,6 @@
 import { handleMessage } from "@/lib/whatsapp/pairing";
 import { answerQuestion, dbStore, getCrypto, postFromWhatsApp } from "@/lib/whatsapp/server";
-import { twiml, validTwilioSignature } from "@/lib/whatsapp/twilio";
+import { publicBase, signedUrlCandidates, twiml, validTwilioSignature } from "@/lib/whatsapp/twilio";
 
 export const dynamic = "force-dynamic";
 
@@ -17,9 +17,18 @@ export async function POST(req: Request) {
   for (const [k, v] of form) if (typeof v === "string") params[k] = v;
 
   // Twilio signs the public URL it called, which behind Render's proxy isn't req.url.
-  const site = (process.env.SITE_URL || new URL(req.url).origin).replace(/\/$/, "");
-  if (!validTwilioSignature(token, `${site}/api/whatsapp`, params, req.headers.get("x-twilio-signature")))
+  const signature = req.headers.get("x-twilio-signature");
+  const urls = signedUrlCandidates(req.url, req.headers, process.env.SITE_URL);
+  if (!urls.some((url) => validTwilioSignature(token, url, params, signature))) {
+    // Shows up in the host's logs, so a refused message says why. No secrets in it.
+    console.warn(
+      signature
+        ? `whatsapp: refused a message because its Twilio signature didn't match. Checked ${urls.join(", ")}. Check TWILIO_AUTH_TOKEN, and that Twilio's webhook is exactly one of those addresses.`
+        : "whatsapp: refused a request with no Twilio signature.",
+    );
     return new Response("Forbidden", { status: 403 });
+  }
+  const site = publicBase(req.url, req.headers, process.env.SITE_URL);
 
   const from = params.From ?? "";
   if (!from) return new Response("Missing sender", { status: 400 });
