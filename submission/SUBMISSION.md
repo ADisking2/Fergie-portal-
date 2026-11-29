@@ -98,7 +98,7 @@ Deploying (Render + Neon): [docs/DEPLOY.md](../docs/DEPLOY.md).
 | Module | What it does | Where to see it |
 |---|---|---|
 | Fergie for AI | Makes the town readable and askable by AI assistants: schema.org JSON-LD on every business and event page (hours, holiday hours, seasons, geo, offers, recurring event schedules), `/llms.txt`, a sitemap, a read-only JSON API, and a public MCP server with six tools (`search_businesses`, `is_open_now`, `get_business`, `list_categories`, `find_events`, `report_missing`) built on the same search as the website. A guide page teaches residents and owners to connect Claude and what to ask. | `/mcp`, `/use-with-ai`, `/llms.txt`, `/api/businesses?q=pharmacy`, view source on `/business/bannock-bakehouse` |
-| WhatsApp line | Anyone can message the town's WhatsApp number and ask about a business; the reply is the directory's answer, with where the hours came from and a link. Signed-in residents can connect their account with a one-time pairing code from their account page (single use, 10 minutes, stored hashed, 5 an hour, and a number is locked for an hour after 5 wrong codes), then send "post:" to post on the board under their own name, through the normal review queue and marked "via WhatsApp". Numbers are stored encrypted (AES-GCM) with a keyed hash for lookups; "disconnect" or the account page deletes both. Admins see that an account is connected, never the number. Webhook requests must carry a valid Twilio signature. | `/ask#whatsapp`, `/account#whatsapp`, `/what-we-collect#whatsapp`, webhook `/api/whatsapp` |
+| WhatsApp line | Runs on Vonage's free Messages API sandbox: a phone sends the sandbox's join message once, only numbers that have joined can use it, and the sandbox allows 100 messages a month. Anyone who has joined can message it and ask about a business; the reply is the directory's answer, with where the hours came from and a link. Signed-in residents can connect their account with a one-time pairing code from their account page (single use, 10 minutes, stored hashed, 5 an hour, and a number is locked for an hour after 5 wrong codes), then send "post:" to post on the board under their own name, through the normal review queue and marked "via WhatsApp". Numbers are stored encrypted (AES-GCM) with a keyed hash for lookups; "disconnect" or the account page deletes both. Admins see that an account is connected, never the number. The inbound webhook only answers requests carrying the secret key in its URL (compared in constant time), and also checks Vonage's signed token when a signature secret is set; phone numbers, keys and secrets are never logged. | `/ask#whatsapp`, `/account#whatsapp`, `/what-we-collect#whatsapp`, webhook `/api/whatsapp` |
 | The Empty Storefront demand map | Turns searches that found nothing (from the website, the API and AI assistants) plus "Report missing" taps into ranked needs, with weekly trend, share from people in town, a live check of whether a business now fills the gap, and a privacy threshold. Also shows customers sent by sector and how fresh the listings are. | `/admin/insights` (demo admin), CSV at `/admin/insights/demand.csv` |
 
 ---
@@ -160,7 +160,7 @@ We added no datasets. The other manifest entries (`census-2021-weights`, `met-op
 
 ## What's not done
 
-- Text-a-question by SMS, event reminders, the town map and the news feed: not built. The WhatsApp line is basic: it runs on Twilio's sandbox, answers with the directory search rather than an AI model, and replies only once the Twilio settings in `.env.example` are filled in.
+- Text-a-question by SMS, event reminders, the town map and the news feed: not built. The WhatsApp line is basic: it runs on Vonage's free sandbox (testers must join first, 100 messages a month), answers with the directory search rather than an AI model, and replies only once the Vonage settings in `.env.example` are filled in.
 - Groups can't list an event under the group's name yet; only a verified owner can name their business as the organiser. The seed's older "event" queue items are text notes, so approving one only marks it decided.
 - New businesses get the plain schema.org type `LocalBusiness` and no map pin until someone adds them.
 - The paid "Plus" tier: not built, not even as a mock-up.
@@ -184,7 +184,7 @@ We added no datasets. The other manifest entries (`census-2021-weights`, `met-op
 
 - **Claude Code** wrote most of the code, tests and this document, working from the PRD and team directives in [AGENTS.md](../AGENTS.md), with the team reviewing each block before moving on.
 - **Where it helped most:** turning the seed's edge cases (unknown hours, past-midnight closing, holidays, seasonal businesses, pending claims) into tested code; the MCP server; finding problems by running the real thing (a production build that needed a database at build time, a smoke test that inflated the demand numbers).
-- **Where we overruled it:** the deployment target changed from the planned Heroku to Render with Neon. <!-- Team: add your own examples here. -->
+- **Where we overruled it:** the deployment target changed from the planned Heroku to Render with Neon. We also moved the WhatsApp line from Twilio to Vonage: on Twilio's trial, the sandbox answered messages itself instead of forwarding them to our site. <!-- Team: add your own examples here. -->
 - **The product's own AI prompt** is the MCP server's instruction text in [src/lib/mcpServer.ts](../src/lib/mcpServer.ts), which tells assistants to answer only from the town's data and say when they don't know.
 
 ---
@@ -205,6 +205,7 @@ We added no datasets. The other manifest entries (`census-2021-weights`, `met-op
 | Lucide icons (lucide-react) | lucide-icons/lucide | ISC |
 | Manrope font (via next/font) | Google Fonts, Mikhail Sharanda | SIL Open Font License 1.1 |
 | Node.js 24 (Docker image) | nodejs.org | MIT |
+| Vonage Messages API sandbox (WhatsApp line), called directly over HTTPS without an SDK | Vonage | Vonage's terms of service |
 | Fergie seed data | Track, `data/seed/` | The Unlicense |
 
 Lovable "Feature Request & Voting Board" template, used as a visual design reference only.

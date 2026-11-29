@@ -90,6 +90,8 @@ export function parseVonageInbound(payload: unknown): VonageIncoming | null {
   }
 
   if (channel !== undefined && channel !== "whatsapp") return null;
+  // A delivery receipt ("submitted", "delivered", "read"…), not a message: answering it would loop.
+  if (typeof payload.status === "string" && type === undefined) return null;
   if (typeof fromRaw !== "string") return null;
   const digits = fromRaw.replace(/\D/g, "");
   if (!digits) return null;

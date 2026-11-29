@@ -51,12 +51,12 @@ This is a one-person build in roughly a day and a half, and the track sizes the 
 | Empty Storefront: demand dashboard from `activity.csv` | **Build if time** | Data already exists; a simple ranked table and chart is enough |
 | Share previews (Open Graph) for posts and businesses | **Build** | Required by C4, quick |
 | Events page with Add to calendar | **Build if time** | Seed has 54 events; skip reminders |
-| Corkboard: WhatsApp text line (ask "is it open?", post to the board), then QR codes and printable flyers | **Build last, once everything above is live** | Small version only: Twilio sandbox, reuses the search code, posts go into the review queue (about 3–4 hours). Claim Corkboard as the third bounty if the Empty Storefront isn't done |
+| Corkboard: WhatsApp text line (ask "is it open?", post to the board), then QR codes and printable flyers | **Build last, once everything above is live** | Small version only: Vonage sandbox, reuses the search code, posts go into the review queue (about 3–4 hours). Claim Corkboard as the third bounty if the Empty Storefront isn't done |
 | Voice notes, calls, multiple agents, reminders scheduler | **Cut** | Too much setup for one person; mention as next steps |
 | Map, news briefing, alerts, Ask Fergie chat | **Cut** | Nice, not scored as core; MCP covers the AI angle |
 | Paid Plus tier | **Cut to a mock-up** | Show what it would include on the owner dashboard, no billing |
 
-**Stack for a solo build:** one Next.js app with Postgres (Prisma or Drizzle), simple email and password auth, Docker on Render, Postgres on Neon. Twilio only at the very end for the WhatsApp line; no scheduler, so fewer things to break.
+**Stack for a solo build:** one Next.js app with Postgres (Prisma or Drizzle), simple email and password auth, Docker on Render, Postgres on Neon. Vonage only at the very end for the WhatsApp line; no scheduler, so fewer things to break.
 
 **Rule:** core features working and deployed before touching any bounty.
 
@@ -197,7 +197,7 @@ For most residents, texting the town is easier than opening a website, so every 
 
 **WhatsApp setup notes**
 
-- Hackathon: Twilio's WhatsApp Sandbox is free; testers join by sending a code word to the sandbox number
+- Hackathon: Vonage's Messages API sandbox is free; testers join by sending its join message to the sandbox number
 - Production: needs a WhatsApp Business account verified through Meta
 - Replies within 24 hours of a resident's last message can say anything; reminders and alerts sent later must use pre-approved message templates ("Reminder: {event} starts at {time}")
 - Write the templates early: confirmation, day-before, hour-before, change or cancel, alert
@@ -347,7 +347,7 @@ One container and one database serve every channel, so a fact fixed once is righ
 
 ```
 Visitors and residents (web, any phone) --> Web pages (Next.js) ------------\
-WhatsApp and SMS (via Twilio sandbox)  --> Agent router (Ask Fergie) -----\  \
+WhatsApp and SMS (via Vonage sandbox)  --> Agent router (Ask Fergie) -----\  \
 AI assistants (Claude, ChatGPT)        --> MCP server and JSON API ----------> Neon Postgres (seed data, posts,
 Owners and admin (demo logins)         --> Review queue and dashboards ---/      claims, queue, sources, counts)
                                            [all inside one Docker container on Render]
@@ -472,7 +472,7 @@ Fergie ships as one Docker container on [Render](https://render.com) (free web s
 | --- | --- | --- |
 | Next.js web app | `app` container | Pages, dashboards, demo logins |
 | MCP server and JSON API | `app` container | API routes at `/mcp` and `/api` |
-| WhatsApp, SMS and call webhooks | `app` container | Twilio calls `/api/whatsapp`, `/api/sms`, `/api/voice` |
+| WhatsApp, SMS and call webhooks | `app` container | Vonage calls `/api/whatsapp`, `/api/sms`, `/api/voice` |
 | Reminder scheduler | `app` container | `node-cron` checks every minute for due reminders |
 | Database | `db` container (Postgres) locally; Neon Postgres in production | Seed data loaded on first start |
 
@@ -487,7 +487,7 @@ Fergie ships as one Docker container on [Render](https://render.com) (free web s
 
 1. **Neon:** create a free project at neon.tech and copy the connection string (it ends in `sslmode=require`)
 2. **Render:** New → Web Service → connect `ADisking2/Fergie-portal-`; Render detects the Dockerfile; instance type Free
-3. Set environment variables in Render: `DATABASE_URL` (from Neon), `AUTH_SECRET`; later `ANTHROPIC_API_KEY` and Twilio keys only if used
+3. Set environment variables in Render: `DATABASE_URL` (from Neon), `AUTH_SECRET`; later `ANTHROPIC_API_KEY` and Vonage keys only if used
 4. Every push to `main` rebuilds and redeploys automatically
 5. Run migrations and the seed once against Neon from a laptop: `DATABASE_URL="<neon string>" npm run seed`
 6. **UptimeRobot:** monitor `https://<app>.onrender.com/api/health` every 5 minutes so the free service doesn't sleep before judges open it
@@ -633,7 +633,7 @@ The video follows one Saturday in Fergie, about 3 minutes.
 | Judges test with problems planted in the seed data (17 businesses with unknown hours, 4 pending claims, stale facts, a closed business, seasonal hours) | Handle each case on purpose ("hours unknown", "closed", "seasonal", "may be out of date") and add each to the test set |
 | What fields the Fergie seed data actually has (hours? categories?) | Fill gaps from `data/open/`, listed in the manifest |
 | AI judges may not run an MCP client | Also show the assistant demo in the video and expose the same data as a JSON API |
-| SMS lookup needs a paid number (Twilio) | Keep the feature; demo it with a simulated text thread backed by the real search |
+| SMS lookup needs a paid number (Vonage) | Keep the feature; demo it with a simulated text thread backed by the real search |
 | LLM grouping of missed searches costs money or fails | Fall back to keyword grouping |
 | Scope creep in a short event | Core + Bet 1 first; Bets 2 to 5 only after the core is live |
 

@@ -84,6 +84,8 @@ describe("parseVonageInbound", () => {
   it("ignores other channels, status updates and junk", () => {
     expect(parseVonageInbound({ ...inbound, channel: "sms" })).toBeNull();
     expect(parseVonageInbound({ message_uuid: "x", status: "delivered", to: "15550100100" })).toBeNull();
+    // A real receipt names both numbers; it must still not be read as a message to answer.
+    expect(parseVonageInbound({ message_uuid: "x", status: "read", channel: "whatsapp", from: "14157386102", to: "15550100100" })).toBeNull();
     expect(parseVonageInbound(null)).toBeNull();
     expect(parseVonageInbound("text")).toBeNull();
   });
