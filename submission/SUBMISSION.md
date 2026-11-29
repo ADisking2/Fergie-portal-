@@ -44,12 +44,12 @@ Fergie Front Door is a town-run portal that answers "who does this, is it open, 
 
 ## Demo logins
 
-The login page (`/login`) has a one-click button for each role. All three are checked by the smoke test ([scripts/smoke.ts](../scripts/smoke.ts)).
+The login page (`/login`) has a one-click button for each role. All three are checked by the smoke test ([scripts/smoke.ts](../scripts/smoke.ts)). Visitors aren't asked to sign in, so the header has no sign-in button: the login page is linked as "Business or admin sign-in" at the bottom of every page, and residents are sent to it when they try something that needs an account (posting, adding a business or event, claiming, flagging, connecting WhatsApp).
 
 | Role | One-click button on the login page? | What a judge should try |
 |---|---|---|
 | Demo admin | Yes | Open **Review queue**: approve a held board post, verify or reject a claim, apply a resident's suggested edit (shown as before/after), keep or remove a reported reply. Open **Insights** for the demand map, customers sent by sector and listing freshness. |
-| Demo resident | Yes | Post "Lost dog near the river" on the Board (it waits for review); reply and react to an approved post; suggest an edit or flag a mistake on any business; claim an unclaimed business (e.g. Fergie Roofing). |
+| Demo resident | Yes ("Try it as the demo resident", below the other two) | Post "Lost dog near the river" on the Board (it waits for review); reply and react to an approved post; suggest an edit or flag a mistake on any business; claim an unclaimed business (e.g. Fergie Roofing). |
 | Demo business owner | Yes | Verified owner of Bannock Bakehouse: open **Your businesses** to see customers sent (group counts only) and tap "Yes, still accurate"; edit the bakery's hours and see them go live with a "verified owner, today" source. Their claim on Gorge View B&B is still pending, so edits there go to the queue. |
 
 ---

@@ -1,7 +1,9 @@
 import Link from "next/link";
+import { getCurrentUser } from "@/lib/auth";
 import { FergieLogo } from "./FergieLogo";
 
-export function Footer({ townName }: { townName: string }) {
+export async function Footer({ townName }: { townName: string }) {
+  const user = await getCurrentUser();
   const link = "inline-flex min-h-11 items-center font-semibold text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground";
   return (
     <footer className="mt-16 border-t border-border bg-white">
@@ -17,6 +19,12 @@ export function Footer({ townName }: { townName: string }) {
           <Link href="/what-we-collect" className={link}>
             What we collect
           </Link>
+          {/* The only standing sign-in link: the header doesn't ask visitors to sign in. */}
+          {!user && (
+            <Link href="/login" className={link}>
+              Business or admin sign-in
+            </Link>
+          )}
         </div>
       </div>
     </footer>

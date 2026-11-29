@@ -8,8 +8,9 @@ import { getCurrentUser } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Sign in" };
 
+// Sign-in is mainly for businesses and the town's admins, so those lead.
+// The demo resident stays one click away, below them.
 const DEMOS = [
-  { id: "u_demo_resident", label: "Demo resident", note: "Post to the board, claim a business, flag a mistake", Icon: UserRound },
   { id: "u_demo_owner", label: "Demo business owner", note: "Verified owner of Bannock Bakehouse", Icon: Store },
   { id: "u_demo_admin", label: "Demo admin", note: "Work the review queue", Icon: ShieldCheck },
 ];
@@ -25,7 +26,10 @@ export default async function Login({ searchParams }: Props) {
     <div className="mx-auto flex max-w-md flex-col gap-8">
       <section className="flex flex-col gap-3">
         <h1 className="text-[1.75rem] font-bold leading-[1.12] sm:text-4xl">Sign in</h1>
-        <p className="text-muted-foreground">You don&apos;t need an account to search or read. You need one to post, claim a business or flag a mistake.</p>
+        <p className="text-muted-foreground">
+          For business owners and the town&apos;s admins. Residents can use everything without an account, and only need one to post,
+          add a business or event, or claim a listing.
+        </p>
       </section>
 
       <section aria-labelledby="demo" className="flex flex-col gap-3">
@@ -53,6 +57,18 @@ export default async function Login({ searchParams }: Props) {
             </li>
           ))}
         </ul>
+        <form action={demoSignIn} className="flex flex-wrap items-center gap-x-2">
+          <input type="hidden" name="userId" value="u_demo_resident" />
+          <input type="hidden" name="next" value={next} />
+          <span className="text-sm text-muted-foreground">Here as a resident?</span>
+          <button
+            type="submit"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-button text-sm font-semibold text-plum underline decoration-plum/40 underline-offset-4 hover:decoration-plum"
+          >
+            <UserRound aria-hidden="true" className="size-4" />
+            Try it as the demo resident
+          </button>
+        </form>
       </section>
 
       <section aria-labelledby="email" className={`flex flex-col gap-3 ${card}`}>

@@ -91,13 +91,11 @@ function WhatsAppLink({ signedIn, connected }: { signedIn: boolean; connected: b
   );
 }
 
+// Visitors aren't asked to sign in: everything public works without an account.
+// Sign-in is linked from the footer, and anything that needs an account
+// (posting, adding a business or event, claiming) asks for it at that moment.
 function AccountLinks({ user }: { user: Awaited<ReturnType<typeof getCurrentUser>> }) {
-  if (!user)
-    return (
-      <Link href="/login" className={`${btn.secondary} min-h-11 px-4 text-sm`}>
-        Sign in
-      </Link>
-    );
+  if (!user) return null;
   const role = hasRole(user, "admin") ? "Admin" : user.roles.includes("business_owner") ? "Owner" : null;
   return (
     <>
