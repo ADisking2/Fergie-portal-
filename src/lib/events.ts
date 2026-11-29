@@ -1,6 +1,8 @@
 import "server-only";
 import { and, eq, inArray, sql } from "drizzle-orm";
+import { unstable_cache } from "next/cache";
 import { db, schema } from "@/db";
+import { CACHE_TAGS, REUSE_SECONDS } from "./cache";
 import type { EventForLd } from "./jsonld";
 import { addDays, localNow } from "./hours";
 import { nextOccurrence, type Recurrence } from "./recurrence";
@@ -29,20 +31,31 @@ async function names(refs: Ref[]) {
   };
 }
 
-export type EventView = Awaited<ReturnType<typeof loadEvents>>[number];
+export type EventView = Awaited<ReturnType<typeof loadApproved>>[number];
 
-async function loadEvents(where: ReturnType<typeof and>, timeZone: string, now: Date) {
-  const rows = await db.select().from(E).where(where);
-  const refs: Ref[] = rows.flatMap((e) => [e.venue, e.organizer, ...((e.performers as Ref[]) ?? [])].filter(Boolean) as Ref[]);
-  const n = await names(refs);
-  const going = rows.length
-    ? await db
-        .select({ id: schema.rsvps.eventId, n: sql<number>`count(*)::int` })
-        .from(schema.rsvps)
-        .where(and(inArray(schema.rsvps.eventId, rows.map((r) => r.id)), eq(schema.rsvps.status, "going")))
-        .groupBy(schema.rsvps.eventId)
-    : [];
-  const goingBy = Object.fromEntries(going.map((g) => [g.id, g.n]));
+// Every approved event, the names it refers to and its RSVP count, shared for up
+// to a minute; approving an event clears it (see lib/cache). Dates are worked out
+// per request below, so "upcoming" is always exact.
+const approvedEventData = unstable_cache(
+  async () => {
+    const rows = await db.select().from(E).where(eq(E.moderationStatus, "approved"));
+    const refs: Ref[] = rows.flatMap((e) => [e.venue, e.organizer, ...((e.performers as Ref[]) ?? [])].filter(Boolean) as Ref[]);
+    const n = await names(refs);
+    const going = rows.length
+      ? await db
+          .select({ id: schema.rsvps.eventId, n: sql<number>`count(*)::int` })
+          .from(schema.rsvps)
+          .where(and(inArray(schema.rsvps.eventId, rows.map((r) => r.id)), eq(schema.rsvps.status, "going")))
+          .groupBy(schema.rsvps.eventId)
+      : [];
+    return { rows, n, goingBy: Object.fromEntries(going.map((g) => [g.id, g.n])) as Record<string, number> };
+  },
+  ["approved-events"],
+  { revalidate: REUSE_SECONDS, tags: [CACHE_TAGS.events] },
+);
+
+async function loadApproved(timeZone: string, now: Date) {
+  const { rows, n, goingBy } = await approvedEventData();
   const parents = Object.fromEntries(rows.map((r) => [r.id, r.title]));
 
   return rows.map((e) => {
@@ -81,7 +94,7 @@ export type EventFilter = "week" | "weekend" | "free" | "kids" | "";
 
 /** Approved events whose next occurrence hasn't ended, soonest first. */
 export async function upcomingEvents(timeZone: string, filter: EventFilter = "", now = new Date()) {
-  const all = await loadEvents(and(eq(E.moderationStatus, "approved")), timeZone, now);
+  const all = await loadApproved(timeZone, now);
   const today = localNow(now, timeZone).date;
   const nowMs = now.getTime();
   let list = all.filter((e) => e.occurrence && new Date(e.occurrence.end ?? e.occurrence.start).getTime() >= nowMs);
@@ -103,7 +116,7 @@ export async function upcomingEvents(timeZone: string, filter: EventFilter = "",
 }
 
 export async function getEvent(id: string, timeZone: string, now = new Date()) {
-  const [e] = await loadEvents(and(eq(E.id, id), eq(E.moderationStatus, "approved")), timeZone, now);
+  const e = (await loadApproved(timeZone, now)).find((x) => x.id === id);
   if (!e) return null;
   if (e.parentEventId && !e.parentTitle) {
     const [p] = await db.select({ title: E.title }).from(E).where(eq(E.id, e.parentEventId));
