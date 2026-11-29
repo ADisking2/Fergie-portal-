@@ -3,14 +3,15 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { signIn, signUp, type FormState } from "@/app/actions/auth";
+import { btn, inputCls, labelCls, linkCls } from "@/lib/ui";
 
-const input = "min-h-11 w-full rounded-button border border-border bg-white px-3 text-foreground";
-const label = "flex flex-col gap-1 font-medium";
-const button = "min-h-11 rounded-button bg-lavender px-4 font-medium text-white hover:bg-lavender-hover disabled:opacity-60";
+const input = inputCls;
+const label = labelCls;
+const button = `${btn.primary} min-h-12`;
 
 function ErrorLine({ state }: { state: FormState }) {
   return state?.error ? (
-    <p role="alert" className="rounded-button border border-caution/50 bg-danger/10 px-3 py-2 text-danger-ink">
+    <p role="alert" className="rounded-button border border-danger/40 bg-danger/10 px-3 py-2 text-danger-ink">
       {state.error}
     </p>
   ) : null;
@@ -35,7 +36,7 @@ export function SignInForm({ next }: { next: string }) {
       </button>
       <p className="text-muted-foreground">
         New here?{" "}
-        <Link href={`/signup?next=${encodeURIComponent(next)}`} className="font-medium text-plum underline underline-offset-4">
+        <Link href={`/signup?next=${encodeURIComponent(next)}`} className={linkCls}>
           Create an account
         </Link>
       </p>
@@ -66,7 +67,7 @@ export function SignUpForm({ next }: { next: string }) {
       </button>
       <p className="text-muted-foreground">
         Already have one?{" "}
-        <Link href={`/login?next=${encodeURIComponent(next)}`} className="font-medium text-plum underline underline-offset-4">
+        <Link href={`/login?next=${encodeURIComponent(next)}`} className={linkCls}>
           Sign in
         </Link>
       </p>

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { ArrowRight, ShieldCheck, Store, UserRound } from "lucide-react";
 import { redirect } from "next/navigation";
+import { card } from "@/lib/ui";
 import { demoSignIn } from "@/app/actions/auth";
 import { SignInForm } from "@/components/AuthForms";
 import { getCurrentUser } from "@/lib/auth";
@@ -7,9 +9,9 @@ import { getCurrentUser } from "@/lib/auth";
 export const metadata: Metadata = { title: "Sign in" };
 
 const DEMOS = [
-  { id: "u_demo_resident", label: "Demo resident", note: "Post to the board, claim a business, flag a mistake" },
-  { id: "u_demo_owner", label: "Demo business owner", note: "Verified owner of Bannock Bakehouse" },
-  { id: "u_demo_admin", label: "Demo admin", note: "Work the review queue" },
+  { id: "u_demo_resident", label: "Demo resident", note: "Post to the board, claim a business, flag a mistake", Icon: UserRound },
+  { id: "u_demo_owner", label: "Demo business owner", note: "Verified owner of Bannock Bakehouse", Icon: Store },
+  { id: "u_demo_admin", label: "Demo admin", note: "Work the review queue", Icon: ShieldCheck },
 ];
 
 type Props = { searchParams: Promise<{ next?: string }> };
@@ -36,10 +38,16 @@ export default async function Login({ searchParams }: Props) {
                 <input type="hidden" name="next" value={next} />
                 <button
                   type="submit"
-                  className="flex min-h-14 w-full flex-col items-start rounded-card border border-border bg-white bg-white px-4 py-2 text-left hover:bg-muted"
+                  className="group card-lift flex min-h-16 w-full items-center gap-3 rounded-card border border-border bg-white px-4 py-3 text-left hover:border-lavender hover:shadow-[0_12px_32px_-16px_rgba(30,20,60,0.18)]"
                 >
-                  <span className="font-semibold text-foreground">{d.label}</span>
-                  <span className="text-sm text-muted-foreground">{d.note}</span>
+                  <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-button bg-lavender/30 text-plum">
+                    <d.Icon className="size-5" />
+                  </span>
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="font-bold text-foreground">{d.label}</span>
+                    <span className="text-sm text-muted-foreground">{d.note}</span>
+                  </span>
+                  <ArrowRight aria-hidden="true" className="size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-foreground" />
                 </button>
               </form>
             </li>
@@ -47,7 +55,7 @@ export default async function Login({ searchParams }: Props) {
         </ul>
       </section>
 
-      <section aria-labelledby="email" className="flex flex-col gap-3 border-t border-border pt-6">
+      <section aria-labelledby="email" className={`flex flex-col gap-3 ${card}`}>
         <h2 id="email" className="text-lg font-bold">Sign in with email</h2>
         <SignInForm next={next} />
       </section>
