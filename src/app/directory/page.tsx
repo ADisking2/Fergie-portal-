@@ -9,8 +9,8 @@ import { deviceFrom, isRealVisit, listCategories, logActivity, searchBusinesses,
 import { answerSentence, DAY_NAMES, hoursOnDay } from "@/lib/hours";
 import type { ParsedQuery } from "@/lib/search";
 import { getTown } from "@/lib/town";
-import { btn, chip, listGroup } from "@/lib/ui";
-import { ChevronDown, SearchX } from "lucide-react";
+import { btn, chip, linkCls, listGroup } from "@/lib/ui";
+import { ChevronDown, Plus, SearchX } from "lucide-react";
 
 type Props = { searchParams: Promise<{ q?: string; category?: string; open?: string; closed?: string }> };
 
@@ -100,24 +100,32 @@ export default async function Directory({ searchParams }: Props) {
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-1">
         <h1 className="text-[1.75rem] font-bold leading-[1.12] tracking-[-0.02em] sm:text-4xl">{heading}</h1>
-        <p className="text-sm text-muted-foreground sm:text-base">
-          {searching && shown.length > 0 && (
-            <>
-              {onlyClosed
-                ? `${closedMatches.length === 1 ? "It matches" : `${closedMatches.length} places match`} your search, but nothing that matches is open right now. `
-                : sentence
-                  ? `Best match for “${asked}”${rest.length ? `, ${rest.length} more below` : ""}. `
-                  : ""}
-              {ranking}
-            </>
-          )}
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-sm text-muted-foreground sm:text-base">
+            {searching && shown.length > 0 && (
+              <>
+                {onlyClosed
+                  ? `${closedMatches.length === 1 ? "It matches" : `${closedMatches.length} places match`} your search, but nothing that matches is open right now. `
+                  : sentence
+                    ? `Best match for “${asked}”${rest.length ? `, ${rest.length} more below` : ""}. `
+                    : ""}
+                {ranking}
+              </>
+            )}
+            {!searching && (
+              <>
+                {results.length} {results.length === 1 ? "business" : "businesses"}
+                {show === "open" ? " open now" : show === "closed" ? " closed now" : ""}, A to Z.
+              </>
+            )}
+          </p>
           {!searching && (
-            <>
-              {results.length} {results.length === 1 ? "business" : "businesses"}
-              {show === "open" ? " open now" : show === "closed" ? " closed now" : ""}, A to Z.
-            </>
+            <Link href="/directory/new" className={`${btn.dark} shrink-0 max-sm:gap-1.5 max-sm:px-3.5 sm:min-h-12`}>
+              <Plus aria-hidden="true" className="size-4" />
+              Add business
+            </Link>
           )}
-        </p>
+        </div>
       </div>
 
       {/* Open now / Closed / All first, then the category: a picker on phones, chips from 640px up.
@@ -161,6 +169,9 @@ export default async function Directory({ searchParams }: Props) {
               <>
                 <p className="max-w-sm text-lg font-semibold">If it should be in {townName}&apos;s directory, let the town know.</p>
                 <ReportMissing query={asked} townName={townName} />
+                <Link href="/directory/new" className={`${linkCls} inline-flex min-h-11 items-center`}>
+                  Know one that&apos;s missing? Add a business
+                </Link>
               </>
             ) : (
               <p className="max-w-sm text-lg font-semibold">

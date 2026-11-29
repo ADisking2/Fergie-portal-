@@ -7,6 +7,7 @@ import { NotAllowed, decideBoardPost, decideQueueItem, type Decision } from "@/l
 const KIND_WORDS: Record<string, string> = {
   claim: "claim", edit: "edit", correction_flag: "flag", removal_request: "closure report", event: "event",
   creator_work: "creator's work", reported_reply: "reported reply", reported_post: "reported post",
+  new_business: "new business", new_event: "new event",
 };
 
 function back(msg: string, tone: "ok" | "error" = "ok"): never {
@@ -41,7 +42,9 @@ async function decide(form: FormData, decision: Decision) {
     } else {
       const r = await decideQueueItem(user, id, decision, note);
       if (!r.ok) back(r.error, "error");
-      msg = `${KIND_WORDS[r.kind] ?? r.kind}${r.businessName ? ` for ${r.businessName}` : ""}: ${r.status}.`;
+      if (r.created) msg = `“${r.businessName}” is now ${r.created.kind === "business" ? "in the directory" : "on the events page"}.`;
+      else if (r.kind === "new_business" || r.kind === "new_event") msg = `${KIND_WORDS[r.kind]} “${r.businessName}”: ${r.status}.`;
+      else msg = `${KIND_WORDS[r.kind] ?? r.kind}${r.businessName ? ` for ${r.businessName}` : ""}: ${r.status}.`;
       msg = msg.charAt(0).toUpperCase() + msg.slice(1);
     }
   } catch (err) {

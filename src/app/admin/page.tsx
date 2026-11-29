@@ -4,8 +4,13 @@ import { btn, card, chip, inputCls, linkCls, pill } from "@/lib/ui";
 import { approveAction, rejectAction } from "@/app/actions/admin";
 import { requireRole } from "@/lib/auth";
 import { describeChange, type Proposal } from "@/lib/edits";
+import { listCategories } from "@/lib/businesses";
+import { eventWhen } from "@/lib/dates";
 import { formatDate } from "@/lib/facts";
+import { DAY_NAMES, formatRanges, WEEK_ORDER } from "@/lib/hours";
 import { listQueue, recentDecisions } from "@/lib/moderation";
+import { EVENT_TYPES, hoursFromProposal, RELATIONSHIPS } from "@/lib/submissionRules";
+import { getTown } from "@/lib/town";
 
 export const metadata: Metadata = { title: "Review queue", robots: { index: false } };
 
@@ -18,6 +23,8 @@ const KINDS: Record<string, { label: string; approve: string; reject: string }> 
   reported_reply: { label: "Reported reply", approve: "Remove reply", reject: "Keep reply" },
   reported_post: { label: "Reported post", approve: "Remove post", reject: "Keep post" },
   event: { label: "Event", approve: "Approve", reject: "Reject" },
+  new_business: { label: "New business", approve: "Add to the directory", reject: "Reject" },
+  new_event: { label: "New event", approve: "Publish event", reject: "Reject" },
   creator_work: { label: "Creator's work", approve: "Confirm ownership", reject: "Reject" },
 };
 
@@ -31,6 +38,54 @@ const HOLD: Record<string, string> = {
 };
 
 type Props = { searchParams: Promise<{ kind?: string; ok?: string; error?: string }> };
+
+/** What a resident sent in, laid out so the admin can check each fact before it goes live. */
+function NewSubmission({ kind, p, categories, tz }: { kind: string; p: Proposal; categories: Record<string, string>; tz: string }) {
+  const s = (k: string) => (typeof p[k] === "string" ? (p[k] as string) : "");
+  let rows: [string, string][];
+  if (kind === "new_business") {
+    const hours = hoursFromProposal(p);
+    rows = [
+      ["How they know it", RELATIONSHIPS[s("relationship")] ?? s("relationship")],
+      ["Category", [categories[s("category")] ?? s("category"), s("subcategory")].filter(Boolean).join(" · ")],
+      ["Address", [s("street"), s("neighbourhood")].filter(Boolean).join(", ")],
+      ["What they do", s("description")],
+      ["Phone", s("phone")],
+      ["Website", s("website")],
+      ["Booking link", s("booking_url")],
+      [
+        "Hours",
+        hours
+          ? WEEK_ORDER.map((d) => `${DAY_NAMES[d].slice(0, 3)} ${hours[d]?.length ? formatRanges(hours[d]) : "closed"}`).join("; ")
+          : "Not given (the listing will say “Hours unknown”)",
+      ],
+      ["Hours note", s("hours_note")],
+    ];
+  } else {
+    const ends = s("ends") ? eventWhen(s("ends"), tz).split(" · ")[1] : "";
+    rows = [
+      ["Kind", EVENT_TYPES[s("type")] ?? "Something else"],
+      ["When", `${eventWhen(s("starts"), tz)}${ends ? ` to ${ends}` : ""}`],
+      ["Where", s("location_text")],
+      ["Cost", p.is_free === true ? "Free" : typeof p.price === "number" ? `From $${p.price}` : "Not sure"],
+      ["About", s("description")],
+      ["Link", s("rsvp_url")],
+      ["Organised by", s("organizer_business")],
+    ];
+  }
+  return (
+    <dl className="grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[10rem_1fr]">
+      {rows
+        .filter(([, v]) => v)
+        .map(([k, v]) => (
+          <div key={k} className="contents">
+            <dt className="font-medium text-muted-foreground">{k}</dt>
+            <dd className="mb-1 break-words sm:mb-0">{v}</dd>
+          </div>
+        ))}
+    </dl>
+  );
+}
 
 function Decide({ target, id, kind }: { target: "queue" | "post"; id: string; kind: string }) {
   const k = KINDS[kind] ?? { approve: "Approve", reject: "Reject" };
@@ -58,7 +113,9 @@ export default async function Admin({ searchParams }: Props) {
   // Checked on the server: non-admins are redirected before any data is read.
   await requireRole("admin", "/admin");
   const { kind = "", ok, error } = await searchParams;
-  const [{ items, posts, currentById, repliesById }, log] = await Promise.all([listQueue(), recentDecisions()]);
+  const [{ items, posts, currentById, repliesById }, log, cats, town] = await Promise.all([listQueue(), recentDecisions(), listCategories(), getTown()]);
+  const categories = Object.fromEntries(cats.map((c) => [c.id, c.name]));
+  const tz = town?.timezone ?? "America/Toronto";
 
   const counts: Record<string, number> = { post: posts.length };
   for (const i of items) counts[i.item.kind] = (counts[i.item.kind] ?? 0) + 1;
@@ -126,8 +183,16 @@ export default async function Admin({ searchParams }: Props) {
                   </h2>
                   <p className="mt-1"><span className={`${pill.base} ${pill.tag}`}>{k?.label ?? item.kind}</span></p>
                 </div>
+              ) : proposal && (item.kind === "new_business" || item.kind === "new_event") ? (
+                <div>
+                  <h2 className="text-lg font-bold">{String(proposal.name ?? proposal.title ?? "")}</h2>
+                  <p className="mt-1"><span className={`${pill.base} ${pill.tag}`}>{k?.label ?? item.kind}</span></p>
+                </div>
               ) : (
                 <h2 className="text-lg font-bold">{k?.label ?? item.kind}</h2>
+              )}
+              {proposal && (item.kind === "new_business" || item.kind === "new_event") && (
+                <NewSubmission kind={item.kind} p={proposal} categories={categories} tz={tz} />
               )}
               {item.details && <p className="max-w-prose">&ldquo;{item.details}&rdquo;</p>}
 

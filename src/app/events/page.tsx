@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CalendarX } from "lucide-react";
+import { CalendarX, Plus } from "lucide-react";
 import Link from "next/link";
 import { clockTime, eventDay, eventWhen } from "@/lib/dates";
 import { upcomingEvents, type EventFilter } from "@/lib/events";
@@ -31,9 +31,15 @@ export default async function Events({ searchParams }: Props) {
 
   return (
     <div className="flex flex-col gap-5">
-      <div>
-        <h1 className="text-[1.75rem] font-bold leading-[1.12] sm:text-4xl">What&apos;s on{active ? `: ${active.label.toLowerCase()}` : ""}</h1>
-        <p className="text-sm text-muted-foreground sm:text-base">Soonest first. Free to browse, no account needed.</p>
+      <div className="flex items-start justify-between gap-2 sm:items-end sm:gap-3">
+        <div className="flex flex-col gap-1">
+          <h1 className="text-[1.75rem] font-bold leading-[1.12] sm:text-4xl">What&apos;s on{active ? `: ${active.label.toLowerCase()}` : ""}</h1>
+          <p className="text-sm text-muted-foreground sm:text-base">Soonest first. Free to browse, no account needed.</p>
+        </div>
+        <Link href="/events/new" className={`${btn.dark} shrink-0 max-sm:gap-1.5 max-sm:px-3.5 sm:min-h-12`}>
+          <Plus aria-hidden="true" className="size-4" />
+          Add event
+        </Link>
       </div>
       <ul aria-label="Filter events" className={chipRow}>
         {FILTERS.map((f) => (

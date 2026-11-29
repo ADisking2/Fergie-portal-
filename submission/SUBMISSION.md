@@ -89,7 +89,7 @@ Deploying (Render + Neon): [docs/DEPLOY.md](../docs/DEPLOY.md).
 | C2. Business directory, useful without logging in | Yes | `/directory`: search by name or need (typos and plain questions like "is the pharmacy open?" work), 12 categories, Open now / Closed / All tabs with counts (businesses with unknown hours appear only under All, never as closed). On phones the list is condensed: a category picker instead of chips, and each row keeps status, Call and Directions, with the rest on the business page. Business pages (`/business/riverside-pharmacy`): what it does, where, open or closed now, today's and weekly hours, holiday hours, Call / Directions / Website / Book. | |
 | C3. Claimable business pages that verified owners can edit | Yes | "Claim it" on any unclaimed business; admin verifies in the queue; the verified owner's edits go live at once. Every section of a business page names its source and date, and "Where these facts come from" lists them all. Hours older than 90 days say "may be out of date"; unknown hours say "Hours unknown". | |
 | C4. Community board, with shareable posts | Yes | `/board`: residents post; posts wait for review; approved posts are public with threaded replies and reactions from the seed. Each post has a share button (phone share sheet, WhatsApp, Facebook, text, email, copy link), Open Graph tags and its own preview image. | |
-| C5. Admin review queue | Yes | `/admin`: held board posts, claims, edits from anyone who isn't the verified owner, flags, closure reports, reported posts and replies, events and creator works. Approve or reject does what each kind needs; every decision is logged with who, when and a note. | |
+| C5. Admin review queue | Yes | `/admin`: held board posts, claims, edits from anyone who isn't the verified owner, flags, closure reports, reported posts and replies, events and creator works, and new businesses and events sent in by residents ("Add business" on `/directory`, "Add event" on `/events`). Approve or reject does what each kind needs: approving a new business or event creates it, with the sender named as its source and unknown hours left as "Hours unknown"; every decision is logged with who, when and a note. | |
 
 ---
 
@@ -116,7 +116,7 @@ We added no datasets. The other manifest entries (`census-2021-weights`, `met-op
 
 ## Principles
 
-**1. Useful without an account.** Search, every business page, open-now answers, events with Add to calendar, the board, sharing, the JSON API and the MCP server all work signed out. An account is needed only to post, reply, react, claim or flag, so there is someone the review queue can hold accountable.
+**1. Useful without an account.** Search, every business page, open-now answers, events with Add to calendar, the board, sharing, the JSON API and the MCP server all work signed out. An account is needed only to post, reply, react, claim, flag or add a business or event, so there is someone the review queue can hold accountable.
 
 **2. Don't stand in the way.** Every business page leads with Call, Directions, Website and Book, which go straight to the business. Event pages link to the organizer and to tickets elsewhere. The MCP server tells assistants to give the business's page and contact details rather than answer in place. Board posts link to the businesses they mention. We don't host menus, checkouts or messaging between people and shops.
 
@@ -160,7 +160,8 @@ We added no datasets. The other manifest entries (`census-2021-weights`, `met-op
 ## What's not done
 
 - Text-a-question and the WhatsApp line (Corkboard), event reminders, the town map and the news feed: not built.
-- Owners and groups can't add events yet; approving an "event" queue item only marks it decided.
+- Groups can't list an event under the group's name yet; only a verified owner can name their business as the organiser. The seed's older "event" queue items are text notes, so approving one only marks it decided.
+- New businesses get the plain schema.org type `LocalBusiness` and no map pin until someone adds them.
 - The paid "Plus" tier: not built, not even as a mock-up.
 - Grouping missed searches by meaning (e.g. with an LLM): not built; keyword grouping only.
 - Email is never sent (out of scope), and there is no password reset.
@@ -174,7 +175,7 @@ We added no datasets. The other manifest entries (`census-2021-weights`, `met-op
   A second critique, run midway through the restyle, scored 28 out of 40; its priority issues were fixed too. None of it has been tested by residents.
 - The site has no dark mode.
 - Six businesses use two schema.org types (for example `VeterinaryCare` with `LocalBusiness`, as given in the seed). One offline validator we used doesn't support that; all other business and event pages pass it with no warnings.
-- With another week: reminders by text, owners posting events, grouping missed searches by meaning, and testing with real residents.
+- With another week: reminders by text, grouping missed searches by meaning, and testing with real residents.
 
 ---
 
