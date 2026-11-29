@@ -44,3 +44,18 @@ export const pill = {
 export const card = "rounded-card border border-border bg-white p-4 sm:p-5";
 /** A card that is itself a link target: the border warms to lavender on hover. */
 export const cardHover = `${card} card-lift hover:border-lavender hover:shadow-[0_12px_32px_-16px_rgba(30,20,60,0.18)]`;
+
+/*
+ * Lists on phones: one bordered panel with a hairline between rows, instead of a
+ * stack of separate cards. From 640px up, each row is its own card again.
+ */
+export const listGroup =
+  "flex flex-col max-sm:divide-y max-sm:divide-border max-sm:overflow-hidden max-sm:rounded-card max-sm:border max-sm:border-border max-sm:bg-white sm:gap-3";
+/** A row in a listGroup that becomes a card from 640px up. */
+export const listRow = "bg-white px-4 py-3.5 sm:rounded-card sm:border sm:border-border sm:p-5";
+/** The same, for rows that are one big link: pressed tint on phones, lavender lift on hover. */
+export const listRowLink = `${listRow} card-lift transition-colors active:bg-muted sm:active:bg-white sm:hover:border-lavender sm:hover:shadow-[0_12px_32px_-16px_rgba(30,20,60,0.18)]`;
+
+/** A row of chips that swipes sideways on phones and wraps from 640px up. */
+export const chipRow =
+  "-mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0";
