@@ -22,9 +22,9 @@ If judges can't reach it from this file, they can't judge it.
 
 Fergie Front Door is a town-run portal that answers "who does this, is it open, and how do I reach them?" for residents and visitors without an account, with the source and date of every fact. It also makes Fergie readable by AI assistants through structured data and a public MCP server, and turns searches that find nothing into a demand map the town and its BIA can act on.
 
-**Live URL:** _To add after deploying to Render (see [docs/DEPLOY.md](../docs/DEPLOY.md))._
+**Live URL:** https://fergie-portal-wz7w.onrender.com (deployment notes: [docs/DEPLOY.md](../docs/DEPLOY.md))
 
-**Demo video:** _To add._
+**Demo video:** https://youtu.be/phBgvCDunCU
 
 **Public repo:** https://github.com/ADisking2/Fergie-portal-
 
