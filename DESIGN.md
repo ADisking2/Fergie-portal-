@@ -30,6 +30,18 @@ typography:
     fontWeight: 700
     lineHeight: 1.08
     letterSpacing: "-0.03em"
+  display-phone:
+    fontFamily: "Manrope, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "2.375rem"
+    fontWeight: 700
+    lineHeight: 1.08
+    letterSpacing: "-0.03em"
+  headline-phone:
+    fontFamily: "Manrope, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "1.75rem"
+    fontWeight: 700
+    lineHeight: 1.12
+    letterSpacing: "-0.02em"
   headline:
     fontFamily: "Manrope, ui-sans-serif, system-ui, sans-serif"
     fontSize: "2.25rem"
@@ -52,6 +64,16 @@ typography:
     fontSize: "0.875rem"
     fontWeight: 600
     lineHeight: 1.43
+  nav:
+    fontFamily: "Manrope, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "0.9375rem"
+    fontWeight: 600
+    lineHeight: 1.4
+  control:
+    fontFamily: "Manrope, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 600
+    lineHeight: 1.5
 rounded:
   focus: "4px"
   pill: "8px"
@@ -188,6 +210,9 @@ A white, warm-neutral base with one lavender for action and four state colours, 
 - **Title** (700, 1.125–1.5rem, 1.25): card names, section headings.
 - **Body** (460, 1.0625rem / 17 px, 1.55): all reading text. Inputs are at least 16 px.
 - **Label** (600, 0.875rem): pills, chips, hints, sources.
+- **Nav** (600, 0.9375rem): main nav pills.
+- **Control** (600, 1rem): text in buttons and inputs; the floor that keeps iPhones from zooming into fields.
+- **Phone steps:** page h1s are 1.75rem on phones (Headline-phone) and the home headline 2.375rem (Display-phone), rising at 640 px.
 
 ### Named Rules
 **The Heading Weight Rule.** Headings are bold (700) with negative tracking; body stays at 460. Never use medium or semibold for page headings.

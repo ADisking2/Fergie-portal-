@@ -164,14 +164,14 @@ We added no datasets. The other manifest entries (`census-2021-weights`, `met-op
 - The paid "Plus" tier: not built, not even as a mock-up.
 - Grouping missed searches by meaning (e.g. with an LLM): not built; keyword grouping only.
 - Email is never sent (out of scope), and there is no password reset.
-- The design system is written down in [DESIGN.md](../DESIGN.md) and the product context in [PRODUCT.md](../PRODUCT.md). We ran the Impeccable design skill's critique on the resident pages: it scored 26 out of 40 and found 5 priority issues, all fixed since. The fixes:
+- The visual style follows a Lovable template used as a reference only (`design/reference/upvote/`), with darker text shades and larger tap targets for accessibility. The design system is written down in [DESIGN.md](../DESIGN.md) and the product context in [PRODUCT.md](../PRODUCT.md). We ran the Impeccable design skill's critique on the resident pages: it scored 26 out of 40 and found 5 priority issues, all fixed since. The fixes:
   - "Open now" no longer says a closed match doesn't exist.
   - The owner dashboard no longer lets hidden small counts be worked out from the total.
   - The home page shows today in town instead of all 93 businesses.
   - Results lead with a one-line answer.
   - The open/closed sign shows old hours on the sign itself.
 
-  None of it has been tested by residents, and we didn't re-run the critique after the fixes.
+  A second critique, run midway through the restyle, scored 28 out of 40; its priority issues were fixed too. None of it has been tested by residents.
 - The site has no dark mode.
 - Six businesses use two schema.org types (for example `VeterinaryCare` with `LocalBusiness`, as given in the seed). One offline validator we used doesn't support that; all other business and event pages pass it with no warnings.
 - With another week: reminders by text, owners posting events, grouping missed searches by meaning, and testing with real residents.
@@ -200,10 +200,14 @@ We added no datasets. The other manifest entries (`census-2021-weights`, `met-op
 | Zod | colinhacks/zod | MIT |
 | Vitest, tsx, esbuild, TypeScript | vitest-dev, privatenumber, evanw, microsoft | MIT, MIT, MIT, Apache-2.0 |
 | PostgreSQL 17 (Docker image) | postgresql.org | PostgreSQL License |
+| Lucide icons (lucide-react) | lucide-icons/lucide | ISC |
+| Manrope font (via next/font) | Google Fonts, Mikhail Sharanda | SIL Open Font License 1.1 |
 | Node.js 24 (Docker image) | nodejs.org | MIT |
 | Fergie seed data | Track, `data/seed/` | The Unlicense |
 
-Fonts are the device's own system fonts; there are no icon sets or images from elsewhere.
+Lovable "Feature Request & Voting Board" template, used as a visual design reference only.
+
+There are no images from elsewhere.
 
 ---
 

@@ -125,7 +125,7 @@ export default async function PostPage({ params, searchParams }: Props) {
       {error && <p role="alert" className="rounded-card border border-danger/40 bg-danger/10 p-4 text-danger-ink">{error}</p>}
 
       <header className="flex flex-col gap-2">
-        <h1 className="text-[2rem] font-bold leading-[1.1] sm:text-4xl">{post.title}</h1>
+        <h1 className="text-[1.75rem] font-bold leading-[1.12] sm:text-4xl">{post.title}</h1>
         <p className="text-sm text-muted-foreground">
           <span className={`${pill.base} ${pill.tag} mr-2`}>{POST_KINDS[post.kind]?.label ?? post.kind}</span>
           {hood ? `${hood} · ` : ""}{postingAsName ? <>{postingAsName}, posted by {author}</> : author} · {dateTime(post.created)}
