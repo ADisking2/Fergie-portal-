@@ -8,7 +8,7 @@ export const contentType = "image/png";
 export default async function Icon() {
   const initial = ((await getTown())?.name ?? "F").charAt(0).toUpperCase();
   return new ImageResponse(
-    <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", background: "#1e5a5c", color: "#faf7f1", fontSize: 340, fontWeight: 700, fontFamily: "serif" }}>
+    <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", background: "#121130", color: "#ffffff", fontSize: 340, fontWeight: 700, fontFamily: "serif" }}>
       {initial}
     </div>,
     size,

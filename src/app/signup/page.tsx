@@ -13,8 +13,8 @@ export default async function SignUp({ searchParams }: Props) {
   if (await getCurrentUser()) redirect(next);
   return (
     <div className="mx-auto flex max-w-md flex-col gap-6">
-      <h1 className="font-serif text-3xl font-semibold">Create an account</h1>
-      <p className="text-ink-soft">We only ask for a name, an email and a password. Nothing else.</p>
+      <h1 className="text-[1.75rem] font-bold leading-[1.12] sm:text-4xl">Create an account</h1>
+      <p className="text-muted-foreground">We only ask for a name, an email and a password. Nothing else.</p>
       <SignUpForm next={next} />
     </div>
   );

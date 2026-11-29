@@ -3,14 +3,15 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { signIn, signUp, type FormState } from "@/app/actions/auth";
+import { btn, inputCls, labelCls, linkCls } from "@/lib/ui";
 
-const input = "min-h-11 w-full rounded-lg border border-stone-300 bg-white px-3 text-ink";
-const label = "flex flex-col gap-1 font-medium";
-const button = "min-h-11 rounded-lg bg-river px-4 font-medium text-white hover:bg-river-dark disabled:opacity-60";
+const input = inputCls;
+const label = labelCls;
+const button = `${btn.primary} min-h-12`;
 
 function ErrorLine({ state }: { state: FormState }) {
   return state?.error ? (
-    <p role="alert" className="rounded-lg border border-brick/40 bg-brick/10 px-3 py-2 text-brick-dark">
+    <p role="alert" className="rounded-button border border-danger/40 bg-danger/10 px-3 py-2 text-danger-ink">
       {state.error}
     </p>
   ) : null;
@@ -33,9 +34,9 @@ export function SignInForm({ next }: { next: string }) {
       <button className={button} disabled={pending}>
         {pending ? "Signing in…" : "Sign in"}
       </button>
-      <p className="text-ink-soft">
+      <p className="text-muted-foreground">
         New here?{" "}
-        <Link href={`/signup?next=${encodeURIComponent(next)}`} className="font-medium text-river underline underline-offset-4">
+        <Link href={`/signup?next=${encodeURIComponent(next)}`} className={linkCls}>
           Create an account
         </Link>
       </p>
@@ -58,15 +59,15 @@ export function SignUpForm({ next }: { next: string }) {
         <input className={input} name="email" type="email" autoComplete="email" required defaultValue={state?.email} />
       </label>
       <label className={label}>
-        Password <span className="text-sm font-normal text-ink-soft">At least 8 characters</span>
+        Password <span className="text-sm font-normal text-muted-foreground">At least 8 characters</span>
         <input className={input} name="password" type="password" autoComplete="new-password" required minLength={8} />
       </label>
       <button className={button} disabled={pending}>
         {pending ? "Creating account…" : "Create account"}
       </button>
-      <p className="text-ink-soft">
+      <p className="text-muted-foreground">
         Already have one?{" "}
-        <Link href={`/login?next=${encodeURIComponent(next)}`} className="font-medium text-river underline underline-offset-4">
+        <Link href={`/login?next=${encodeURIComponent(next)}`} className={linkCls}>
           Sign in
         </Link>
       </p>

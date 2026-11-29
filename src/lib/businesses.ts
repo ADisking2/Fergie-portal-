@@ -52,6 +52,8 @@ export type SearchResult = {
   query: ParsedQuery;
   results: BusinessListItem[];
   closest: BusinessListItem[];
+  /** With "Open now" on: businesses that match the words but are closed right now. */
+  closedMatches: BusinessListItem[];
 };
 
 /**
@@ -77,10 +79,17 @@ export async function searchBusinesses(opts: {
   } else {
     results = rows; // already A to Z
   }
-  if (opts.openNow) results = results.filter((r) => r.open.kind === "open");
+  // "Open now" hides closed matches, but a closed match is still a match: say so
+  // instead of claiming nothing in town matches.
+  let closedMatches: BusinessListItem[] = [];
+  if (opts.openNow) {
+    const matching = results;
+    results = results.filter((r) => r.open.kind === "open");
+    if (!results.length) closedMatches = matching;
+  }
 
-  const near = results.length ? [] : closest(rows, query);
-  return { query, results, closest: near };
+  const near = results.length || closedMatches.length ? [] : closest(rows, query);
+  return { query, results, closest: near, closedMatches };
 }
 
 export async function listCategories() {

@@ -8,7 +8,7 @@ export function CopyField({ value, label }: { value: string; label: string }) {
     <div className="flex flex-col gap-1">
       <span className="text-sm font-medium">{label}</span>
       <div className="flex gap-2">
-        <input readOnly value={value} aria-label={label} onFocus={(e) => e.currentTarget.select()} className="min-h-11 w-full min-w-0 rounded-lg border border-stone-300 bg-white px-3 font-mono text-sm" />
+        <input readOnly value={value} aria-label={label} onFocus={(e) => e.currentTarget.select()} className="min-h-11 w-full min-w-0 rounded-button border border-border bg-white px-3 font-mono text-sm" />
         <button
           type="button"
           onClick={async () => {
@@ -20,7 +20,7 @@ export function CopyField({ value, label }: { value: string; label: string }) {
               /* the field is selectable as a fallback */
             }
           }}
-          className="min-h-11 shrink-0 rounded-lg bg-river px-4 font-semibold text-white hover:bg-river-dark"
+          className="min-h-11 shrink-0 rounded-button bg-lavender px-4 font-semibold text-foreground hover:bg-lavender-hover"
         >
           {copied ? "Copied" : "Copy"}
         </button>

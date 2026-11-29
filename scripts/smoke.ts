@@ -50,10 +50,14 @@ async function main() {
   check("health check queries the database", health.status === 200 && (await health.json()).ok === true);
 
   const home = await (await get("/")).text();
-  check("home lists businesses from the database", (home.match(/<article/g) ?? []).length >= 50);
+  check("home shows everyday essentials from the database", home.includes("Riverside Pharmacy") && home.includes("Browse all"));
+  const all = await (await get("/directory")).text();
+  check("directory lists every business", (all.match(/<article/g) ?? []).length >= 50);
 
   const pharmacy = await (await get("/directory?q=is%20the%20pharmacy%20open%3F")).text();
   check("first journey: 'is the pharmacy open?' finds Riverside Pharmacy", pharmacy.includes("Riverside Pharmacy") && /Open now|Closed now/.test(pharmacy));
+  const openOnly = await (await get("/directory?q=is%20the%20pharmacy%20open%3F&open=1")).text();
+  check("'Open now' never says a closed match doesn't exist", openOnly.includes("Riverside Pharmacy") && !openOnly.includes("No business in"));
   check("typo 'farmacy' still finds it", (await (await get("/directory?q=farmacy")).text()).includes("Riverside Pharmacy"));
   check("no match offers Report missing", (await (await get("/directory?q=bike%20repair")).text()).includes("Report missing"));
 

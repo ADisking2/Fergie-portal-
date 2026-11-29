@@ -126,7 +126,7 @@ We added no datasets. The other manifest entries (`census-2021-weights`, `met-op
 **4. Groups, not people.** Business dashboards show totals only, and any count under 5 reads "Fewer than 5". The demand map shows a need only after it came up in 5+ separate visits, and says how many needs are hidden. Searches are stored as words with no visitor ID, session ID, account or IP; searches that look like they contain a phone number, email or street address are not stored. RSVP counts are numbers, never names. Automated visitors (crawlers, link previews) aren't counted.
 *Tracking decision:* the track's default is an accept-all cookie banner with six months of consent. We changed it: we set no tracking cookie at all, so there is nothing to consent to and no banner. The only cookie is the sign-in session, set when someone signs in. We gave up per-visitor recommendations and per-person lead analytics; group counts were enough for the owner dashboard and the demand map.
 
-**5. Fair to every business.** Results are ordered by how well they match, then open now among equally good matches, then A to Z. Payment, claim status and popularity never change position, and the rule is written on the results page, on "What we collect" and in the MCP server's instructions. Unclaimed businesses get the same page, structured data and ranking as claimed ones.
+**5. Fair to every business.** Results are ordered by how well they match, then open now among equally good matches, then A to Z. Payment, claim status and popularity never change position, and the rule is written on "What we collect" (linked from every results page as "How results are ordered") and in the MCP server's instructions. Unclaimed businesses get the same page, structured data and ranking as claimed ones.
 *Conflict:* "open now first" helps someone who needs a pharmacy right now (principle 1) but favours places with long hours (principle 5). We kept it only as a tie-breaker between equally good matches, made "Open now" a filter people choose, and say so openly.
 
 **Where this could hurt someone, and what we did**
@@ -164,7 +164,14 @@ We added no datasets. The other manifest entries (`census-2021-weights`, `met-op
 - The paid "Plus" tier: not built, not even as a mock-up.
 - Grouping missed searches by meaning (e.g. with an LLM): not built; keyword grouping only.
 - Email is never sent (out of scope), and there is no password reset.
-- The design follows its own small system (limestone, river and brick colours, large tap targets) and was checked at phone width with automated tests, but wasn't run through a separate design tool or tested by residents.
+- The visual style follows a Lovable template used as a reference only (`design/reference/upvote/`), with darker text shades and larger tap targets for accessibility. The design system is written down in [DESIGN.md](../DESIGN.md) and the product context in [PRODUCT.md](../PRODUCT.md). We ran the Impeccable design skill's critique on the resident pages: it scored 26 out of 40 and found 5 priority issues, all fixed since. The fixes:
+  - "Open now" no longer says a closed match doesn't exist.
+  - The owner dashboard no longer lets hidden small counts be worked out from the total.
+  - The home page shows today in town instead of all 93 businesses.
+  - Results lead with a one-line answer.
+  - The open/closed sign shows old hours on the sign itself.
+
+  A second critique, run midway through the restyle, scored 28 out of 40; its priority issues were fixed too. None of it has been tested by residents.
 - The site has no dark mode.
 - Six businesses use two schema.org types (for example `VeterinaryCare` with `LocalBusiness`, as given in the seed). One offline validator we used doesn't support that; all other business and event pages pass it with no warnings.
 - With another week: reminders by text, owners posting events, grouping missed searches by meaning, and testing with real residents.
@@ -193,10 +200,14 @@ We added no datasets. The other manifest entries (`census-2021-weights`, `met-op
 | Zod | colinhacks/zod | MIT |
 | Vitest, tsx, esbuild, TypeScript | vitest-dev, privatenumber, evanw, microsoft | MIT, MIT, MIT, Apache-2.0 |
 | PostgreSQL 17 (Docker image) | postgresql.org | PostgreSQL License |
+| Lucide icons (lucide-react) | lucide-icons/lucide | ISC |
+| Manrope font (via next/font) | Google Fonts, Mikhail Sharanda | SIL Open Font License 1.1 |
 | Node.js 24 (Docker image) | nodejs.org | MIT |
 | Fergie seed data | Track, `data/seed/` | The Unlicense |
 
-Fonts are the device's own system fonts; there are no icon sets or images from elsewhere.
+Lovable "Feature Request & Voting Board" template, used as a visual design reference only.
+
+There are no images from elsewhere.
 
 ---
 

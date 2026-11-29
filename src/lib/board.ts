@@ -2,7 +2,7 @@
 // visible to its author and admins. Every write checks the user itself.
 import "server-only";
 import { randomBytes } from "node:crypto";
-import { and, asc, count, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, ne, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { hasRole, type SessionUser } from "./auth";
 import { HIDE_AFTER_REPORTS, REPORT_REASONS, allowedReactions, mentionsMoney, validatePost, validateReply, type PostInput } from "./boardRules";
@@ -297,4 +297,14 @@ export async function removePost(user: SessionUser | null, postId: string, reaso
       .where(and(eq(schema.reviewQueue.kind, "reported_post"), eq(schema.reviewQueue.postId, postId), eq(schema.reviewQueue.status, "pending")));
     await tx.insert(schema.adminActions).values({ adminUserId: user.id, action: "post.remove", targetKind: "board_post", targetId: postId, note: reason || null });
   });
+}
+
+/** A member's own posts that aren't public (waiting for review, or not published), newest first. */
+export async function unpublishedPostsBy(userId: string) {
+  return db
+    .select({ id: P.id, title: P.title, status: P.status, created: P.created, holdReason: P.holdReason, rejectionReason: P.rejectionReason })
+    .from(P)
+    .where(and(eq(P.authorUserId, userId), ne(P.status, "approved")))
+    .orderBy(desc(P.created))
+    .limit(10);
 }

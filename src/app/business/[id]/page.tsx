@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { HoursFreshness } from "@/components/BusinessCard";
 import { ContactButtons } from "@/components/ContactButtons";
 import { StatusSign } from "@/components/StatusSign";
 import { deviceFrom, getBusiness, getBusinessUpdates, isRealVisit, logActivity } from "@/lib/businesses";
-import { describeSource, formatDate, sourceFor, sourceName, type Source } from "@/lib/facts";
+import { describeSource, formatDate, sourceFor, sourceName, staleHoursSince, type Source } from "@/lib/facts";
 import {
   DAY_NAMES,
   WEEK_ORDER,
@@ -28,6 +29,7 @@ import { breadcrumbJsonLd, businessJsonLd } from "@/lib/jsonld";
 import { baseUrl } from "@/lib/site";
 import { listingAccess } from "@/lib/moderation";
 import { getTown } from "@/lib/town";
+import { btn, card, linkCls } from "@/lib/ui";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -76,8 +78,8 @@ const LANGS: Record<string, string> = {
   vi: "Vietnamese", ko: "Korean", gd: "Scottish Gaelic", ur: "Urdu",
 };
 
-const actionPrimary = "inline-flex min-h-11 items-center rounded-lg bg-river px-4 font-semibold text-white hover:bg-river-dark";
-const actionQuiet = "inline-flex min-h-11 items-center rounded-lg border-2 border-stone-300 px-4 font-medium text-ink hover:border-river hover:text-river";
+const actionPrimary = btn.primary;
+const actionQuiet = btn.secondary;
 
 const words = (v: string) => v.replace(/_/g, " ");
 
@@ -94,13 +96,13 @@ function attrValue(v: unknown): string {
 }
 
 function SourceLine({ src, fallback = "No source recorded for this." }: { src: Source | null; fallback?: string }) {
-  return <p className="text-sm text-ink-soft">{src ? `Source: ${describeSource(src)}` : fallback}</p>;
+  return <p className="text-sm text-muted-foreground">{src ? `Source: ${describeSource(src)}` : fallback}</p>;
 }
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="flex flex-col gap-2 border-t border-stone-200 pt-5">
-      <h2 className="text-xl font-semibold">{title}</h2>
+    <section className={`flex flex-col gap-3 ${card}`}>
+      <h2 className="text-lg font-bold">{title}</h2>
       {children}
     </section>
   );
@@ -144,7 +146,7 @@ export default async function BusinessPage({ params }: Props) {
   const ld = businessJsonLd({ ...b, categoryName }, { base, townName, province: b.province ?? "ON", today });
 
   return (
-    <article className="flex flex-col gap-6">
+    <article className="flex flex-col gap-4">
       <JsonLd data={ld} />
       <JsonLd
         data={breadcrumbJsonLd([
@@ -153,29 +155,29 @@ export default async function BusinessPage({ params }: Props) {
           { name: b.name, url: `${base}/business/${b.id}` },
         ])}
       />
-      <nav aria-label="Breadcrumb" className="text-sm text-ink-soft">
-        <Link href="/directory" className="underline underline-offset-4 hover:text-ink">Directory</Link>
-        {" / "}
-        <Link href={`/directory?category=${b.category}`} className="underline underline-offset-4 hover:text-ink">{categoryName}</Link>
+      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1 text-sm font-semibold text-muted-foreground">
+        <Link href="/directory" className="inline-flex min-h-11 items-center rounded-button px-1 hover:text-foreground">Directory</Link>
+        <ChevronRight aria-hidden="true" className="size-4" />
+        <Link href={`/directory?category=${b.category}`} className="inline-flex min-h-11 items-center rounded-button px-1 hover:text-foreground">{categoryName}</Link>
       </nav>
 
       {/* The answer: what it is, open or not, and how to get there. */}
-      <header className="flex flex-col gap-3">
+      <header className="flex flex-col gap-4 pb-4">
         <div>
-          <h1 className="font-serif text-3xl font-semibold leading-tight sm:text-4xl">{b.name}</h1>
-          <p className="text-lg text-ink-soft">
+          <h1 className="text-[2.25rem] font-bold leading-[1.08] tracking-[-0.03em] sm:text-5xl">{b.name}</h1>
+          <p className="text-lg text-muted-foreground">
             {b.subcategory ?? categoryName}
             {hood ? ` · ${hood}` : ""}
           </p>
         </div>
 
         {closedForGood && (
-          <p role="status" className="rounded-xl border-2 border-brick bg-brick/10 p-4 font-semibold text-brick-dark">
+          <p role="status" className="rounded-card border border-danger/40 bg-danger/10 p-4 font-semibold text-danger-ink">
             This business has closed for good.{b.dataNote ? ` ${b.dataNote}` : ""}
           </p>
         )}
 
-        {!closedForGood && <StatusSign status={status} size="lg" />}
+        {!closedForGood && <StatusSign status={status} size="lg" staleSince={staleHoursSince(b.sources, b.hours)} />}
         {hours && !closedForGood && (
           <p className="text-lg">
             <span className="font-semibold">Today:</span>{" "}
@@ -204,12 +206,12 @@ export default async function BusinessPage({ params }: Props) {
       <Section title="Where and how to reach them">
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
           {b.street && (<><dt className="font-medium">Address</dt><dd>{b.street}, {b.townName ?? townName}, {b.province ?? "ON"}</dd></>)}
-          {b.phone && (<><dt className="font-medium">Phone</dt><dd><a href={`tel:${b.phone}`} className="text-river underline underline-offset-4">{b.phone.replace(/^\+1-/, "")}</a></dd></>)}
-          {b.website && (<><dt className="font-medium">Website</dt><dd className="break-all"><a href={b.website} rel="noopener" className="text-river underline underline-offset-4">{b.website.replace(/^https?:\/\//, "")}</a></dd></>)}
+          {b.phone && (<><dt className="font-medium">Phone</dt><dd><a href={`tel:${b.phone}`} className={linkCls}>{b.phone.replace(/^\+1-/, "")}</a></dd></>)}
+          {b.website && (<><dt className="font-medium">Website</dt><dd className="break-all"><a href={b.website} rel="noopener" className={linkCls}>{b.website.replace(/^https?:\/\//, "")}</a></dd></>)}
           {b.areaServed && (<><dt className="font-medium">Serves</dt><dd>{b.areaServed}</dd></>)}
         </dl>
         <SourceLine src={contactSrc} />
-        {b.lat != null && <p className="text-sm text-ink-soft">Map location is approximate.</p>}
+        {b.lat != null && <p className="text-sm text-muted-foreground">Directions use an approximate map spot, so check the address when you get close.</p>}
       </Section>
 
       <Section title="Hours">
@@ -223,7 +225,7 @@ export default async function BusinessPage({ params }: Props) {
                   const r = hours[d] ?? [];
                   const isToday = d === todayKey;
                   return (
-                    <tr key={d} className={isToday ? "bg-stone-100 font-semibold" : ""}>
+                    <tr key={d} className={isToday ? "bg-lavender/20 font-bold" : "border-b border-border/60 last:border-0"}>
                       <th scope="row" className="py-1 pr-4 pl-2 font-medium">
                         {DAY_NAMES[d]}{isToday ? " (today)" : ""}
                       </th>
@@ -243,7 +245,7 @@ export default async function BusinessPage({ params }: Props) {
         )}
         {exceptions.length > 0 && !closedForGood && (
           <div>
-            <h3 className="font-semibold">Coming up</h3>
+            <h3 className="font-bold">Coming up</h3>
             <ul className="list-disc pl-5">
               {exceptions.map((e) => (
                 <li key={e.date}>
@@ -266,10 +268,10 @@ export default async function BusinessPage({ params }: Props) {
             </>
           )}
           {owner && (
-            <div className="mt-2 flex flex-col gap-1 rounded-xl bg-stone-100 p-4">
-              <h3 className="font-semibold">In the owner&apos;s words</h3>
+            <div className="mt-1 flex flex-col gap-1 rounded-[12px] bg-secondary p-4">
+              <h3 className="font-bold">In the owner&apos;s words</h3>
               <p className="max-w-prose">{owner.text}</p>
-              <p className="text-sm text-ink-soft">Written by the verified owner, {formatDate(owner.edited)}.</p>
+              <p className="text-sm text-muted-foreground">Written by the verified owner, {formatDate(owner.edited)}.</p>
             </div>
           )}
         </Section>
@@ -279,11 +281,11 @@ export default async function BusinessPage({ params }: Props) {
         <Section title="Deals">
           <ul className="flex flex-col gap-2">
             {deals.map((d) => (
-              <li key={d.text} className="rounded-xl border border-moss/40 bg-moss/5 p-3">
+              <li key={d.text} className="rounded-[12px] border border-success/40 bg-success/10 p-3">
                 <p>{d.text}</p>
-                <p className="text-sm text-ink-soft">
+                <p className="text-sm text-muted-foreground">
                   Until {formatDate(d.ends)}
-                  {d.url && (<> · <a href={d.url} rel="noopener" className="text-river underline underline-offset-4">Details</a></>)}
+                  {d.url && (<> · <a href={d.url} rel="noopener" className={linkCls}>Details</a></>)}
                 </p>
               </li>
             ))}
@@ -298,7 +300,7 @@ export default async function BusinessPage({ params }: Props) {
             {updates.map((u) => (
               <li key={u.id}>
                 <p>{u.text}</p>
-                <p className="text-sm text-ink-soft">Posted by the owner, {formatDate(u.created)}</p>
+                <p className="text-sm text-muted-foreground">Posted by the owner, {formatDate(u.created)}</p>
               </li>
             ))}
           </ul>
@@ -325,19 +327,19 @@ export default async function BusinessPage({ params }: Props) {
           {(b.credentials as string[]).length > 0 && (<><dt className="font-medium">Credentials</dt><dd>{(b.credentials as string[]).join("; ")}</dd></>)}
           {b.foundedYear && (<><dt className="font-medium">Since</dt><dd>{b.foundedYear}</dd></>)}
         </dl>
-        <p className="text-sm text-ink-soft">
+        <p className="text-sm text-muted-foreground">
           {typeof attrs.attributes_source === "string" && typeof attrs.attributes_as_of === "string"
-            ? `Access and premises details: ${attrs.attributes_source}, ${formatDate(attrs.attributes_as_of)}. `
+            ? `Access and premises details: ${sourceName(attrs.attributes_source)}, ${formatDate(attrs.attributes_as_of)}. `
             : ""}
           Missing details mean nobody has told us yet.
         </p>
       </Section>
 
-      <section className="flex flex-col gap-3 rounded-xl border-2 border-stone-200 bg-white p-4">
+      <section className={`flex flex-col gap-3 ${card} bg-muted`}>
         {access.isOwner ? (
           <>
-            <h2 className="text-lg font-semibold">You&apos;re the verified owner</h2>
-            <p className="text-ink-soft">Your changes go live right away.</p>
+            <h2 className="text-lg font-bold">You&apos;re the verified owner</h2>
+            <p className="text-muted-foreground">Your changes go live right away.</p>
             <div className="flex flex-wrap gap-2">
               <Link href={`/business/${b.id}/edit`} className={actionPrimary}>Edit listing</Link>
               <Link href="/owner" className={actionQuiet}>Your dashboard</Link>
@@ -345,7 +347,7 @@ export default async function BusinessPage({ params }: Props) {
           </>
         ) : (
           <>
-            <h2 className="text-lg font-semibold">Help keep this listing right</h2>
+            <h2 className="text-lg font-bold">Help keep this listing right</h2>
             <div className="flex flex-wrap gap-2">
               <Link href={`/business/${b.id}/edit`} prefetch={false} className={actionQuiet}>
                 {access.isAdmin ? "Edit listing" : "Suggest an edit"}
@@ -355,8 +357,8 @@ export default async function BusinessPage({ params }: Props) {
                 <Link href={`/business/${b.id}/claim`} prefetch={false} className={actionQuiet}>Is this your business? Claim it</Link>
               )}
             </div>
-            {access.pendingClaim && <p className="text-ink-soft">Your claim on this business is waiting for an admin.</p>}
-            {!user && <p className="text-sm text-ink-soft">You&apos;ll be asked to sign in first. Suggestions and flags are checked by an admin.</p>}
+            {access.pendingClaim && <p className="text-muted-foreground">Your claim on this business is waiting for an admin.</p>}
+            {!user && <p className="text-sm text-muted-foreground">You&apos;ll be asked to sign in first. Suggestions and flags are checked by an admin.</p>}
           </>
         )}
       </section>
@@ -369,7 +371,7 @@ export default async function BusinessPage({ params }: Props) {
             </li>
           ))}
         </ul>
-        <p className="text-sm text-ink-soft">
+        <p className="text-sm text-muted-foreground">
           Listing last updated {b.lastUpdated ? formatDate(b.lastUpdated) : "on an unknown date"}.{" "}
           {b.claimStatus === "verified" ? "Claimed and verified by the owner." : "Not yet claimed by its owner."}
         </p>

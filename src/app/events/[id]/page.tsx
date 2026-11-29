@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
+import { CalendarPlus, ChevronLeft, Navigation } from "lucide-react";
 import Link from "next/link";
+import * as ui from "@/lib/ui";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/JsonLd";
 import { ShareButtons } from "@/components/ShareButtons";
 import { googleCalendarUrl } from "@/lib/calendar";
+import { clockTime } from "@/lib/dates";
 import { getEvent, eventForLd } from "@/lib/events";
 import { localNow } from "@/lib/hours";
 import { breadcrumbJsonLd, eventJsonLd } from "@/lib/jsonld";
@@ -48,7 +51,6 @@ export default async function EventPage({ params }: Props) {
   const ended = !occ || new Date(occ.end ?? occ.start).getTime() < Date.now();
 
   const day = new Intl.DateTimeFormat("en-CA", { timeZone: tz, weekday: "long", month: "long", day: "numeric", year: "numeric" });
-  const time = new Intl.DateTimeFormat("en-CA", { timeZone: tz, hour: "numeric", minute: "2-digit" });
   const tickets = (e.tickets as { name: string; price: number; currency: string }[]) ?? [];
   const where = [e.venueInfo?.name, e.venueInfo?.street !== e.venueInfo?.name ? e.venueInfo?.street : null].filter(Boolean).join(", ") || e.locationText;
   const calendar = {
@@ -57,53 +59,53 @@ export default async function EventPage({ params }: Props) {
   };
   const ld = eventJsonLd(eventForLd(e, tz), { base, townName: town?.name ?? "Fergie", province: "ON", today });
 
-  const btn = "inline-flex min-h-12 items-center justify-center rounded-lg px-5 font-semibold";
+  const big = "min-h-12";
   return (
     <article className="flex max-w-2xl flex-col gap-5">
       <JsonLd data={ld} />
       <JsonLd data={breadcrumbJsonLd([{ name: "Events", url: `${base}/events` }, { name: e.title, url: `${base}/events/${e.id}` }])} />
-      <Link href="/events" className="inline-flex min-h-11 items-center self-start text-sm text-ink-soft underline underline-offset-4">All events</Link>
+      <Link href="/events" className="inline-flex min-h-11 items-center gap-1 self-start text-sm font-semibold text-muted-foreground hover:text-foreground"><ChevronLeft aria-hidden="true" className="size-4" />All events</Link>
 
       {e.eventStatus !== "scheduled" && (
-        <p className="rounded-xl border-2 border-brick bg-brick/10 p-4 font-semibold text-brick-dark">{STATUS[e.eventStatus] ?? e.eventStatus}</p>
+        <p className="rounded-card border border-danger/40 bg-danger/10 p-4 font-semibold text-danger-ink">{STATUS[e.eventStatus] ?? e.eventStatus}</p>
       )}
-      {ended && <p className="rounded-xl border-2 border-stone-300 bg-white p-4 font-medium">This event has already happened.</p>}
+      {ended && <p className="rounded-card border border-border bg-white p-4 font-medium">This event has already happened.</p>}
 
       <header className="flex flex-col gap-2">
-        <h1 className="font-serif text-3xl font-semibold leading-tight">{e.title}</h1>
-        <p className="text-xl font-semibold text-river-dark">
-          {day.format(new Date(shown.start))}, {time.format(new Date(shown.start))}
-          {shown.end ? ` to ${time.format(new Date(shown.end))}` : ""}
+        <h1 className="text-[1.75rem] font-bold leading-[1.12] sm:text-4xl">{e.title}</h1>
+        <p className="text-xl font-bold text-plum">
+          {day.format(new Date(shown.start))}, {clockTime(shown.start, tz)}
+          {shown.end ? ` to ${clockTime(shown.end, tz)}` : ""}
         </p>
-        {r && <p className="text-ink-soft">{describeRecurrence(r)}{r.until ? `, until ${day.format(new Date(`${r.until}T12:00:00Z`))}` : ""}.</p>}
+        {r && <p className="text-muted-foreground">{describeRecurrence(r)}{r.until ? `, until ${day.format(new Date(`${r.until}T12:00:00Z`))}` : ""}.</p>}
         {(e.previousStarts as string[]).length > 0 && (
-          <p className="text-ink-soft">Was {(e.previousStarts as string[]).map((p) => day.format(new Date(p))).join(", ")}.</p>
+          <p className="text-muted-foreground">Was {(e.previousStarts as string[]).map((p) => day.format(new Date(p))).join(", ")}.</p>
         )}
         {where && <p className="text-lg">{where}</p>}
         {e.parentTitle && e.parentEventId && (
-          <p className="text-ink-soft">Part of <Link href={`/events/${e.parentEventId}`} className="text-river underline underline-offset-4">{e.parentTitle}</Link></p>
+          <p className="text-muted-foreground">Part of <Link href={`/events/${e.parentEventId}`} className={ui.linkCls}>{e.parentTitle}</Link></p>
         )}
       </header>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap">
         {!ended && e.eventStatus !== "cancelled" && (
           <>
-            <a href={`/events/${e.id}/calendar.ics`} className={`${btn} bg-river text-white hover:bg-river-dark`}>Add to calendar</a>
-            <a href={googleCalendarUrl(calendar, tz)} target="_blank" rel="noopener" className={`${btn} border-2 border-river text-river hover:bg-river/5`}>Google Calendar</a>
+            <a href={`/events/${e.id}/calendar.ics`} className={`${ui.btn.primary} ${big}`}><CalendarPlus aria-hidden="true" className="size-5" />Add to calendar</a>
+            <a href={googleCalendarUrl(calendar, tz)} target="_blank" rel="noopener" className={`${ui.btn.secondary} ${big}`}>Add to Google Calendar</a>
           </>
         )}
         {e.venueInfo && e.attendanceMode !== "online" && (
-          <a href={directionsUrl({ lat: e.venueInfo.lat, lon: e.venueInfo.lon, street: e.venueInfo.street, name: e.venueInfo.name }, town?.name)} rel="noopener" className={`${btn} border-2 border-river text-river hover:bg-river/5`}>Directions</a>
+          <a href={directionsUrl({ lat: e.venueInfo.lat, lon: e.venueInfo.lon, street: e.venueInfo.street, name: e.venueInfo.name }, town?.name)} rel="noopener" className={`${ui.btn.secondary} ${big}`}><Navigation aria-hidden="true" className="size-5" />Directions</a>
         )}
         {e.onlineUrl && e.attendanceMode !== "in_person" && (
-          <a href={e.onlineUrl} rel="noopener" className={`${btn} border-2 border-river text-river hover:bg-river/5`}>Join online</a>
+          <a href={e.onlineUrl} rel="noopener" className={`${ui.btn.secondary} ${big}`}>Join online</a>
         )}
-        {e.rsvpUrl && <a href={e.rsvpUrl} rel="noopener" className={`${btn} border-2 border-river text-river hover:bg-river/5`}>Tickets and RSVP</a>}
+        {e.rsvpUrl && <a href={e.rsvpUrl} rel="noopener" className={`${ui.btn.secondary} ${big}`}>Tickets and RSVP</a>}
       </div>
 
       {e.description && <p className="max-w-prose whitespace-pre-line text-lg">{e.description}</p>}
 
-      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 border-t border-stone-200 pt-4">
+      <dl className={`grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 ${ui.card}`}>
         <dt className="font-medium">Cost</dt>
         <dd>{e.isFree ? "Free" : tickets.length ? tickets.map((t) => `${t.name} $${t.price}`).join(", ") : "Not listed"}</dd>
         {e.organizerInfo && (
@@ -111,9 +113,9 @@ export default async function EventPage({ params }: Props) {
             <dt className="font-medium">Organized by</dt>
             <dd>
               {e.organizerInfo.businessId ? (
-                <Link href={`/business/${e.organizerInfo.businessId}`} className="text-river underline underline-offset-4">{e.organizerInfo.name}</Link>
+                <Link href={`/business/${e.organizerInfo.businessId}`} className={ui.linkCls}>{e.organizerInfo.name}</Link>
               ) : e.organizerInfo.url ? (
-                <a href={e.organizerInfo.url} rel="noopener" className="text-river underline underline-offset-4">{e.organizerInfo.name}</a>
+                <a href={e.organizerInfo.url} rel="noopener" className={ui.linkCls}>{e.organizerInfo.name}</a>
               ) : (
                 e.organizerInfo.name
               )}
@@ -129,7 +131,7 @@ export default async function EventPage({ params }: Props) {
       </dl>
 
       <ShareButtons url={`${base}/events/${e.id}`} title={e.title} text={e.description ?? e.title} />
-      <p className="text-sm text-ink-soft">Listed by {e.source === "seed import" ? "the town's events list" : e.source}.</p>
+      <p className="text-sm text-muted-foreground">Listed by {e.source === "seed import" ? "the town's events list" : e.source}.</p>
     </article>
   );
 }

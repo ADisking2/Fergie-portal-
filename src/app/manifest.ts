@@ -11,8 +11,8 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     description: `What's open in ${name}, who does what, and what's on.`,
     start_url: "/",
     display: "standalone",
-    background_color: "#faf7f1",
-    theme_color: "#1e5a5c",
+    background_color: "#ffffff",
+    theme_color: "#121130",
     icons: [
       { src: "/icon", sizes: "512x512", type: "image/png", purpose: "any" },
       { src: "/apple-icon", sizes: "180x180", type: "image/png" },

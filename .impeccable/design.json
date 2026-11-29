@@ -1,0 +1,166 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-29T06:00:00Z",
+  "title": "Design System: Fergie Front Door",
+  "extensions": {
+    "colorMeta": {
+      "lavender": {
+        "role": "primary",
+        "displayName": "Lavender",
+        "canonical": "oklch(0.82 0.1 290)"
+      },
+      "primary": {
+        "role": "primary",
+        "displayName": "Deep Purple",
+        "canonical": "oklch(0.2 0.06 280)"
+      },
+      "plum": {
+        "role": "primary",
+        "displayName": "Plum",
+        "canonical": "oklch(0.45 0.12 290)"
+      },
+      "secondary": {
+        "role": "secondary",
+        "displayName": "Cream",
+        "canonical": "oklch(0.93 0.015 75)"
+      },
+      "success-ink": {
+        "role": "tertiary",
+        "displayName": "Success Ink",
+        "canonical": "oklch(0.47 0.12 160)"
+      },
+      "danger-ink": {
+        "role": "tertiary",
+        "displayName": "Danger Ink",
+        "canonical": "oklch(0.5 0.19 25)"
+      },
+      "caution-ink": {
+        "role": "tertiary",
+        "displayName": "Caution Ink",
+        "canonical": "oklch(0.5 0.1 70)"
+      },
+      "foreground": {
+        "role": "neutral",
+        "displayName": "Warm Ink",
+        "canonical": "oklch(0.22 0.01 60)"
+      },
+      "muted-foreground": {
+        "role": "neutral",
+        "displayName": "Muted Ink",
+        "canonical": "oklch(0.5 0.01 60)"
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "Parchment",
+        "canonical": "oklch(0.89 0.012 70)"
+      }
+    },
+    "shadows": [
+      {
+        "name": "answer-lift",
+        "value": "0 20px 60px -12px rgba(30,20,60,0.16)",
+        "purpose": "The answer card and the home essentials stack only."
+      },
+      {
+        "name": "hover-lift",
+        "value": "0 12px 32px -16px rgba(30,20,60,0.18)",
+        "purpose": "Link cards on hover."
+      }
+    ],
+    "motion": [
+      {
+        "name": "card-lift",
+        "value": "150ms ease-out",
+        "purpose": "Border and shadow on hover; off under reduced motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The page's main action, lavender with dark text.",
+      "html": "<button class=\"ds-btn\">Search &rarr;</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border:0;border-radius:10px;background:oklch(0.82 0.1 290);color:oklch(0.22 0.01 60);font:600 1rem Manrope,system-ui,sans-serif}.ds-btn:hover{background:oklch(0.77 0.12 290)}.ds-btn:focus-visible{outline:3px solid oklch(0.5 0.15 290);outline-offset:2px}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "White, outlined.",
+      "html": "<button class=\"ds-btn2\">Directions</button>",
+      "css": ".ds-btn2{min-height:44px;padding:0 20px;border:1px solid oklch(0.89 0.012 70);border-radius:10px;background:#fff;color:oklch(0.22 0.01 60);font:600 1rem Manrope,system-ui,sans-serif}.ds-btn2:hover{background:oklch(0.955 0.008 75)}"
+    },
+    {
+      "name": "Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Filters and suggestions; current is dark.",
+      "html": "<a class=\"ds-chip\">Bakery</a> <a class=\"ds-chip on\">Open now</a>",
+      "css": ".ds-chip{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:8px;background:oklch(0.93 0.015 75);color:oklch(0.22 0.01 60);font:600 .875rem Manrope,system-ui,sans-serif}.ds-chip.on{background:oklch(0.2 0.06 280);color:oklch(0.97 0.005 280)}"
+    },
+    {
+      "name": "Status Pills",
+      "kind": "custom",
+      "refersTo": "pill-open",
+      "description": "Open green, closed red, when purple, unknown grey, stale cream.",
+      "html": "<span class=\"p o\">Open now</span> <span class=\"p c\">Closed now</span> <span class=\"p w\">Opens tomorrow at 11 a.m.</span> <span class=\"p s\">May be out of date: checked Mar 2025</span>",
+      "css": ".p{display:inline-flex;padding:2px 10px;border-radius:8px;font:600 .875rem Manrope,system-ui,sans-serif;margin:2px}.o{background:oklch(0.65 0.19 160/.1);color:oklch(0.47 0.12 160)}.c{background:oklch(0.6 0.2 25/.1);color:oklch(0.5 0.19 25)}.w{background:oklch(0.82 0.1 290/.25);color:oklch(0.45 0.12 290)}.s{background:oklch(0.93 0.015 75);color:oklch(0.22 0.01 60)}"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "White, parchment border, 16px corners.",
+      "html": "<article class=\"ds-card\"><h3>Riverside Pharmacy</h3><p>Pharmacy · 132 Market Square</p></article>",
+      "css": ".ds-card{padding:16px;border:1px solid oklch(0.89 0.012 70);border-radius:16px;background:#fff;font-family:Manrope,system-ui,sans-serif}.ds-card h3{margin:0;font-weight:700;letter-spacing:-.02em}.ds-card p{margin:4px 0 0;color:oklch(0.5 0.01 60)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Bright Front Desk",
+    "overview": "White paper, warm ink and one friendly lavender for the next thing to do, adapted from the Upvote template as a visual reference.",
+    "keyCharacteristics": [
+      "White pages, warm ink, parchment borders",
+      "Lavender main buttons with dark text",
+      "Manrope, bold tight headings, 460 body",
+      "Status as pills",
+      "16px cards; lavender border on the answer"
+    ],
+    "rules": [
+      {
+        "name": "The Dark Ink Rule",
+        "body": "Coloured text is always the ink shade on its tint.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Lavender Rule",
+        "body": "Lavender means do this.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Lifts Rule",
+        "body": "Only the answer card and home preview stack float.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Lead with the answer as a sentence and a row of pills.",
+      "Keep Call and Directions full width on phones."
+    ],
+    "donts": [
+      "Don't put a label above a heading.",
+      "Don't add dot grids, glass blur or more glows."
+    ]
+  }
+}

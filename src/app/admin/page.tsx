@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { btn, card, chip, inputCls, linkCls, pill } from "@/lib/ui";
 import { decideAction } from "@/app/actions/admin";
 import { requireRole } from "@/lib/auth";
 import { describeChange, type Proposal } from "@/lib/edits";
@@ -21,7 +22,7 @@ const KINDS: Record<string, { label: string; approve: string; reject: string }> 
 };
 
 const HOLD: Record<string, string> = {
-  random_check: "Random check",
+  random_check: "Picked for a random check",
   first_post: "First post from this account",
   new_post: "New post",
   mentions_money: "Mentions money or payment: check for a scam",
@@ -34,18 +35,18 @@ type Props = { searchParams: Promise<{ kind?: string; ok?: string; error?: strin
 function Decide({ target, id, kind }: { target: "queue" | "post"; id: string; kind: string }) {
   const k = KINDS[kind] ?? { approve: "Approve", reject: "Reject" };
   return (
-    <form action={decideAction} className="flex flex-col gap-2 border-t border-stone-200 pt-3">
+    <form action={decideAction} className="flex flex-col gap-2 rounded-[12px] bg-muted p-3">
       <input type="hidden" name="target" value={target} />
       <input type="hidden" name="id" value={id} />
       <label className="flex flex-col gap-1 text-sm font-medium">
         Note (optional, shown in the log)
-        <input name="note" maxLength={300} className="min-h-11 rounded-lg border border-stone-300 bg-white px-3 text-base font-normal" />
+        <input name="note" maxLength={300} className={`${inputCls} text-base font-normal`} />
       </label>
       <div className="flex flex-wrap gap-2">
-        <button name="decision" value="approve" className="min-h-11 rounded-lg bg-river px-4 font-semibold text-white hover:bg-river-dark">
+        <button name="decision" value="approve" className={btn.dark}>
           {k.approve}
         </button>
-        <button name="decision" value="reject" className="min-h-11 rounded-lg border-2 border-brick px-4 font-semibold text-brick-dark hover:bg-brick/5">
+        <button name="decision" value="reject" className={btn.danger}>
           {k.reject}
         </button>
       </div>
@@ -68,19 +69,19 @@ export default async function Admin({ searchParams }: Props) {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="font-serif text-3xl font-semibold">Review queue</h1>
+        <h1 className="text-[1.75rem] font-bold leading-[1.12] sm:text-4xl">Review queue</h1>
         <p className="mb-1">
-          <Link href="/admin/insights" className="font-medium text-river underline underline-offset-4">See what the town is missing, and how fresh the listings are</Link>
+          <Link href="/admin/insights" className={linkCls}>See what the town is missing, and how fresh the listings are</Link>
         </p>
-        <p className="text-ink-soft">{total} waiting, oldest first. Nothing goes live until it&apos;s decided here, except a verified owner&apos;s edits to their own business.</p>
+        <p className="text-muted-foreground">{total} waiting, oldest first. Nothing goes live until it&apos;s decided here, except a verified owner&apos;s edits to their own business.</p>
       </div>
 
-      {ok && <p role="status" className="rounded-xl border-2 border-moss bg-moss/10 p-4 font-semibold">{ok}</p>}
-      {error && <p role="alert" className="rounded-xl border-2 border-brick bg-brick/10 p-4 font-semibold text-brick-dark">{error}</p>}
+      {ok && <p role="status" className="rounded-card border border-success/40 bg-success/10 p-4 font-semibold">{ok}</p>}
+      {error && <p role="alert" className="rounded-card border border-danger/40 bg-danger/10 p-4 font-semibold text-danger-ink">{error}</p>}
 
       <ul aria-label="Filter by kind" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
         <li className="shrink-0">
-          <Link href="/admin" aria-current={!kind ? "page" : undefined} className="inline-flex min-h-11 items-center rounded-full border border-stone-300 bg-white px-4 aria-[current=page]:bg-river aria-[current=page]:text-white">
+          <Link href="/admin" aria-current={!kind ? "page" : undefined} className={chip}>
             All ({total})
           </Link>
         </li>
@@ -88,24 +89,23 @@ export default async function Admin({ searchParams }: Props) {
           .filter(([k]) => counts[k])
           .map(([k, v]) => (
             <li key={k} className="shrink-0">
-              <Link href={`/admin?kind=${k}`} aria-current={kind === k ? "page" : undefined} className="inline-flex min-h-11 items-center rounded-full border border-stone-300 bg-white px-4 aria-[current=page]:bg-river aria-[current=page]:text-white">
+              <Link href={`/admin?kind=${k}`} aria-current={kind === k ? "page" : undefined} className={chip}>
                 {v.label} ({counts[k]})
               </Link>
             </li>
           ))}
       </ul>
 
-      {total === 0 && <p className="rounded-xl border border-stone-200 bg-white p-4">All caught up. Nothing is waiting.</p>}
+      {total === 0 && <p className="rounded-card border border-dashed border-border bg-white px-5 py-10 text-center text-lg font-semibold">All caught up. Nothing is waiting.</p>}
 
       <ul className="flex flex-col gap-4">
         {showPosts &&
           posts.map(({ post, authorName }) => (
-            <li key={post.id} className="flex flex-col gap-2 rounded-xl border border-stone-200 bg-white p-4">
-              <p className="text-sm font-semibold uppercase tracking-wide text-brick-dark">{KINDS.post.label}</p>
-              <h2 className="text-lg font-semibold">{post.title}</h2>
+            <li key={post.id} className={`flex flex-col gap-3 ${card}`}>
+              <h2 className="text-lg font-bold">{post.title}</h2>
               <p className="max-w-prose">{post.body}</p>
-              <p className="text-sm text-ink-soft">
-                By {authorName} · {formatDate(post.created)}
+              <p className="text-sm text-muted-foreground">
+                <span className={`${pill.base} ${pill.tag} mr-1`}>{KINDS.post.label}</span> By {authorName} · {formatDate(post.created)}
                 {post.holdReason ? ` · Held: ${HOLD[post.holdReason] ?? post.holdReason}` : ""}
               </p>
               <Decide target="post" id={post.id} kind="post" />
@@ -118,27 +118,31 @@ export default async function Admin({ searchParams }: Props) {
           const proposal = (item.proposed as Proposal | null) ?? null;
           const reply = item.replyId ? repliesById[item.replyId] : undefined;
           return (
-            <li key={item.id} className="flex flex-col gap-2 rounded-xl border border-stone-200 bg-white p-4">
-              <p className="text-sm font-semibold uppercase tracking-wide text-brick-dark">{k?.label ?? item.kind}</p>
-              {item.businessId && (
-                <h2 className="text-lg font-semibold">
-                  <Link href={`/business/${item.businessId}`} className="underline underline-offset-4 hover:text-river">{businessName ?? item.businessId}</Link>
-                </h2>
+            <li key={item.id} className={`flex flex-col gap-3 ${card}`}>
+              {item.businessId ? (
+                <div>
+                  <h2 className="text-lg font-bold">
+                    <Link href={`/business/${item.businessId}`} className="-my-2.5 inline-block py-2.5 underline decoration-border underline-offset-4 hover:text-plum">{businessName ?? item.businessId}</Link>
+                  </h2>
+                  <p className="mt-1"><span className={`${pill.base} ${pill.tag}`}>{k?.label ?? item.kind}</span></p>
+                </div>
+              ) : (
+                <h2 className="text-lg font-bold">{k?.label ?? item.kind}</h2>
               )}
               {item.details && <p className="max-w-prose">&ldquo;{item.details}&rdquo;</p>}
 
               {proposal && cur && (
                 <table className="w-full text-left text-sm">
                   <thead>
-                    <tr className="text-ink-soft"><th className="py-1 pr-3 font-medium">Field</th><th className="py-1 pr-3 font-medium">Now</th><th className="py-1 font-medium">Proposed</th></tr>
+                    <tr className="text-muted-foreground"><th className="py-1 pr-3 font-medium">Field</th><th className="py-1 pr-3 font-medium">Now</th><th className="py-1 font-medium">Proposed</th></tr>
                   </thead>
                   <tbody>
                     {Object.entries(proposal).map(([key, v]) => {
                       const c = describeChange(cur, key, v);
                       return (
-                        <tr key={key} className="border-t border-stone-200 align-top">
+                        <tr key={key} className="border-t border-border align-top">
                           <td className="py-1 pr-3 font-medium">{c.label}</td>
-                          <td className="py-1 pr-3 text-ink-soft line-through decoration-brick/50">{c.before}</td>
+                          <td className="py-1 pr-3 text-muted-foreground line-through decoration-danger/50">{c.before}</td>
                           <td className="py-1 font-semibold">{c.after}</td>
                         </tr>
                       );
@@ -148,18 +152,18 @@ export default async function Admin({ searchParams }: Props) {
               )}
 
               {(item.kind === "reported_reply" || item.kind === "reported_post") && (
-                <div className="rounded-lg bg-stone-100 p-3 text-sm">
+                <div className="rounded-[12px] bg-secondary p-3 text-sm">
                   <p className="font-medium">
                     {item.kind === "reported_post" ? "Post" : "Reply"} as reported
                     {item.postId && (
                       <>
-                        {" "}(<Link href={`/board/${item.postId}`} className="text-river underline underline-offset-4">open thread</Link>)
+                        {" "}(<Link href={`/board/${item.postId}`} className={linkCls}>open thread</Link>)
                       </>
                     )}
                     :
                   </p>
                   <p>&ldquo;{item.snapshot}&rdquo;</p>
-                  <p className="text-ink-soft">
+                  <p className="text-muted-foreground">
                     {item.reportCount ?? 1} report{(item.reportCount ?? 1) === 1 ? "" : "s"}:{" "}
                     {Object.entries((item.reasons as Record<string, number> | null) ?? {}).map(([r, n]) => `${r.replace(/_/g, " ")} (${n})`).join(", ")}
                     {reply ? ` · Currently ${reply.status.replace(/_/g, " ")}` : ""}
@@ -168,22 +172,22 @@ export default async function Admin({ searchParams }: Props) {
               )}
 
               {item.kind === "correction_flag" && item.businessId && (
-                <Link href={`/business/${item.businessId}/edit`} className="inline-flex min-h-11 items-center self-start text-sm font-medium text-river underline underline-offset-4">
+                <Link href={`/business/${item.businessId}/edit`} className="inline-flex min-h-11 items-center self-start text-sm font-medium text-plum underline underline-offset-4">
                   Fix the listing, then mark this fixed
                 </Link>
               )}
 
-              <p className="text-sm text-ink-soft">From {submitterName ?? "unknown"} · {formatDate(item.submitted)}</p>
+              <p className="text-sm text-muted-foreground">From {submitterName ?? "unknown"} · {formatDate(item.submitted)}</p>
               <Decide target="queue" id={item.id} kind={item.kind} />
             </li>
           );
         })}
       </ul>
 
-      <section className="flex flex-col gap-2 border-t border-stone-200 pt-5">
-        <h2 className="text-lg font-semibold">Recent decisions</h2>
+      <section className="flex flex-col gap-2 border-t border-border pt-5">
+        <h2 className="text-lg font-bold">Recent decisions</h2>
         {log.length === 0 ? (
-          <p className="text-ink-soft">No decisions yet.</p>
+          <p className="text-muted-foreground">No decisions yet.</p>
         ) : (
           <ul className="flex flex-col gap-1 text-sm">
             {log.map(({ a, adminName }) => (
