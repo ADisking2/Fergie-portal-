@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default async function Ask() {
   const town = await getTown();
-  const { digits, join } = lineConfig();
+  const { digits, join, provider } = lineConfig();
   const shown = digits ? `+${digits}` : "";
   const wa = (text: string) => `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
 
@@ -28,17 +28,27 @@ export default async function Ask() {
           <>
             <p>Anyone can use it. You don&apos;t need an account to ask.</p>
             <ol className="flex flex-col gap-4">
-              <li className="flex flex-col gap-2">
-                <p>
-                  <span className="font-semibold">1. Join Fergie&apos;s line, the first time only.</span> It runs on Twilio&apos;s test sandbox,
-                  which only answers numbers that have sent its join message{join ? "" : ". The site's admin can tell you the join words"}.
-                </p>
-                {join && (
-                  <a href={wa(`join ${join}`)} rel="noopener" className={`${btn.secondary} w-full sm:w-auto sm:self-start`}>
-                    Send &ldquo;join {join}&rdquo;
-                  </a>
-                )}
-              </li>
+              {provider === "meta" ? (
+                <li className="flex flex-col gap-2">
+                  <p>
+                    <span className="font-semibold">1. Check you can use it.</span> While Fergie tries this out, the line runs on
+                    WhatsApp&apos;s free test number, which only answers phones the town has added. Everyone will be able to use it
+                    once the town registers its own WhatsApp Business number.
+                  </p>
+                </li>
+              ) : (
+                <li className="flex flex-col gap-2">
+                  <p>
+                    <span className="font-semibold">1. Join Fergie&apos;s line, the first time only.</span> It runs on Twilio&apos;s test sandbox,
+                    which only answers numbers that have sent its join message{join ? "" : ". The site's admin can tell you the join words"}.
+                  </p>
+                  {join && (
+                    <a href={wa(`join ${join}`)} rel="noopener" className={`${btn.secondary} w-full sm:w-auto sm:self-start`}>
+                      Send &ldquo;join {join}&rdquo;
+                    </a>
+                  )}
+                </li>
+              )}
               <li className="flex flex-col gap-2">
                 <p>
                   <span className="font-semibold">2. Ask anything.</span> Like &ldquo;is the pharmacy open?&rdquo; or &ldquo;plumber&rdquo;.

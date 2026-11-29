@@ -10,7 +10,7 @@ const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2,
 const waLink = (digits: string, text: string) => `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
 
 /** Get a one-time code, then send it from WhatsApp. The code is only ever shown here, once. */
-export function WhatsAppPairing({ digits, join }: { digits: string; join: string }) {
+export function WhatsAppPairing({ digits, join, provider = "twilio" }: { digits: string; join: string; provider?: "twilio" | "meta" }) {
   const router = useRouter();
   const [state, run, pending] = useActionState(getPairingCodeAction, undefined);
   const [left, setLeft] = useState<number | null>(null);
@@ -57,18 +57,27 @@ export function WhatsAppPairing({ digits, join }: { digits: string; join: string
       </div>
 
       <ol className="flex flex-col gap-3">
-        <li className="flex flex-col gap-2">
-          <p>
-            <span className="font-semibold">1. Join the test line, the first time only.</span>{" "}
-            Fergie&apos;s WhatsApp line runs on Twilio&apos;s sandbox, which only answers numbers that have sent its join message.
-            {join ? "" : " The site's admin can tell you the join words."}
-          </p>
-          {join && (
-            <a href={waLink(digits, `join ${join}`)} rel="noopener" className={`${btn.secondary} w-full sm:w-auto sm:self-start`}>
-              Send &ldquo;join {join}&rdquo;
-            </a>
-          )}
-        </li>
+        {provider === "meta" ? (
+          <li className="flex flex-col gap-2">
+            <p>
+              <span className="font-semibold">1. Use a phone the town has added.</span>{" "}
+              While Fergie tries this out, the line runs on WhatsApp&apos;s free test number, which only answers phones the town has added.
+            </p>
+          </li>
+        ) : (
+          <li className="flex flex-col gap-2">
+            <p>
+              <span className="font-semibold">1. Join the test line, the first time only.</span>{" "}
+              Fergie&apos;s WhatsApp line runs on Twilio&apos;s sandbox, which only answers numbers that have sent its join message.
+              {join ? "" : " The site's admin can tell you the join words."}
+            </p>
+            {join && (
+              <a href={waLink(digits, `join ${join}`)} rel="noopener" className={`${btn.secondary} w-full sm:w-auto sm:self-start`}>
+                Send &ldquo;join {join}&rdquo;
+              </a>
+            )}
+          </li>
+        )}
         <li className="flex flex-col gap-2">
           <p className="font-semibold">2. Send your code.</p>
           <a href={waLink(digits, state.code)} rel="noopener" className={`${btn.primary} w-full sm:w-auto sm:self-start`}>

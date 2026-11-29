@@ -19,12 +19,25 @@ const iso = (d: Date) => d.toISOString();
 
 export const getCrypto = () => makeCrypto(process.env.WHATSAPP_ENCRYPTION_KEY);
 
-/** The line's number (digits only, for wa.me links) and the sandbox's join words, if set. */
+export type WhatsAppProvider = "twilio" | "meta";
+
+/** Which service carries the line: Meta's WhatsApp Cloud API, or Twilio (the default). */
+export const whatsappProvider = (): WhatsAppProvider =>
+  (process.env.WHATSAPP_PROVIDER ?? "").trim().toLowerCase() === "meta" ? "meta" : "twilio";
+
+/**
+ * The line's number (digits only, for wa.me links), the sandbox's join words if
+ * the provider has them, and the provider. Meta's test number has no join step.
+ */
 export function lineConfig() {
-  const raw = process.env.TWILIO_SANDBOX_NUMBER || process.env.TWILIO_WHATSAPP_FROM || "";
+  const provider = whatsappProvider();
+  const raw =
+    provider === "meta"
+      ? process.env.WHATSAPP_NUMBER || ""
+      : process.env.TWILIO_SANDBOX_NUMBER || process.env.TWILIO_WHATSAPP_FROM || "";
   const digits = normalizeNumber(raw).replace(/^\+/, "");
-  const join = (process.env.TWILIO_SANDBOX_JOIN ?? "").trim().replace(/^join\s+/i, "");
-  return { digits: digits.length >= 8 ? digits : "", join };
+  const join = provider === "meta" ? "" : (process.env.TWILIO_SANDBOX_JOIN ?? "").trim().replace(/^join\s+/i, "");
+  return { digits: digits.length >= 8 ? digits : "", join, provider };
 }
 
 /** Pairing can be offered only when both the key and the number are set. */

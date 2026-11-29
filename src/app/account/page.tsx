@@ -68,7 +68,7 @@ export default async function Account() {
               Post to the community board by sending a WhatsApp message. Anyone can ask Fergie questions there; connecting
               lets your posts go out under your name, through the same review as posts from this site.
             </p>
-            <WhatsAppPairing digits={line.digits} join={line.join} />
+            <WhatsAppPairing digits={line.digits} join={line.join} provider={line.provider} />
           </>
         ) : (
           <p className="text-muted-foreground">The WhatsApp line isn&apos;t switched on yet.</p>
