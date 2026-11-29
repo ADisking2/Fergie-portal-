@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { btn, card, chip, inputCls, linkCls, pill } from "@/lib/ui";
 import { decideAction } from "@/app/actions/admin";
 import { requireRole } from "@/lib/auth";
 import { describeChange, type Proposal } from "@/lib/edits";
@@ -34,18 +35,18 @@ type Props = { searchParams: Promise<{ kind?: string; ok?: string; error?: strin
 function Decide({ target, id, kind }: { target: "queue" | "post"; id: string; kind: string }) {
   const k = KINDS[kind] ?? { approve: "Approve", reject: "Reject" };
   return (
-    <form action={decideAction} className="flex flex-col gap-2 border-t border-border pt-3">
+    <form action={decideAction} className="flex flex-col gap-2 rounded-[12px] bg-muted p-3">
       <input type="hidden" name="target" value={target} />
       <input type="hidden" name="id" value={id} />
       <label className="flex flex-col gap-1 text-sm font-medium">
         Note (optional, shown in the log)
-        <input name="note" maxLength={300} className="min-h-11 rounded-button border border-border bg-white px-3 text-base font-normal" />
+        <input name="note" maxLength={300} className={`${inputCls} text-base font-normal`} />
       </label>
       <div className="flex flex-wrap gap-2">
-        <button name="decision" value="approve" className="min-h-11 rounded-button bg-lavender px-4 font-semibold text-foreground hover:bg-lavender-hover">
+        <button name="decision" value="approve" className={btn.dark}>
           {k.approve}
         </button>
-        <button name="decision" value="reject" className="min-h-11 rounded-button border-2 border-danger/40 px-4 font-semibold text-danger-ink hover:bg-caution/10">
+        <button name="decision" value="reject" className={btn.danger}>
           {k.reject}
         </button>
       </div>
@@ -70,7 +71,7 @@ export default async function Admin({ searchParams }: Props) {
       <div>
         <h1 className="text-[1.75rem] font-bold leading-[1.12] sm:text-4xl">Review queue</h1>
         <p className="mb-1">
-          <Link href="/admin/insights" className="font-medium text-plum underline underline-offset-4">See what the town is missing, and how fresh the listings are</Link>
+          <Link href="/admin/insights" className={linkCls}>See what the town is missing, and how fresh the listings are</Link>
         </p>
         <p className="text-muted-foreground">{total} waiting, oldest first. Nothing goes live until it&apos;s decided here, except a verified owner&apos;s edits to their own business.</p>
       </div>
@@ -80,7 +81,7 @@ export default async function Admin({ searchParams }: Props) {
 
       <ul aria-label="Filter by kind" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
         <li className="shrink-0">
-          <Link href="/admin" aria-current={!kind ? "page" : undefined} className="inline-flex min-h-11 items-center rounded-full border border-border bg-white px-4 aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground">
+          <Link href="/admin" aria-current={!kind ? "page" : undefined} className={chip}>
             All ({total})
           </Link>
         </li>
@@ -88,23 +89,23 @@ export default async function Admin({ searchParams }: Props) {
           .filter(([k]) => counts[k])
           .map(([k, v]) => (
             <li key={k} className="shrink-0">
-              <Link href={`/admin?kind=${k}`} aria-current={kind === k ? "page" : undefined} className="inline-flex min-h-11 items-center rounded-full border border-border bg-white px-4 aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground">
+              <Link href={`/admin?kind=${k}`} aria-current={kind === k ? "page" : undefined} className={chip}>
                 {v.label} ({counts[k]})
               </Link>
             </li>
           ))}
       </ul>
 
-      {total === 0 && <p className="rounded-card border border-border bg-white p-4">All caught up. Nothing is waiting.</p>}
+      {total === 0 && <p className="rounded-card border border-dashed border-border bg-white px-5 py-10 text-center text-lg font-semibold">All caught up. Nothing is waiting.</p>}
 
       <ul className="flex flex-col gap-4">
         {showPosts &&
           posts.map(({ post, authorName }) => (
-            <li key={post.id} className="flex flex-col gap-2 rounded-card border border-border bg-white p-4">
+            <li key={post.id} className={`flex flex-col gap-3 ${card}`}>
               <h2 className="text-lg font-bold">{post.title}</h2>
               <p className="max-w-prose">{post.body}</p>
               <p className="text-sm text-muted-foreground">
-                <span className="font-semibold text-foreground">{KINDS.post.label}</span> · By {authorName} · {formatDate(post.created)}
+                <span className={`${pill.base} ${pill.tag} mr-1`}>{KINDS.post.label}</span> By {authorName} · {formatDate(post.created)}
                 {post.holdReason ? ` · Held: ${HOLD[post.holdReason] ?? post.holdReason}` : ""}
               </p>
               <Decide target="post" id={post.id} kind="post" />
@@ -117,13 +118,13 @@ export default async function Admin({ searchParams }: Props) {
           const proposal = (item.proposed as Proposal | null) ?? null;
           const reply = item.replyId ? repliesById[item.replyId] : undefined;
           return (
-            <li key={item.id} className="flex flex-col gap-2 rounded-card border border-border bg-white p-4">
+            <li key={item.id} className={`flex flex-col gap-3 ${card}`}>
               {item.businessId ? (
                 <div>
                   <h2 className="text-lg font-bold">
-                    <Link href={`/business/${item.businessId}`} className="underline underline-offset-4 hover:text-plum">{businessName ?? item.businessId}</Link>
+                    <Link href={`/business/${item.businessId}`} className="-my-2.5 inline-block py-2.5 underline decoration-border underline-offset-4 hover:text-plum">{businessName ?? item.businessId}</Link>
                   </h2>
-                  <p className="text-sm font-semibold text-muted-foreground">{k?.label ?? item.kind}</p>
+                  <p className="mt-1"><span className={`${pill.base} ${pill.tag}`}>{k?.label ?? item.kind}</span></p>
                 </div>
               ) : (
                 <h2 className="text-lg font-bold">{k?.label ?? item.kind}</h2>
@@ -151,12 +152,12 @@ export default async function Admin({ searchParams }: Props) {
               )}
 
               {(item.kind === "reported_reply" || item.kind === "reported_post") && (
-                <div className="rounded-button bg-muted p-3 text-sm">
+                <div className="rounded-[12px] bg-secondary p-3 text-sm">
                   <p className="font-medium">
                     {item.kind === "reported_post" ? "Post" : "Reply"} as reported
                     {item.postId && (
                       <>
-                        {" "}(<Link href={`/board/${item.postId}`} className="text-plum underline underline-offset-4">open thread</Link>)
+                        {" "}(<Link href={`/board/${item.postId}`} className={linkCls}>open thread</Link>)
                       </>
                     )}
                     :

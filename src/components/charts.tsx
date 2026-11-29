@@ -1,10 +1,10 @@
 // Small, dependency-free charts for the town dashboard. Emphasis colouring:
-// one accent hue (river) for what matters now, a recessive gray for context.
+// one accent hue (purple) for what matters now, a recessive gray for context.
 // Every bar's value is printed beside it or summed up in the chart's label, so
 // marks don't each need a keyboard stop; hovering shows a tooltip, and every
 // chart has a table view next to it.
 
-const ACCENT = "#1e5a5c"; // 7.9:1 on white
+const ACCENT = "#5c4a9e"; // vote ink purple, 7.2:1 on white
 const MUTED = "#8c8170"; // 3.8:1 on white, for context marks
 
 export function RankedBars({ items, unit, label }: { items: { label: string; value: number; note?: string }[]; unit: string; label: string }) {
@@ -68,7 +68,7 @@ export function WeeklyColumns({ weeks, label }: { weeks: { weekStart: string; n:
 
 export function StatTile({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
-    <div className="flex flex-col gap-0.5 rounded-card border border-border bg-white p-4">
+    <div className="flex flex-col gap-0.5 rounded-card border border-border bg-white p-4 sm:p-5">
       <span className="text-sm text-muted-foreground">{label}</span>
       <span className="text-2xl font-semibold tabular-nums">{value}</span>
       {note && <span className="text-sm text-muted-foreground">{note}</span>}

@@ -31,7 +31,7 @@ export default async function Insights() {
   const top = demand.gaps[0];
   const stillMissing = demand.gaps.filter((g) => g.nowListed.length === 0);
   const badge = (g: (typeof demand.gaps)[number]) =>
-    g.nowListed.length ? { text: "Now listed", cls: "border-success/40 text-success-ink" } : g.mentionedIn.length ? { text: "Mentioned in a listing", cls: "border-border text-foreground" } : { text: "No local business", cls: "border-danger/40 text-danger-ink" };
+    g.nowListed.length ? { text: "Now listed", cls: "bg-success/10 text-success-ink" } : g.mentionedIn.length ? { text: "Mentioned in a listing", cls: "bg-secondary text-secondary-foreground" } : { text: "No local business", cls: "bg-danger/10 text-danger-ink" };
 
   return (
     <div className="flex flex-col gap-8">
@@ -45,9 +45,9 @@ export default async function Insights() {
       </div>
 
       {top ? (
-        <section aria-labelledby="hero" className="flex flex-col gap-1 rounded-card border border-border bg-white bg-white p-5">
+        <section aria-labelledby="hero" className="flex flex-col gap-2 rounded-card border border-lavender bg-white p-5 shadow-[0_20px_60px_-12px_rgba(30,20,60,0.14)]">
           <h2 id="hero" className="text-xl font-bold">The biggest gap in {name}</h2>
-          <p className="text-5xl font-semibold tabular-nums text-foreground">{n(top.searches + top.reports)}</p>
+          <p className="text-6xl font-bold tabular-nums tracking-[-0.03em] text-foreground">{n(top.searches + top.reports)}</p>
           <p className="text-lg">
             times people looked for <strong>{top.label}</strong> in {name} and found nothing, across {n(top.visits)} separate visits.{" "}
             {pct(top.localShare)} of them were from people in town.
@@ -87,7 +87,7 @@ export default async function Insights() {
             <li key={g.need} className="flex flex-col gap-3 rounded-card border border-border bg-white p-4">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h3 className="text-lg font-bold">{cap(g.label)}</h3>
-                <span className={`rounded-md border-2 px-2 text-sm font-semibold ${badge(g).cls}`}>{badge(g).text}</span>
+                <span className={`rounded-pill px-2.5 py-0.5 text-sm font-semibold ${badge(g).cls}`}>{badge(g).text}</span>
               </div>
               <WeeklyColumns weeks={g.weekly} label={`${cap(g.label)}: searches that found nothing`} />
               <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
@@ -104,7 +104,7 @@ export default async function Insights() {
                     <dt className="text-muted-foreground">Mentioned</dt>
                     <dd>
                       {g.mentionedIn.map((b, i) => (
-                        <span key={b.id}>{i ? "; " : ""}<Link href={`/business/${b.id}`} className="text-plum underline underline-offset-4">{b.name}</Link>: &ldquo;{b.excerpt}&rdquo;</span>
+                        <span key={b.id}>{i ? "; " : ""}<Link href={`/business/${b.id}`} className="font-semibold text-plum underline decoration-plum/40 underline-offset-4">{b.name}</Link>: &ldquo;{b.excerpt}&rdquo;</span>
                       ))}{" "}
                       Check whether this meets the need.
                     </dd>
@@ -113,7 +113,7 @@ export default async function Insights() {
                 {g.nowListed.length > 0 && (
                   <>
                     <dt className="text-muted-foreground">Listed now</dt>
-                    <dd>{g.nowListed.map((b, i) => (<span key={b.id}>{i ? ", " : ""}<Link href={`/business/${b.id}`} className="text-plum underline underline-offset-4">{b.name}</Link></span>))}</dd>
+                    <dd>{g.nowListed.map((b, i) => (<span key={b.id}>{i ? ", " : ""}<Link href={`/business/${b.id}`} className="font-semibold text-plum underline decoration-plum/40 underline-offset-4">{b.name}</Link></span>))}</dd>
                   </>
                 )}
               </dl>
@@ -128,7 +128,7 @@ export default async function Insights() {
         )}
 
         <details className="rounded-card border border-border bg-white p-4">
-          <summary className="flex min-h-11 cursor-pointer items-center font-medium">Show as a table</summary>
+          <summary className="flex min-h-11 cursor-pointer items-center font-bold">Show as a table</summary>
           <div className="mt-3 overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead><tr className="text-muted-foreground">
